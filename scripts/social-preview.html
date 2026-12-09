@@ -1,21 +1,42 @@
 <!doctype html>
-<!-- GitHub social preview (1280x640). Render: chrome --headless --screenshot=social-preview.png --window-size=1280,640 scripts/social-preview.html -->
+<!-- Link preview and GitHub social image (1280x640). Render:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --force-device-scale-factor=1 --screenshot=website/images/social-preview.png --window-size=1280,640 scripts/social-preview.html -->
 <html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 html,body{width:1280px;height:640px;overflow:hidden}
-body{background:radial-gradient(60% 70% at 85% 10%,rgba(143,168,58,.32),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgba(143,168,58,.14),transparent 70%),#11130d;color:#eef0e4;font-family:"Segoe UI",system-ui,sans-serif;position:relative}
-.row{position:absolute;left:80px;top:132px;display:flex;align-items:center;gap:64px}
-.logo{width:236px;height:236px;flex:none;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55)) drop-shadow(0 0 42px rgba(163,184,74,.28))}
-.kick{color:#b5c94a;font-weight:700;letter-spacing:.14em;font-size:22px;margin-bottom:6px}
-h1{font-family:"Segoe UI Black","Segoe UI",sans-serif;font-weight:900;font-size:76px;line-height:1.05;letter-spacing:-.5px}
-.bn{font-family:"Nirmala UI","Segoe UI",sans-serif;color:#b5c94a;font-weight:700;font-size:44px;line-height:1.2;margin:2px 0 22px}
-.chips{display:flex;flex-wrap:wrap;gap:12px;max-width:780px}
-.chips span{border:1px solid #3c4a24;background:rgba(255,255,255,.03);border-radius:999px;padding:8px 20px;font-size:22px;font-family:"Segoe UI","Nirmala UI",sans-serif}
+body{background:radial-gradient(55% 75% at 88% 8%,rgba(163,184,74,.42),transparent 70%),radial-gradient(45% 60% at 0% 100%,rgba(143,168,58,.16),transparent 70%),#11130d;color:#eef0e4;font-family:"Segoe UI","Helvetica Neue","Hind Siliguri","Kohinoor Bangla","Bangla Sangam MN",sans-serif;position:relative}
+.logo{position:absolute;left:64px;top:56px;width:84px;height:84px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}
+.name{position:absolute;left:166px;top:62px;font-size:34px;font-weight:800}
+.name small{display:block;font-size:22px;color:#b5c94a;font-weight:700;font-family:"Kohinoor Bangla","Bangla Sangam MN","Hind Siliguri",sans-serif}
+h1{position:absolute;left:64px;top:172px;width:600px;font-size:62px;line-height:1.06;font-weight:900;letter-spacing:-1px}
+h1 b{color:#b5c94a}
+.chips{position:absolute;left:64px;top:392px;width:600px;display:flex;flex-wrap:wrap;gap:10px}
+.chips span{border:1px solid #46572a;background:rgba(255,255,255,.04);border-radius:999px;padding:7px 18px;font-size:21px;font-family:"Kohinoor Bangla","Bangla Sangam MN","Segoe UI",sans-serif}
 .chips .on{background:#b5c94a;color:#18200b;border-color:#b5c94a;font-weight:700}
-.foot{position:absolute;left:80px;bottom:34px;color:#8f977b;font-size:20px}
+.foot{position:absolute;left:64px;bottom:34px;color:#98a083;font-size:20px}
+.phone{position:absolute;left:704px;top:70px;width:512px;height:600px;border-radius:44px;background:linear-gradient(160deg,#2b3a1a,#101509);border:2px solid rgba(181,201,74,.35);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(163,184,74,.22)}
+.msg{position:absolute;left:28px;right:28px;top:34px;font-size:26px;line-height:1.35;font-family:"Kohinoor Bangla","Bangla Sangam MN",sans-serif}
+.msg .a{background:rgba(255,255,255,.1);border-radius:20px 20px 20px 6px;padding:12px 18px;width:330px;margin-bottom:12px}
+.msg .b{background:#b5c94a;color:#18200b;border-radius:20px 20px 6px 20px;padding:12px 18px;width:300px;margin-left:auto;font-weight:600}
+.kbd{position:absolute;left:14px;right:14px;bottom:16px;height:316px;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(24,30,12,.96) 72%);border:1px solid rgba(255,255,255,.22);padding:12px 12px;backdrop-filter:blur(8px)}
+.strip{display:flex;justify-content:space-around;font-size:24px;padding:2px 0 12px;font-family:"Kohinoor Bangla","Bangla Sangam MN",sans-serif;color:#eef0e4;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.strip b{color:#b5c94a}
+.kr{display:flex;gap:7px;justify-content:center;margin-bottom:9px}
+.kr i{font-style:normal;flex:1;max-width:46px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;font-family:"Kohinoor Bangla","Bangla Sangam MN",sans-serif;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.35)}
+.sp{display:flex;gap:7px}.sp i{height:46px;border-radius:12px;background:rgba(255,255,255,.2)}
+.sp i:nth-child(1){width:64px}.sp i:nth-child(2){flex:1;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12))}.sp i:nth-child(3){width:84px;background:#b5c94a}
 </style></head><body>
-<div class="row"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#a3b84a"/><g transform="translate(4.8 5.2) scale(.7)"><g fill="#1e2118"><path fill-rule="evenodd" d="M7.2 9H24.8A5.2 5.2 0 0 1 30 14.2V23.8A5.2 5.2 0 0 1 24.8 29H7.2A5.2 5.2 0 0 1 2 23.8V14.2A5.2 5.2 0 0 1 7.2 9ZM6.2 12.6H7.4A1 1 0 0 1 8.4 13.6V14.8A1 1 0 0 1 7.4 15.8H6.2A1 1 0 0 1 5.2 14.8V13.6A1 1 0 0 1 6.2 12.6ZM10.8 12.6H12A1 1 0 0 1 13 13.6V14.8A1 1 0 0 1 12 15.8H10.8A1 1 0 0 1 9.8 14.8V13.6A1 1 0 0 1 10.8 12.6ZM15.4 12.6H16.6A1 1 0 0 1 17.6 13.6V14.8A1 1 0 0 1 16.6 15.8H15.4A1 1 0 0 1 14.4 14.8V13.6A1 1 0 0 1 15.4 12.6ZM20 12.6H21.2A1 1 0 0 1 22.2 13.6V14.8A1 1 0 0 1 21.2 15.8H20A1 1 0 0 1 19 14.8V13.6A1 1 0 0 1 20 12.6ZM24.6 12.6H25.8A1 1 0 0 1 26.8 13.6V14.8A1 1 0 0 1 25.8 15.8H24.6A1 1 0 0 1 23.6 14.8V13.6A1 1 0 0 1 24.6 12.6ZM6.2 17.4H7.4A1 1 0 0 1 8.4 18.4V19.6A1 1 0 0 1 7.4 20.6H6.2A1 1 0 0 1 5.2 19.6V18.4A1 1 0 0 1 6.2 17.4ZM10.8 17.4H12A1 1 0 0 1 13 18.4V19.6A1 1 0 0 1 12 20.6H10.8A1 1 0 0 1 9.8 19.6V18.4A1 1 0 0 1 10.8 17.4ZM20 17.4H21.2A1 1 0 0 1 22.2 18.4V19.6A1 1 0 0 1 21.2 20.6H20A1 1 0 0 1 19 19.6V18.4A1 1 0 0 1 20 17.4ZM24.6 17.4H25.8A1 1 0 0 1 26.8 18.4V19.6A1 1 0 0 1 25.8 20.6H24.6A1 1 0 0 1 23.6 19.6V18.4A1 1 0 0 1 24.6 17.4ZM10.6 22.2H21.4A1 1 0 0 1 22.4 23.2V24.2A1 1 0 0 1 21.4 25.2H10.6A1 1 0 0 1 9.6 24.2V23.2A1 1 0 0 1 10.6 22.2ZM13.6 19A2.4 2.4 0 1 0 18.4 19A2.4 2.4 0 1 0 13.6 19Z"/><path d="M14.7 19A1.3 1.6 0 1 0 17.3 19A1.3 1.6 0 1 0 14.7 19Z"/><path d="M21.4 9.8C21.2 5 24.6 2 29.6 1.9C29.7 6.7 26.4 9.8 21.4 9.8Z"/></g></g></svg>
-<div><div class="kick">FREE · AI-POWERED · OPEN SOURCE</div><h1>Jolpai Keyboard</h1><div class="bn">জলপাই — এআই বাংলা কিবোর্ড</div>
-<div class="chips"><span class="on">✨ Bangla · Banglish · English AI</span><span>অভ্র Avro</span><span>জাতীয়</span><span>প্রভাত</span><span>Banglish typing</span><span>GIFs built in</span><span>Gestures</span><span>Offline spell check</span><span>143 themes</span><span>No ads · No tracking</span></div></div></div>
-<div class="foot">Our own Bangla &amp; Banglish AI models, on your phone · github.com/Yeamin-Talukder/jolpai-keyboard</div>
+<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7.5" fill="#a3b84a"/><g transform="translate(4.8 5.2) scale(.7)"><g fill="#1e2118"><path fill-rule="evenodd" d="M7.2 9H24.8A5.2 5.2 0 0 1 30 14.2V23.8A5.2 5.2 0 0 1 24.8 29H7.2A5.2 5.2 0 0 1 2 23.8V14.2A5.2 5.2 0 0 1 7.2 9ZM6.2 12.6H7.4A1 1 0 0 1 8.4 13.6V14.8A1 1 0 0 1 7.4 15.8H6.2A1 1 0 0 1 5.2 14.8V13.6A1 1 0 0 1 6.2 12.6ZM10.8 12.6H12A1 1 0 0 1 13 13.6V14.8A1 1 0 0 1 12 15.8H10.8A1 1 0 0 1 9.8 14.8V13.6A1 1 0 0 1 10.8 12.6ZM15.4 12.6H16.6A1 1 0 0 1 17.6 13.6V14.8A1 1 0 0 1 16.6 15.8H15.4A1 1 0 0 1 14.4 14.8V13.6A1 1 0 0 1 15.4 12.6ZM20 12.6H21.2A1 1 0 0 1 22.2 13.6V14.8A1 1 0 0 1 21.2 15.8H20A1 1 0 0 1 19 14.8V13.6A1 1 0 0 1 20 12.6ZM24.6 12.6H25.8A1 1 0 0 1 26.8 13.6V14.8A1 1 0 0 1 25.8 15.8H24.6A1 1 0 0 1 23.6 14.8V13.6A1 1 0 0 1 24.6 12.6ZM6.2 17.4H7.4A1 1 0 0 1 8.4 18.4V19.6A1 1 0 0 1 7.4 20.6H6.2A1 1 0 0 1 5.2 19.6V18.4A1 1 0 0 1 6.2 17.4ZM10.8 17.4H12A1 1 0 0 1 13 18.4V19.6A1 1 0 0 1 12 20.6H10.8A1 1 0 0 1 9.8 19.6V18.4A1 1 0 0 1 10.8 17.4ZM20 17.4H21.2A1 1 0 0 1 22.2 18.4V19.6A1 1 0 0 1 21.2 20.6H20A1 1 0 0 1 19 19.6V18.4A1 1 0 0 1 20 17.4ZM24.6 17.4H25.8A1 1 0 0 1 26.8 18.4V19.6A1 1 0 0 1 25.8 20.6H24.6A1 1 0 0 1 23.6 19.6V18.4A1 1 0 0 1 24.6 17.4ZM10.6 22.2H21.4A1 1 0 0 1 22.4 23.2V24.2A1 1 0 0 1 21.4 25.2H10.6A1 1 0 0 1 9.6 24.2V23.2A1 1 0 0 1 10.6 22.2ZM13.6 19A2.4 2.4 0 1 0 18.4 19A2.4 2.4 0 1 0 13.6 19Z"/><path d="M14.7 19A1.3 1.6 0 1 0 17.3 19A1.3 1.6 0 1 0 14.7 19Z"/><path d="M21.4 9.8C21.2 5 24.6 2 29.6 1.9C29.7 6.7 26.4 9.8 21.4 9.8Z"/></g></g></svg>
+<div class="name">Jolpai Keyboard<small>জলপাই কিবোর্ড</small></div>
+<h1>The free, <b>AI</b> Bangla keyboard for Android</h1>
+<div class="chips"><span class="on">✨ Bangla · Banglish · English AI</span><span>Avro</span><span>জাতীয়</span><span>প্রভাত</span><span>195 themes</span><span>Gestures</span><span>GIFs &amp; emoji</span><span>No ads · No tracking</span></div>
+<div class="foot">Open source · works offline · a modern Ridmik alternative</div>
+<div class="phone">
+ <div class="msg"><div class="a">কেমন আছো?</div><div class="b">আমি ভালো আছি 😊</div></div>
+ <div class="kbd">
+  <div class="strip"><span>ভালো</span><span><b>ভালোবাসি</b></span><span>❤️</span><span>🥰</span></div>
+  <div class="kr"><i>ক</i><i>খ</i><i>গ</i><i>ঘ</i><i>ঙ</i><i>চ</i><i>ছ</i><i>জ</i><i>ঝ</i></div><div class="kr"><i>ট</i><i>ঠ</i><i>ড</i><i>ঢ</i><i>ণ</i><i>ত</i><i>থ</i><i>দ</i></div><div class="kr"><i>ধ</i><i>ন</i><i>প</i><i>ফ</i><i>ব</i><i>ভ</i><i>ম</i><i>য</i><i>র</i></div>
+  <div class="sp"><i></i><i></i><i></i></div>
+ </div>
+</div>
 </body></html>
