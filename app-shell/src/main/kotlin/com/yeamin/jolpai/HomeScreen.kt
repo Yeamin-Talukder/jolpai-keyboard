@@ -76,6 +76,7 @@ fun HomeScreen(
         // Once Jolpai is the keyboard, the gesture lesson leads the page; before that the setup
         // steps come first, so nobody has to scroll past a banner to finish them.
         val setupDone = setup.enabled && setup.selected
+        SearchPill { onOpen(Destination.SEARCH) }
         if (setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
         SetupCard(setup, settings.enabledLayouts, onOpenKeyboardSettings, onPickKeyboard)
         if (!setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
