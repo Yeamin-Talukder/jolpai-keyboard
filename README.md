@@ -12,7 +12,7 @@ and 195 themes, with settings in English or বাংলা. No ads, no tracking
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 [![Views](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard.svg?label=views&color=6E8A2C)](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard/)
 [![Stars](https://img.shields.io/github/stars/Yeamin-Talukder/jolpai-keyboard?style=flat&color=B5C94A&logo=github)](https://github.com/Yeamin-Talukder/jolpai-keyboard/stargazers)
-[![Version](https://img.shields.io/badge/version-0.16.1--beta-B5C94A)](docs/ROADMAP.md)
+[![Version](https://img.shields.io/badge/version-0.16.2--beta-B5C94A)](docs/ROADMAP.md)
 [![License: Apache-2.0](https://img.shields.io/github/license/Yeamin-Talukder/jolpai-keyboard?color=4E6120)](LICENSE)
 <br>
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)](#requirements)
@@ -25,17 +25,17 @@ and 195 themes, with settings in English or বাংলা. No ads, no tracking
 
 **[🌐 Website](https://yeamin-talukder.github.io/jolpai-keyboard/)** · [What's new](#-whats-new-in-0150) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
 
-### ⬇️ Download Jolpai 0.16.1 (ডাউনলোড)
+### ⬇️ Download Jolpai 0.16.2 (ডাউনলোড)
 
-[![Most Android phones: arm64-v8a, 29 MB](https://img.shields.io/badge/Most%20Android%20phones-arm64--v8a%20·%2029%20MB-6E8A2C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.1/jolpai-keyboard-0.16.1-arm64-v8a.apk)
-[![Older or budget phones: armeabi-v7a, 28 MB](https://img.shields.io/badge/Older%20%2F%20budget%20phones-armeabi--v7a%20·%2028%20MB-4E6120?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.1/jolpai-keyboard-0.16.1-armeabi-v7a.apk)
+[![Most Android phones: arm64-v8a, 29 MB](https://img.shields.io/badge/Most%20Android%20phones-arm64--v8a%20·%2029%20MB-6E8A2C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.2/jolpai-keyboard-0.16.2-arm64-v8a.apk)
+[![Older or budget phones: armeabi-v7a, 28 MB](https://img.shields.io/badge/Older%20%2F%20budget%20phones-armeabi--v7a%20·%2028%20MB-4E6120?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.2/jolpai-keyboard-0.16.2-armeabi-v7a.apk)
 <br>
-[![Chromebooks, emulators, Intel 64-bit: x86_64, 30 MB](https://img.shields.io/badge/Chromebook%20%2F%20emulator-x86__64%20·%2030%20MB-55701F?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.1/jolpai-keyboard-0.16.1-x86_64.apk)
-[![Old Intel 32-bit tablets: x86, 30 MB](https://img.shields.io/badge/Old%20Intel%2032--bit-x86%20·%2030%20MB-3B4F10?style=for-the-badge&logo=intel&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.1/jolpai-keyboard-0.16.1-x86.apk)
+[![Chromebooks, emulators, Intel 64-bit: x86_64, 30 MB](https://img.shields.io/badge/Chromebook%20%2F%20emulator-x86__64%20·%2030%20MB-55701F?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.2/jolpai-keyboard-0.16.2-x86_64.apk)
+[![Old Intel 32-bit tablets: x86, 30 MB](https://img.shields.io/badge/Old%20Intel%2032--bit-x86%20·%2030%20MB-3B4F10?style=for-the-badge&logo=intel&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.2/jolpai-keyboard-0.16.2-x86.apk)
 
 **Not sure which one?** Almost every phone from 2017 onwards (Samsung, Xiaomi, Realme, vivo, OPPO, Pixel…) needs
 **arm64-v8a**. If Android says *"App not installed"* or *"not compatible"*, use **armeabi-v7a** instead.
-Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.1/SHA256SUMS.txt) · [how to install](#-download--install)
+Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.2/SHA256SUMS.txt) · [how to install](#-download--install)
 
 </div>
 
@@ -261,7 +261,7 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 
 ## 📥 Download & install
 
-> **Status: beta (v0.16.1).** All seven development phases are built and 550+ unit tests pass. The app runs
+> **Status: beta (v0.16.2).** All seven development phases are built and 550+ unit tests pass. The app runs
 > daily on a Pixel 7 Pro (Android 17); testing on more phones is ongoing. See the [roadmap](docs/ROADMAP.md)
 > for exactly what works and what is pending.
 
