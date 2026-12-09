@@ -43,6 +43,7 @@ class RidmikLayoutTest {
         val u = national().key("ু")
         assertEquals("উ", u.hint)
         assertEquals("উ", u.popup.first().label)
+        assertEquals("ঐ", national().key("ৃ").hint) // as on Ridmik
         assertEquals("ৎ", national().key("ত").hint)
         assertEquals("ঊ", national(shifted = true).key("ূ").hint)
         assertEquals(null, national().key("্").hint)

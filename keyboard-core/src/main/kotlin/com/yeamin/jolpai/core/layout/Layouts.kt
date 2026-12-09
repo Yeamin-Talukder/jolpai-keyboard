@@ -436,7 +436,7 @@ object NationalKeyMap {
      */
     val HINTS: List<List<String?>> = listOf(
         listOf("ং", "য়", "ঢ", "ফ", "ঠ", "ছ", "ঝ", "ঞ", "ঘ", "ঢ়"),
-        listOf("ঋ", "উ", "ই", "ভ", null, "আ", "খ", "ৎ", "ধ"),
+        listOf("ঐ", "উ", "ই", "ভ", null, "আ", "খ", "ৎ", "ধ"),
         listOf("ঃ", "ও", "এ", "ল", "ণ", "ষ", "শ"),
     )
     val SHIFT_HINTS: List<List<String?>> = listOf(
