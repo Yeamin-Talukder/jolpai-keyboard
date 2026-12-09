@@ -1967,7 +1967,9 @@
       if (c) { show(c); return Promise.resolve(c); }
       return fetch(API, { cache: fresh ? 'no-store' : 'default' })
         .then(r => r.ok ? r.json() : Promise.reject())
-        .then(j => { const n = { t: Date.now(), stars: j.stargazers_count, forks: j.forks_count }; save(n); return n; });
+        .then(j => { const n = { t: Date.now(), stars: j.stargazers_count, forks: j.forks_count }; save(n); return n; })
+        // Over GitHub's hourly limit: use the copy saved at the last deploy (refreshed every 3 hours).
+        .catch(() => fetch('github-stats.json').then(r => r.ok ? r.json() : Promise.reject()).then(j => ({ t: 0, stars: j.stars, forks: j.forks })));
     }
     load(false).then(c => { if (stars === null) show(c); }).catch(() => {});
 
@@ -2296,6 +2298,8 @@
 
     fetch('https://api.github.com/repos/Yeamin-Talukder/jolpai-keyboard/releases?per_page=30')
       .then(r => r.ok ? r.json() : Promise.reject())
+      // Over GitHub's hourly limit: the copy saved at the last deploy (refreshed every 3 hours).
+      .catch(() => fetch('github-stats.json').then(r => r.ok ? r.json() : Promise.reject()).then(j => j.releases))
       .then(list => {
         showDownloads(list);
         const got = list.filter(r => !r.draft && !r.prerelease).map(r => {

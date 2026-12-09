@@ -124,6 +124,8 @@
   const timer = setTimeout(() => ctl.abort(), 3000);
   fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, { signal: ctl.signal, headers: { Accept: 'application/vnd.github+json' } })
     .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+    // Over GitHub's hourly limit: the copy saved at the last deploy (refreshed every 3 hours).
+    .catch(() => fetch('../github-stats.json').then(r => (r.ok ? r.json() : Promise.reject())).then(j => j.releases))
     .then(list => {
       releases = list.filter(r => !r.draft && !r.prerelease).map(r => {
         const apks = {};
