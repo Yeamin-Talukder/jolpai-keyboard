@@ -9,6 +9,10 @@ enum class ThemeFamily(val label: String) {
     LIGHT("Light"),
     AMBIENT("Ambient"),
     DYNAMIC("Dynamic"),
+    /** The look of the iPhone keyboard: classic iOS and see-through "liquid glass". */
+    IPHONE("iPhone"),
+    /** The classic themes with frosted-glass panels and keys. */
+    GLASS("Glass"),
 }
 
 /**
@@ -43,6 +47,10 @@ object ThemeTypes {
         ThemeType(
             "Tinted light", ThemeFamily.CHAMELEON, "Light, with a soft wash or pastel of the app's colour",
             listOf(b.CHAMELEON_LIGHT, b.CHAMELEON_PASTEL),
+        ),
+        ThemeType(
+            "Chameleon glass", ThemeFamily.CHAMELEON, "See-through frosted glass in the app's colour, clear at the top and solid at the bottom",
+            listOf(b.CHAMELEON_FROST, b.CHAMELEON_PRISM, b.CHAMELEON_SMOKE, b.CHAMELEON_CRYSTAL),
         ),
         ThemeType(
             "Moving chameleon", ThemeFamily.CHAMELEON, "App-coloured glows that drift, or a press effect in the app's colour",
@@ -120,6 +128,28 @@ object ThemeTypes {
         ThemeType(
             "Time of day", ThemeFamily.DYNAMIC, "Colours follow the clock; they change when the keyboard opens",
             listOf(b.DAY_AND_NIGHT, b.NIGHT_SHIFT, b.TWILIGHT_CYCLE),
+        ),
+        ThemeType(
+            "iPhone classic", ThemeFamily.IPHONE, "The familiar iPhone keyboard: white keys, grey function keys, blue Enter",
+            listOf(b.IOS_LIGHT, b.IOS_DARK, b.IOS_GRAPHITE, b.IOS_MIDNIGHT, b.IOS_FROSTED, b.IOS_PINK, b.IOS_GREEN),
+        ),
+        ThemeType(
+            "Crystal glass", ThemeFamily.IPHONE, "See-through keys with a bright rim over soft colour, like iPhone's liquid glass",
+            listOf(
+                b.CRYSTAL_CLEAR, b.CRYSTAL_NIGHT, b.CRYSTAL_BLUE, b.CRYSTAL_ROSE, b.CRYSTAL_MINT, b.CRYSTAL_SUNSET,
+                b.CRYSTAL_LAVENDER, b.CRYSTAL_GRAPHITE, b.CRYSTAL_OCEAN, b.CRYSTAL_PEACH, b.CRYSTAL_AURORA,
+            ),
+        ),
+        ThemeType(
+            "Liquid glass", ThemeFamily.IPHONE, "Frosted glass in the iOS 26 style: bright rounded keys over a soft, tinted panel",
+            listOf(
+                b.IOS26_GLASS, b.GLASS_LEMON, b.GLASS_SKY, b.GLASS_BLUSH, b.GLASS_MINT,
+                b.GLASS_LILAC, b.GLASS_SILVER, b.GLASS_SMOKE, b.GLASS_DUSK,
+            ),
+        ),
+        ThemeType(
+            "Classic glass", ThemeFamily.GLASS, "Your favourite classic themes with a see-through, frosted panel and glass keys",
+            b.classicGlass,
         ),
         ThemeType(
             "Drifting glow", ThemeFamily.DYNAMIC, "Glows that drift slowly while the keyboard is on screen; still with battery saver",

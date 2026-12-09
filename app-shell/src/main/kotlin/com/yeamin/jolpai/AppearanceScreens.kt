@@ -563,6 +563,8 @@ private val ThemeFamily.galleryLabel: String
         ThemeFamily.LIGHT -> tr("Light", "হালকা")
         ThemeFamily.AMBIENT -> tr("Ambient", "আলো-ছায়া")
         ThemeFamily.DYNAMIC -> tr("Dynamic", "চলমান")
+        ThemeFamily.IPHONE -> tr("iPhone", "আইফোন")
+        ThemeFamily.GLASS -> tr("Glass", "কাচ")
     }
 
 /** A theme type's name in the app's language; a type this list doesn't know keeps its own name. */
@@ -572,6 +574,7 @@ private val ThemeType.galleryName: String
         "Tinted dark" -> tr("Tinted dark", "রঙিন গাঢ়")
         "Black & neon" -> tr("Black & neon", "কালো ও নিয়ন")
         "Tinted light" -> tr("Tinted light", "রঙিন হালকা")
+        "Chameleon glass" -> tr("Chameleon glass", "ক্যামেলিয়ন কাচ")
         "Moving chameleon" -> tr("Moving chameleon", "চলমান ক্যামেলিয়ন")
         "Soft dark" -> tr("Soft dark", "নরম গাঢ়")
         "Cool dark" -> tr("Cool dark", "ঠান্ডা গাঢ়")
@@ -590,6 +593,10 @@ private val ThemeType.galleryName: String
         "Glow + effects" -> tr("Glow + effects", "আভা + ইফেক্ট")
         "Time of day" -> tr("Time of day", "দিনের সময়")
         "Drifting glow" -> tr("Drifting glow", "ভাসমান আভা")
+        "iPhone classic" -> tr("iPhone classic", "আইফোন ক্লাসিক")
+        "Crystal glass" -> tr("Crystal glass", "ক্রিস্টাল গ্লাস")
+        "Liquid glass" -> tr("Liquid glass", "লিকুইড গ্লাস")
+        "Classic glass" -> tr("Classic glass", "ক্লাসিক গ্লাস")
         else -> name
     }
 
@@ -600,6 +607,7 @@ private val ThemeType.galleryNote: String?
         "Tinted dark" -> tr("Dark glows and glass in the app's colour", "অ্যাপের রঙে গাঢ় আভা ও কাচের মতো কী")
         "Black & neon" -> tr("Black keys; the app's colour in the outlines and Enter", "কালো কী; বর্ডার আর এন্টার অ্যাপের রঙে")
         "Tinted light" -> tr("Light, with a soft tint of the app's colour", "হালকা, অ্যাপের রঙের নরম ছোঁয়ায়")
+        "Chameleon glass" -> tr("Frosted glass in the app's colour", "অ্যাপের রঙে ঘষা কাচ")
         "Moving chameleon" -> tr("Moving glows or key effects in the app's colour", "অ্যাপের রঙে চলমান আভা বা কী চাপার ইফেক্ট")
         "Soft dark" -> tr("Gentle darks for low light", "কম আলোর জন্য চোখে আরামের গাঢ় রং")
         "Cool dark" -> tr("Blue and grey darks with pastel accents", "নীল ও ধূসর গাঢ় রং, সঙ্গে প্যাস্টেল অ্যাকসেন্ট")
@@ -653,6 +661,10 @@ private fun liveSummary(t: KeyboardTheme): String? = when (val live = t.live) {
             AppTintStyle.DUO -> tr("The app's colour and its opposite, as two glows", "অ্যাপের রং আর তার বিপরীত রং, দুটি আভায়")
             AppTintStyle.GLASS -> tr("Frosted keys over the app's colour", "অ্যাপের রঙের ওপর ঘষা কাচের মতো কী")
             AppTintStyle.PASTEL -> tr("Soft pastel keys in the app's colour", "অ্যাপের রঙে নরম প্যাস্টেল কী")
+            AppTintStyle.FROST_LIGHT -> tr("Light frosted glass in the app's colour", "অ্যাপের রঙে হালকা ঘষা কাচ")
+            AppTintStyle.FROST_DARK -> tr("Dark frosted glass in the app's colour", "অ্যাপের রঙে গাঢ় ঘষা কাচ")
+            AppTintStyle.CRYSTAL_LIGHT -> tr("Light glass with the app's colour and its opposite glowing through", "অ্যাপের রং ও তার বিপরীত রঙের আভায় হালকা কাচ")
+            AppTintStyle.CRYSTAL_DARK -> tr("Dark glass with the app's colour and its opposite glowing through", "অ্যাপের রং ও তার বিপরীত রঙের আভায় গাঢ় কাচ")
         }
     }
     null -> t.pressEffect?.let { pressEffectSummary(it) }
@@ -875,8 +887,16 @@ fun ThemeEditorScreen(vm: MainViewModel, settings: KeyboardSettings, initial: Ke
                 LabeledSlider(tr("Key corners", "কী-এর কোণ"), t.keyRadiusDp, 0f..24f, "${num(t.keyRadiusDp.toInt())} dp") { t = t.copy(keyRadiusDp = it) }
                 LabeledSlider(tr("Space between keys", "কী-গুলোর মাঝে ফাঁক"), t.keyGapDp, 0f..16f, "${num(t.keyGapDp.toInt())} dp") { t = t.copy(keyGapDp = it) }
                 LabeledSlider(tr("Key opacity", "কী-এর ঘনত্ব"), t.keyOpacity, 0.2f..1f, "${num((t.keyOpacity * 100).toInt())} %") { t = t.copy(keyOpacity = it) }
+                LabeledSlider(tr("Frosted blur", "ঝাপসা কাচ"), t.blurDp.toFloat(), 0f..50f, "${num(t.blurDp)} dp") { t = t.copy(blurDp = it.toInt()) }
                 LabeledSlider(tr("Label size", "লেখার আকার"), t.labelScale, 0.7f..1.4f, "${num((t.labelScale * 100).toInt())} %") { t = t.copy(labelScale = it) }
             }
+            SettingsSwitch(
+                tr("Glass keys", "কাচের কী"),
+                tr("A soft shine and a bright rim on each key", "প্রতিটি কী-তে নরম ঝিলিক ও উজ্জ্বল কিনারা"),
+                t.glass,
+                { t = t.copy(glass = it) },
+                UiR.drawable.ms_palette,
+            )
             SettingsSwitch(tr("Bold labels", "মোটা লেখা"), checked = t.boldLabels, onChange = { t = t.copy(boldLabels = it) }, icon = UiR.drawable.ms_format_size)
             SettingsSwitch(tr("Key shadows", "কী-এর ছায়া"), checked = t.shadow, onChange = { t = t.copy(shadow = it) }, icon = UiR.drawable.ms_tune)
             SettingsSwitch(
@@ -999,7 +1019,7 @@ private fun LiveSettings(initial: KeyboardTheme, t: KeyboardTheme, onChange: (Ke
         SettingsGroup(tr("Chameleon look", "ক্যামেলিয়নের ধরন")) {
             AppTintStyle.entries.forEach { style ->
                 SettingsRadio(appTintLabel(style), selected = appColour.style == style) {
-                    onChange(t.copy(live = appColour.copy(style = style), dark = style != AppTintStyle.LIGHT && style != AppTintStyle.PASTEL))
+                    onChange(t.copy(live = appColour.copy(style = style), dark = style != AppTintStyle.LIGHT && style != AppTintStyle.PASTEL && style != AppTintStyle.FROST_LIGHT && style != AppTintStyle.CRYSTAL_LIGHT))
                 }
             }
         }
@@ -1016,6 +1036,10 @@ private fun appTintLabel(style: AppTintStyle): String = when (style) {
     AppTintStyle.DUO -> tr("Duo: the app's colour and its opposite", "জোড়া: অ্যাপের রং ও তার বিপরীত রং")
     AppTintStyle.GLASS -> tr("Glass: frosted keys over the app's colour", "কাচ: অ্যাপের রঙের ওপর ঘষা কাচের মতো কী")
     AppTintStyle.PASTEL -> tr("Pastel: soft pastel keys", "প্যাস্টেল: নরম প্যাস্টেল কী")
+    AppTintStyle.FROST_LIGHT -> tr("Frost: light see-through glass", "ফ্রস্ট: হালকা স্বচ্ছ কাচ")
+    AppTintStyle.FROST_DARK -> tr("Smoke: dark see-through glass", "স্মোক: গাঢ় স্বচ্ছ কাচ")
+    AppTintStyle.CRYSTAL_LIGHT -> tr("Prism: light glass with two glows", "প্রিজম: দুই আভার হালকা কাচ")
+    AppTintStyle.CRYSTAL_DARK -> tr("Crystal: dark glass with two glows", "ক্রিস্টাল: দুই আভার গাঢ় কাচ")
 }
 
 @Composable

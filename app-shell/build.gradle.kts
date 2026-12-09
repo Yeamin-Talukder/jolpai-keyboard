@@ -23,8 +23,8 @@ android {
         applicationId = "com.yeamin.jolpai"
         minSdk = 26
         targetSdk = 37
-        versionCode = 15
-        versionName = "0.15.0"
+        versionCode = 16
+        versionName = "0.16.0"
     }
 
     signingConfigs {
@@ -39,7 +39,22 @@ android {
     }
 
     buildTypes {
+        // ./gradlew :app-shell:assembleDebug -PsideBySide installs next to the real Jolpai (own app
+        // id and name), for trying changes on a phone that already has the store-signed app.
+        debug {
+            if (project.hasProperty("sideBySide")) {
+                applicationIdSuffix = ".dev"
+                versionNameSuffix = "-dev"
+                resValue("string", "app_name", "Jolpai Dev")
+            }
+        }
         release {
+            // -PsideBySide: the optimised build next to the real app too, to judge real-world speed.
+            if (project.hasProperty("sideBySide")) {
+                applicationIdSuffix = ".dev"
+                versionNameSuffix = "-dev"
+                resValue("string", "app_name", "Jolpai Dev")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -73,7 +88,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        resValues = true // the side-by-side build's app name
+    }
+
+    // Store the native libraries compressed in the APK: translation's engine goes from 15.6 to about
+    // 6 MB in the file you download. The phone unpacks them at install (a little more storage
+    // afterwards, nothing slower while typing).
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
 
     // One APK per processor type: offline translation's native library is ~16 MB per type, so a
     // single APK for all four was 74 MB. Phones (arm64) install app-shell-arm64-v8a-release.apk.

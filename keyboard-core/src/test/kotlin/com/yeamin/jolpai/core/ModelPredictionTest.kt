@@ -24,7 +24,8 @@ class ModelPredictionTest {
         editor,
         clock = { now },
         suggester = Suggester({ english }, { null }, { null }, UserHistory(), model = { model }),
-        emojiPredict = { words -> if ("coffee" in words) listOf("☕") else emptyList() },
+        emojiPredict = { words -> if ("coffee" in words) listOf("☕", "🫖", "🍵") else emptyList() },
+        emojiHint = com.yeamin.jolpai.suggest.EmojiHints::forWords,
     ).apply {
         updateSettings(settings)
         onStartInput(FieldInfo.DEFAULT, restarting = false)
@@ -61,7 +62,19 @@ class ModelPredictionTest {
 
     @Test fun `an emoji that fits the sentence is offered after a space`() {
         type("coffee ")
-        assertEquals("☕", strip().last())
+        assertTrue("☕" in strip())
+    }
+
+    @Test fun `several emoji that fit are offered, not just one`() {
+        type("coffee ")
+        val emoji = strip().takeLast(3)
+        assertEquals("☕", emoji.first())
+        assertTrue(emoji.toString(), "🫖" in emoji && emoji.distinct().size == 3)
+    }
+
+    @Test fun `banglish words get emoji too`() {
+        type("ami tomake valobashi ")
+        assertEquals("❤️", strip().first { it.length <= 2 && !it[0].isLetter() })
     }
 
     @Test fun `turning the model off brings back history-only next words`() {

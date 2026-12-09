@@ -73,7 +73,12 @@ fun HomeScreen(
         onBack = null,
         actions = { LanguageSwitch(Modifier.padding(end = 12.dp)) },
     ) {
+        // Once Jolpai is the keyboard, the gesture lesson leads the page; before that the setup
+        // steps come first, so nobody has to scroll past a banner to finish them.
+        val setupDone = setup.enabled && setup.selected
+        if (setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
         SetupCard(setup, settings.enabledLayouts, onOpenKeyboardSettings, onPickKeyboard)
+        if (!setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
 
         // The four things people change most, as big tiles.
         Spacer(Modifier.height(4.dp))
@@ -255,6 +260,58 @@ private fun androidx.compose.foundation.layout.RowScope.HomeTile(
 
 /** "English" / "ইংরেজি" and the Bangla layouts' short names (অভ্র, জাতীয়, প্রভাত). */
 private fun shortName(id: LayoutId): String = if (id == LayoutId.ENGLISH) tr("English", "ইংরেজি") else id.shortLabel
+
+/** A bold card that opens the gesture lessons: in the app's strongest colour so it stands out from the soft cards. */
+@Composable
+private fun LearnGesturesBanner(onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "learnPress")
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clickable(interactionSource = source, indication = null, onClick = onClick),
+    ) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(
+                UiR.drawable.ms_gesture,
+                container = MaterialTheme.colorScheme.onPrimary,
+                tint = MaterialTheme.colorScheme.primary,
+                size = 48,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        tr("Learn gestures", "জেসচার শিখুন"),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.onPrimary) {
+                        Text(
+                            tr("NEW", "নতুন"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+                Text(
+                    tr("Swipe, hold and double-tap to type faster. Try them on a practice pad.", "সোয়াইপ, হোল্ড ও ডাবল-ট্যাপে দ্রুত লিখুন। প্র্যাকটিস প্যাডে চেষ্টা করুন।"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                )
+            }
+            MsIcon(UiR.drawable.ms_chevron_right, null, tint = MaterialTheme.colorScheme.onPrimary)
+        }
+    }
+}
 
 /** Setup steps while Jolpai isn't the keyboard yet; afterwards a small "ready" card. */
 @Composable

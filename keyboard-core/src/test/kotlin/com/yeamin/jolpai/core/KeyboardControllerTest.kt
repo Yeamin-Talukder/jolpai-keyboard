@@ -107,6 +107,23 @@ class KeyboardControllerTest {
         assertEquals(LayoutId.ENGLISH, controller.state.value.layoutId)
     }
 
+    @Test fun `the previous layout is remembered for double-tap and the enabled list is in the state`() {
+        assertEquals(null, controller.state.value.lastLayout)
+        assertEquals(controller.state.value.enabledLayouts.first(), LayoutId.ENGLISH)
+        key(KeyAction.NextLayout) // English -> Avro
+        assertEquals(LayoutId.ENGLISH, controller.state.value.lastLayout)
+        key(KeyAction.NextLayout) // Avro -> National
+        assertEquals(LayoutId.AVRO, controller.state.value.lastLayout)
+        key(KeyAction.SelectLayout(LayoutId.AVRO)) // jump back
+        assertEquals(LayoutId.AVRO, controller.state.value.layoutId)
+        assertEquals(LayoutId.NATIONAL, controller.state.value.lastLayout)
+    }
+
+    @Test fun `selecting a layout directly works for the language picker`() {
+        key(KeyAction.SelectLayout(LayoutId.NATIONAL))
+        assertEquals(LayoutId.NATIONAL, controller.state.value.layoutId)
+    }
+
     @Test fun `next layout skips disabled layouts`() {
         controller.updateSettings(KeyboardSettings(enabledLayouts = listOf(LayoutId.ENGLISH, LayoutId.NATIONAL)))
         key(KeyAction.NextLayout)

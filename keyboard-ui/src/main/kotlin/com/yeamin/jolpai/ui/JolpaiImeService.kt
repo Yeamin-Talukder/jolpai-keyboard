@@ -224,6 +224,10 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             emojiSearch = { query ->
                 emojiData?.search(query).orEmpty().filter { canDraw(it.value) }.map { it.withTone(settings.emojiSkinTone) }
             },
+            emojiHint = { words ->
+                com.yeamin.jolpai.suggest.EmojiHints.forWords(words).filter { canDraw(it) }
+                    .map { e -> emojiData?.find(e)?.withTone(settings.emojiSkinTone) ?: e }
+            },
             emojiPredict = { words ->
                 emojiPredictor?.predict(words, limit = 3).orEmpty().filter { canDraw(it) }
                     .map { e -> emojiData?.find(e)?.withTone(settings.emojiSkinTone) ?: e }
@@ -547,15 +551,21 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         val w = window.window ?: return
         // A floating card leaves the bottom of the screen to the app: keep the bar see-through.
         val floating = layoutOptions().floating
-        val color = if (floating) android.graphics.Color.TRANSPARENT
-        else (palette.backgroundEnd ?: palette.background) or 0xFF000000.toInt()
+        val bottom = palette.backgroundEnd ?: palette.background
+        // A see-through theme (glass) leaves the bar see-through too.
+        val color = if (floating || (bottom ushr 24) < 0xFF) android.graphics.Color.TRANSPARENT
+        else bottom or 0xFF000000.toInt()
         w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        // Frosted glass: blur the app behind the see-through keyboard (Android 12+, where the phone allows it).
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            w.setBackgroundBlurRadius((palette.blurDp * resources.displayMetrics.density).toInt())
+        }
         @Suppress("DEPRECATION")
         w.navigationBarColor = color
         if (android.os.Build.VERSION.SDK_INT >= 29) w.isNavigationBarContrastEnforced = false
         if (!floating) {
             androidx.core.view.WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars =
-                androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.5
+                androidx.core.graphics.ColorUtils.calculateLuminance(bottom or 0xFF000000.toInt()) > 0.5
         }
     }
 

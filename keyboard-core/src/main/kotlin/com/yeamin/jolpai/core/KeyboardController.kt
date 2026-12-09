@@ -107,6 +107,10 @@ data class KeyboardUiState(
     val cursorSwipe: Boolean = true,
     /** Ridmik look: sliding along the space bar changes the language instead of moving the cursor. */
     val spaceLanguageSwipe: Boolean = false,
+    /** The layouts the user switches between, in order (for the language button's picker). */
+    val enabledLayouts: List<LayoutId> = emptyList(),
+    /** The layout used before the current one, to jump back to it; null until the first switch. */
+    val lastLayout: LayoutId? = null,
     /** Holding space for trackpad mode, moving up or down moves between lines. */
     val trackpadVertical: Boolean = true,
     /** How long a key is held before its long-press characters appear, in ms. */
@@ -192,6 +196,8 @@ class KeyboardController(
     private val emojiSearch: (String) -> List<String> = { emptyList() },
     /** Emoji that fit a sentence's words (oldest first), by meaning; called in the background. */
     private val emojiPredict: (List<String>) -> List<String> = { emptyList() },
+    /** Emoji for Bangla and Banglish words in a sentence (oldest first), from a built-in list. */
+    private val emojiHint: (List<String>) -> List<String> = { emptyList() },
     /** Where next-letter predictions for predictive touch are computed. */
     private val touchRunner: BackgroundWork = BackgroundWork.IMMEDIATE,
     /** Where the check card's next-word-model pass runs (word choice, spelling by context). */
@@ -282,6 +288,9 @@ class KeyboardController(
     /** The layout the user chose. */
     private var userLayout = LayoutId.ENGLISH
 
+    /** The layout the user was on before the current one (for double-tap on the language button). */
+    private var lastLayout: LayoutId? = null
+
     /** The layout shown now; differs from [userLayout] in email/URL/password fields. */
     private var activeLayout = LayoutId.ENGLISH
     private var page = KeyboardPage.LETTERS
@@ -336,7 +345,7 @@ class KeyboardController(
             candidatesFor = { term ->
                 if (!suggestionsEnabled) null
                 // With the Bangla model, the words before this one rank the candidates.
-                else if (settings.smartPredictions) suggester?.avro(term, SuggestOptions(context = banglaContextBefore().sentence, useModel = true))
+                else if (settings.smartPredictions && settings.banglaModel) suggester?.avro(term, SuggestOptions(context = banglaContextBefore().sentence, useModel = true))
                 else suggester?.avro(term)
             },
         ),
@@ -796,7 +805,7 @@ class KeyboardController(
         checkIssues = checker?.check(text, checkIgnored, endsAtFieldEnd, searchLimit = searchLimit, focus = focus).orEmpty()
         checkStale = false
         val generation = ++checkGeneration
-        val useModel = settings.smartPredictions && checker?.canUseModel == true
+        val useModel = settings.smartPredictions && settings.englishModel && checker?.canUseModel == true
         if (checker != null && (useModel || !full)) {
             val ignored = checkIgnored.toSet()
             checkRunner.run(work = { checker.check(text, ignored, endsAtFieldEnd, useModel = useModel, focus = focus) }) { issues ->
@@ -1233,16 +1242,24 @@ class KeyboardController(
         context = ctx.sentence,
         // Each language uses its own model (English, or Bangla for Avro, জাতীয় and প্রভাত).
         useModel = settings.smartPredictions,
+        useEnglishModel = settings.englishModel,
+        useBanglaModel = settings.banglaModel,
+        useBanglishModel = settings.banglishModel,
         banglish = settings.banglishSuggestions,
     )
 
     /** The next-word model is used for English typing (it knows English only). */
     private val modelEnabled: Boolean
-        get() = settings.smartPredictions && activeLayout == LayoutId.ENGLISH
+        get() = settings.smartPredictions && settings.englishModel && activeLayout == LayoutId.ENGLISH
 
     /** Emoji by meaning for a sentence, when emoji suggestions and the model are both on. */
-    private fun predictEmoji(words: List<String>): List<String> =
-        if (settings.emojiSuggestions && modelEnabled && words.isNotEmpty()) emojiPredict(words) else emptyList()
+    private fun predictEmoji(words: List<String>): List<String> {
+        if (!settings.emojiSuggestions || words.isEmpty()) return emptyList()
+        // Bangla and Banglish words have their own list (they work on every layout); the English
+        // meaning model adds to it while typing English.
+        val byMeaning = if (modelEnabled) emojiPredict(words) else emptyList()
+        return (emojiHint(words) + byMeaning).distinct().take(MAX_EMOJI)
+    }
 
     private fun readContext(): WordContext {
         val before = editor.textBeforeCursor(CONTEXT_CHARS)
@@ -1397,7 +1414,7 @@ class KeyboardController(
                 // In the background: with the model this reads the whole sentence.
                 val lang = language
                 val options = suggestOptions("", ctx)
-                val emojiWords = if (lang == Language.ENGLISH) ctx.sentence else emptyList()
+                val emojiWords = ctx.sentence
                 runner.run(
                     work = {
                         WordSuggestions("", s.nextWords(lang, ctx.previous, options = options), null, false, emoji = predictEmoji(emojiWords))
@@ -1425,7 +1442,7 @@ class KeyboardController(
                         val emoji = if (r.typedIsKnown || r.autoCorrect != null) predictEmoji(ctx.sentence + (r.autoCorrect ?: typed)) else emptyList()
                         r.copy(emoji = emoji)
                     } else {
-                        s.bangla(typed, options = options)
+                        s.bangla(typed, options = options).copy(emoji = predictEmoji(ctx.sentence + typed))
                     }
                 },
                 deliver = { result ->
@@ -1493,9 +1510,9 @@ class KeyboardController(
             // At a sentence start (shift is on) the words are offered with a capital, as they'd be typed.
             val capital = activeLayout == LayoutId.ENGLISH && shift == ShiftState.ON
             val words = nextWords.map { if (capital) it.replaceFirstChar { c -> c.uppercaseChar() } else it }
-            val emoji = nextEmoji.firstOrNull()
-            return words.take(if (emoji != null) 2 else 3).map { StripItem(it, KeyAction.CommitCandidate(it)) } +
-                listOfNotNull(emoji?.let { StripItem(it, KeyAction.InsertEmoji(it, afterWord = false)) })
+            val emoji = nextEmoji.take(MAX_EMOJI)
+            return words.take(if (emoji.isNotEmpty()) 2 else 3).map { StripItem(it, KeyAction.CommitCandidate(it)) } +
+                emoji.map { StripItem(it, KeyAction.InsertEmoji(it, afterWord = false)) }
         }
 
         val s = wordSuggestions.takeIf { it.typed == typed }
@@ -1507,12 +1524,14 @@ class KeyboardController(
             auto?.let { add(it) }
             (s ?: wordSuggestions).candidates.forEach { if (it != auto && it != typed) add(it) }
         }.distinct()
-        // Three slots: typed word, best suggestion, then a matching emoji if there is one.
-        val emoji = emojiSuggestions(auto ?: typed).firstOrNull() ?: s?.emoji?.firstOrNull()?.takeIf { settings.emojiSuggestions }
-        others.take(if (emoji != null) 1 else 2).forEachIndexed { i, word ->
+        // The typed word, the best suggestion, then the emoji that fit: the word's own, then the
+        // ones that suit the sentence. The strip scrolls sideways when they don't all fit.
+        val emoji = (emojiSuggestions(auto ?: typed) + (s?.emoji.orEmpty().takeIf { settings.emojiSuggestions } ?: emptyList()))
+            .distinct().take(MAX_EMOJI)
+        others.take(if (emoji.isNotEmpty()) 1 else 2).forEachIndexed { i, word ->
             items += StripItem(word, KeyAction.CommitCandidate(word), emphasized = auto != null && i == 0)
         }
-        emoji?.let { items += StripItem(it, KeyAction.InsertEmoji(it, afterWord = true)) }
+        emoji.forEach { items += StripItem(it, KeyAction.InsertEmoji(it, afterWord = true)) }
         return items
     }
 
@@ -1542,6 +1561,7 @@ class KeyboardController(
             learnAvro(composition, composition.bangla, previous)
         }
         processor.reset()
+        if (id != userLayout) lastLayout = userLayout
         userLayout = id
         activeLayout = id
         page = KeyboardPage.LETTERS
@@ -1649,6 +1669,8 @@ class KeyboardController(
         selecting = selecting,
         cursorSwipe = settings.cursorSwipe,
         spaceLanguageSwipe = settings.keyLook == com.yeamin.jolpai.core.settings.KeyLook.RIDMIK && settings.enabledLayouts.size > 1,
+        enabledLayouts = settings.enabledLayouts,
+        lastLayout = lastLayout?.takeIf { it != activeLayout && it in settings.enabledLayouts },
         trackpadVertical = settings.trackpadVertical,
         longPressMs = settings.longPressMs.toLong(),
         gestures = GestureDispatcher(settings.gestures, BuiltIns(settings.cursorSwipe, settings.doubleSpacePeriod)).takeIf { settings.gestures.enabled && !editorField.isPassword },
@@ -1682,6 +1704,8 @@ class KeyboardController(
 
         const val DOUBLE_TAP_MS = 350L
         const val CONTEXT_CHARS = 128
+        /** Most emoji shown in the suggestion strip next to the words. */
+        const val MAX_EMOJI = 3
 
         /** Text read on each side of the cursor for the Enter slide (enough for several lines). */
         const val SLIDE_CHARS = 4000

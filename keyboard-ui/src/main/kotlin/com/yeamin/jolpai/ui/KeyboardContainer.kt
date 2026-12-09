@@ -324,11 +324,173 @@ class KeyboardContainer(
         compoundDrawablePadding = (6 * density).toInt()
         setPadding((10 * density).toInt(), 0, (12 * density).toInt(), 0)
         background = pressRipple(palette.functionKey)
-        setOnClickListener { onAction(KeyAction.NextLayout) }
-        setOnLongClickListener {
-            onAction(KeyAction.Host(HostCommand.SYSTEM_KEYBOARD_PICKER))
+        installLanguageGestures(this)
+    }
+
+    // ---- Language button gestures
+    // Tap: next layout. Swipe right / left: next / previous. Double-tap: back to the layout used
+    // before. Hold, then slide: a strip of the enabled layouts; release on one to pick it.
+    // With a single layout, hold opens the system keyboard chooser as before.
+
+    private var lastLayoutState: LayoutId? = null
+    private var currentLayoutState: LayoutId = LayoutId.ENGLISH
+    private var enabledLayoutsState: List<LayoutId> = emptyList()
+    private var languagePicker: android.widget.PopupWindow? = null
+    private var pickerItems: List<Pair<TextView, LayoutId>> = emptyList()
+    private var pickerHighlight: LayoutId? = null
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun installLanguageGestures(button: TextView) {
+        val slop = 24 * density
+        var downX = 0f
+        var downY = 0f
+        var swiped = false
+        var picking = false
+        var pickSlid = false
+        var lastTapAt = 0L
+        var lastBeforeTap: LayoutId? = null
+        val holdRunnable = Runnable {
+            if (enabledLayoutsState.size > 1) {
+                picking = true
+                pickSlid = false
+                button.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                showLanguagePicker(button)
+            } else {
+                swiped = true
+                onAction(KeyAction.Host(HostCommand.SYSTEM_KEYBOARD_PICKER))
+            }
+        }
+        button.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX; downY = e.rawY; swiped = false; picking = false
+                    v.isPressed = true
+                    // The language button's swipes are its own: the top bar's undo/redo swipe must not claim them.
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    v.postDelayed(holdRunnable, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    if (picking) {
+                        // Small jitter under the held finger keeps the current layout selected.
+                        if (kotlin.math.abs(e.rawX - downX) > slop / 2) pickSlid = true
+                        if (pickSlid) highlightLanguage(e.rawX)
+                    } else if (!swiped) {
+                        val dx = e.rawX - downX
+                        if (kotlin.math.abs(dx) > slop && kotlin.math.abs(dx) > kotlin.math.abs(e.rawY - downY)) {
+                            swiped = true
+                            v.removeCallbacks(holdRunnable)
+                            v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            onAction(if (dx > 0) KeyAction.NextLayout else KeyAction.PreviousLayout)
+                        }
+                    }
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    v.removeCallbacks(holdRunnable)
+                    v.isPressed = false
+                    if (picking) {
+                        pickerHighlight?.let { onAction(KeyAction.SelectLayout(it)) }
+                        dismissLanguagePicker()
+                    } else if (!swiped) {
+                        val now = e.eventTime
+                        val back = lastBeforeTap
+                        if (back != null && now - lastTapAt < 320) {
+                            // Second tap: undo the first tap's switch and go to the layout used before it.
+                            onAction(KeyAction.SelectLayout(back))
+                            lastTapAt = 0L
+                            lastBeforeTap = null
+                        } else {
+                            lastBeforeTap = lastLayoutState
+                            lastTapAt = now
+                            onAction(KeyAction.NextLayout)
+                        }
+                    }
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    v.removeCallbacks(holdRunnable)
+                    v.isPressed = false
+                    dismissLanguagePicker()
+                }
+            }
             true
         }
+    }
+
+    private fun showLanguagePicker(anchor: View) {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding((6 * density).toInt(), (6 * density).toInt(), (6 * density).toInt(), (6 * density).toInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 14 * density
+                // Solid, so the options stay readable on see-through (glass) themes.
+                setColor(palette.popup or 0xFF000000.toInt())
+                setStroke((1 * density).toInt(), palette.hint)
+            }
+        }
+        val items = enabledLayoutsState.map { id ->
+            val label = TextView(context).apply {
+                text = if (id == LayoutId.ENGLISH) "EN" else id.shortLabel
+                gravity = Gravity.CENTER
+                setTextColor(palette.text)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                setPadding((14 * density).toInt(), (8 * density).toInt(), (14 * density).toInt(), (8 * density).toInt())
+            }
+            row.addView(label, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+            label to id
+        }
+        pickerItems = items
+        pickerHighlight = null
+        val popup = android.widget.PopupWindow(row, LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, false).apply {
+            isTouchable = false // the finger that started it keeps driving the picker
+            isClippingEnabled = false
+        }
+        languagePicker = popup
+        row.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        // Right-aligned and above the button (it sits at the end of the top bar), so the finger
+        // doesn't hide the choices; under it only when there is no room above.
+        // showAtLocation measures from the keyboard window's top-left, not the screen's.
+        val inWindow = IntArray(2)
+        val onScreen = IntArray(2)
+        anchor.getLocationInWindow(inWindow)
+        anchor.getLocationOnScreen(onScreen)
+        val gap = (6 * density).toInt()
+        val x = (inWindow[0] + anchor.width - row.measuredWidth).coerceAtLeast(0)
+        val roomAbove = onScreen[1] - row.measuredHeight - gap >= 0
+        val y = if (roomAbove) inWindow[1] - row.measuredHeight - gap else inWindow[1] + anchor.height + gap
+        popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
+        // Starts on the current layout, so letting go without sliding changes nothing.
+        applyLanguageHighlight(currentLayoutState)
+    }
+
+    private fun highlightLanguage(rawX: Float) {
+        val loc = IntArray(2)
+        var chosen: LayoutId? = null
+        for ((view, id) in pickerItems) {
+            view.getLocationOnScreen(loc)
+            if (rawX >= loc[0] && rawX < loc[0] + view.width) chosen = id
+        }
+        // Past either end of the strip, the end item stays selected.
+        if (chosen == null && pickerItems.isNotEmpty()) {
+            val first = IntArray(2).also { pickerItems.first().first.getLocationOnScreen(it) }
+            chosen = if (rawX < first[0]) pickerItems.first().second else pickerItems.last().second
+        }
+        applyLanguageHighlight(chosen)
+    }
+
+    private fun applyLanguageHighlight(chosen: LayoutId?) {
+        pickerHighlight = chosen
+        for ((view, id) in pickerItems) {
+            view.background = if (id == chosen) GradientDrawable().apply {
+                cornerRadius = 10 * density
+                setColor(androidx.core.graphics.ColorUtils.blendARGB(palette.popup or 0xFF000000.toInt(), palette.text or 0xFF000000.toInt(), 0.18f))
+            } else null
+        }
+    }
+
+    private fun dismissLanguagePicker() {
+        languagePicker?.dismiss()
+        languagePicker = null
+        pickerItems = emptyList()
+        pickerHighlight = null
     }
 
     private val leadButton = iconView(KeyboardIcon.APPS, "Show tools").apply {
@@ -882,10 +1044,13 @@ class KeyboardContainer(
         keyboardView.nextChars = state.nextChars
         keyboardView.learnTouches = state.touchCalibration
         keyboardView.calibration = if (state.touchCalibration) touchCalibration else null
+        lastLayoutState = state.lastLayout
+        currentLayoutState = state.layoutId
+        enabledLayoutsState = state.enabledLayouts
         val layoutName = if (state.layoutId == LayoutId.ENGLISH) "EN" else state.layoutId.shortLabel
         if (languageButton.text.toString() != layoutName) {
             languageButton.text = layoutName
-            languageButton.contentDescription = "Language: ${state.layoutId.displayName}. Tap to switch, hold for other keyboards"
+            languageButton.contentDescription = "Language: ${state.layoutId.displayName}. Tap to switch, swipe for next or previous, hold to pick"
         }
 
         if (uiState.value?.panel != state.panel && state.panel != Panel.NONE) keyboardView.cancelTouches()

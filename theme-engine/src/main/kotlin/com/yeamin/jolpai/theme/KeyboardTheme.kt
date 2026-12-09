@@ -57,6 +57,10 @@ data class KeyboardTheme(
     val pressEffect: PressEffect? = null,
     /** Colour of [pressEffect], or null for the [accent]. */
     val effectColor: Int? = null,
+    /** Blur, in dp, of what shows through a see-through background (frosted glass); 0 for none. */
+    val blurDp: Int = 0,
+    /** Liquid-glass keys: a soft highlight across the top and a rim that is brighter at the top edge. */
+    val glass: Boolean = false,
 ) {
     val isCustom: Boolean get() = id.startsWith(CUSTOM_PREFIX)
 
@@ -67,6 +71,7 @@ data class KeyboardTheme(
         keyOpacity = keyOpacity.coerceIn(0.2f, 1f),
         labelScale = labelScale.coerceIn(0.7f, 1.4f),
         imageDim = imageDim.coerceIn(0f, 0.9f),
+        blurDp = blurDp.coerceIn(0, 50),
         glows = glows.take(Glow.MAX).map { it.sanitized() },
         live = live?.sanitized(),
     )
@@ -629,6 +634,197 @@ object BuiltInThemes {
     val NEBULA_DRIFT = NEBULA.copy(id = "builtin:live-nebula-drift", name = "Nebula drift", live = LiveStyle.Drift(periodSeconds = 44))
     val TIDE_DRIFT = BIOLUMINESCENCE.copy(id = "builtin:live-tide-drift", name = "Tide drift", live = LiveStyle.Drift(periodSeconds = 60))
 
+    // ---------------------------------------------------------------- iPhone style, 2026-12-09
+    // Approximations of the iPhone keyboard's colours, not copies. Real background blur isn't
+    // available to a keyboard, so the glass themes use see-through keys, a bright rim and soft glows.
+
+    val IOS_LIGHT = KeyboardTheme(
+        id = "builtin:ios-light", name = "iPhone light", dark = false,
+        background = c(0xFFD1D4DA), key = c(0xFFFFFFFF), keyPressed = c(0xFFB6BAC2), functionKey = c(0xFFABB1BB),
+        text = c(0xFF000000), hint = c(0xFF6C6C70), accent = c(0xFF007AFF), onAccent = c(0xFFFFFFFF),
+        shadow = true, keyRadiusDp = 6f, keyGapDp = 6f,
+    ).let(ThemeColors::accessible)
+    val IOS_DARK = KeyboardTheme(
+        id = "builtin:ios-dark", name = "iPhone dark", dark = true,
+        background = c(0xFF2B2B2D), key = c(0xFF6B6B6E), keyPressed = c(0xFF8E8E92), functionKey = c(0xFF454548),
+        text = c(0xFFFFFFFF), hint = c(0xFFD1D1D6), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        shadow = true, keyRadiusDp = 6f, keyGapDp = 6f,
+    ).let(ThemeColors::accessible)
+    val IOS_GRAPHITE = KeyboardTheme(
+        id = "builtin:ios-graphite", name = "iPhone graphite", dark = true,
+        background = c(0xFF000000), key = c(0xFF2C2C2E), keyPressed = c(0xFF48484A), functionKey = c(0xFF1C1C1E),
+        text = c(0xFFFFFFFF), hint = c(0xFF98989D), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        shadow = false, keyRadiusDp = 8f, keyGapDp = 6f,
+    ).let(ThemeColors::accessible)
+
+    val IOS_MIDNIGHT = KeyboardTheme(
+        id = "builtin:ios-midnight", name = "iPhone midnight", dark = true,
+        background = c(0xFF14161F), key = c(0xFF3A3D4D), keyPressed = c(0xFF565A6E), functionKey = c(0xFF262836),
+        text = c(0xFFFFFFFF), hint = c(0xFFB4B8C8), accent = c(0xFF5E9CFF), onAccent = c(0xFF0B1220),
+        shadow = true, keyRadiusDp = 6f, keyGapDp = 6f,
+    ).let(ThemeColors::accessible)
+    val IOS_FROSTED = KeyboardTheme(
+        id = "builtin:ios-frosted", name = "iPhone frosted", dark = false,
+        background = c(0xFFE4E7EC), backgroundEnd = c(0xFFD8DCE3), key = c(0xCCFFFFFF), keyPressed = c(0xFFC4C8D0),
+        functionKey = c(0x80C2C8D2), text = c(0xFF000000), hint = c(0xFF6C6C70), accent = c(0xFF007AFF), onAccent = c(0xFFFFFFFF),
+        shadow = false, keyRadiusDp = 7f, keyGapDp = 6f, border = c(0x66FFFFFF),
+    ).let(ThemeColors::accessible)
+    val IOS_PINK = KeyboardTheme(
+        id = "builtin:ios-pink", name = "iPhone pink", dark = false,
+        background = c(0xFFD9D3D8), key = c(0xFFFFFFFF), keyPressed = c(0xFFBFB6BD), functionKey = c(0xFFB4ABB2),
+        text = c(0xFF000000), hint = c(0xFF6C6C70), accent = c(0xFFD6245F), onAccent = c(0xFFFFFFFF),
+        shadow = true, keyRadiusDp = 6f, keyGapDp = 6f,
+    ).let(ThemeColors::accessible)
+    val IOS_GREEN = KeyboardTheme(
+        id = "builtin:ios-green", name = "iPhone green", dark = true,
+        background = c(0xFF2A2D2B), key = c(0xFF666B68), keyPressed = c(0xFF8A908C), functionKey = c(0xFF424643),
+        text = c(0xFFFFFFFF), hint = c(0xFFD0D6D2), accent = c(0xFF30D158), onAccent = c(0xFF04210D),
+        shadow = true, keyRadiusDp = 6f, keyGapDp = 6f,
+    ).let(ThemeColors::accessible)
+
+    val CRYSTAL_LAVENDER = KeyboardTheme(
+        id = "builtin:crystal-lavender", name = "Crystal lavender", dark = false,
+        background = c(0xFFEEE9FB), backgroundEnd = c(0xFFE2E0F7), key = c(0x99FFFFFF), keyPressed = c(0xCCFFFFFF),
+        functionKey = c(0x66FFFFFF), text = c(0xFF251C3F), hint = c(0xFF6F6590), accent = c(0xFF6A4FE0), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x66C3B3FF), 0.1f, 0.0f, 0.8f), Glow(c(0x55A8C8FF), 0.95f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_GRAPHITE = KeyboardTheme(
+        id = "builtin:crystal-graphite", name = "Crystal graphite", dark = true,
+        background = c(0xFF101113), backgroundEnd = c(0xFF1C1E22), key = c(0x2EFFFFFF), keyPressed = c(0x52FFFFFF),
+        functionKey = c(0x1AFFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFC2C5CC), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = c(0x55FFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x33FFFFFF), 0.5f, 0.0f, 0.9f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_OCEAN = KeyboardTheme(
+        id = "builtin:crystal-ocean", name = "Crystal ocean", dark = true,
+        background = c(0xFF052830), backgroundEnd = c(0xFF08333F), key = c(0x2EFFFFFF), keyPressed = c(0x59FFFFFF),
+        functionKey = c(0x1FFFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFCDEBF0), accent = c(0xFF5EE6D0), onAccent = c(0xFF032126),
+        border = c(0x73FFFFFF), shadow = false, keyRadiusDp = 15f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x2840E0D0), 0.9f, 0.0f, 0.7f), Glow(c(0x244D9CFF), 0.1f, 1.05f, 0.7f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_PEACH = KeyboardTheme(
+        id = "builtin:crystal-peach", name = "Crystal peach", dark = false,
+        background = c(0xFFFDEFE6), backgroundEnd = c(0xFFFBE4E4), key = c(0x99FFFFFF), keyPressed = c(0xCCFFFFFF),
+        functionKey = c(0x66FFFFFF), text = c(0xFF3A2218), hint = c(0xFF92705F), accent = c(0xFFD9541E), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x66FFC9A3), 0.85f, 0.0f, 0.8f), Glow(c(0x55FFB3C6), 0.1f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_AURORA = KeyboardTheme(
+        id = "builtin:crystal-aurora", name = "Crystal aurora", dark = true,
+        background = c(0xFF0A1F2A), backgroundEnd = c(0xFF1A1636), key = c(0x33FFFFFF), keyPressed = c(0x59FFFFFF),
+        functionKey = c(0x1FFFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFD0E4EE), accent = c(0xFF7CF0B8), onAccent = c(0xFF04201A),
+        border = c(0x73FFFFFF), shadow = false, keyRadiusDp = 15f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x3350F0A8), 0.15f, 0.0f, 0.8f), Glow(c(0x33A070FF), 0.9f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+
+    /** The iOS 26 keyboard as Apple shows it: frosted pale panel, flat white keys, black labels. */
+    val IOS26_GLASS = KeyboardTheme(
+        id = "builtin:ios26-glass", name = "iOS 26 glass", dark = false,
+        background = c(0x59DDDFE6), backgroundEnd = c(0xFFD6D9E1), key = c(0xFAFFFFFF), keyPressed = c(0xFFE4E6EC),
+        functionKey = c(0xFAFFFFFF), text = c(0xFF000000), hint = c(0xFF6E6E73), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = null, shadow = false, keyRadiusDp = 9f, keyGapDp = 5f, blurDp = 28,
+        glows = listOf(Glow(c(0x66FFE680), 0.2f, 0.0f, 0.7f), Glow(c(0x55FFEFA0), 0.75f, 0.0f, 0.7f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_LEMON = KeyboardTheme(
+        id = "builtin:glass-lemon", name = "Glass lemon", dark = false,
+        background = c(0x59E9E9EC), backgroundEnd = c(0xFFDADBE0), key = c(0xF2FFFFFF), keyPressed = c(0xFFFFFFFF),
+        functionKey = c(0xA6FFFFFF), text = c(0xFF1C1C1E), hint = c(0xFF6B6B70), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x99FFE066), 0.15f, 0.0f, 0.9f), Glow(c(0x88FFD23F), 0.8f, 0.1f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_SKY = KeyboardTheme(
+        id = "builtin:glass-sky", name = "Glass sky", dark = false,
+        background = c(0x59E6EDF6), backgroundEnd = c(0xFFD9E3F0), key = c(0xF2FFFFFF), keyPressed = c(0xFFFFFFFF),
+        functionKey = c(0xA6FFFFFF), text = c(0xFF1C1C1E), hint = c(0xFF6B6B70), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x8890C8FF), 0.1f, 0.0f, 0.9f), Glow(c(0x66B8E0FF), 0.9f, 0.15f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_BLUSH = KeyboardTheme(
+        id = "builtin:glass-blush", name = "Glass blush", dark = false,
+        background = c(0x59F0E7EB), backgroundEnd = c(0xFFE6DBE2), key = c(0xF2FFFFFF), keyPressed = c(0xFFFFFFFF),
+        functionKey = c(0xA6FFFFFF), text = c(0xFF1C1C1E), hint = c(0xFF6B6B70), accent = c(0xFFE0306A), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x88FFB3C8), 0.2f, 0.0f, 0.9f), Glow(c(0x66FFD0B0), 0.85f, 0.1f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_MINT = KeyboardTheme(
+        id = "builtin:glass-mint", name = "Glass mint", dark = false,
+        background = c(0x59E4EEEA), backgroundEnd = c(0xFFD6E4DF), key = c(0xF2FFFFFF), keyPressed = c(0xFFFFFFFF),
+        functionKey = c(0xA6FFFFFF), text = c(0xFF1C1C1E), hint = c(0xFF6B6B70), accent = c(0xFF0B8A66), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x8860E0B0), 0.15f, 0.0f, 0.9f), Glow(c(0x6690E0F0), 0.9f, 0.1f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_LILAC = KeyboardTheme(
+        id = "builtin:glass-lilac", name = "Glass lilac", dark = false,
+        background = c(0x59EBE7F3), backgroundEnd = c(0xFFDFDAEC), key = c(0xF2FFFFFF), keyPressed = c(0xFFFFFFFF),
+        functionKey = c(0xA6FFFFFF), text = c(0xFF1C1C1E), hint = c(0xFF6B6B70), accent = c(0xFF6A4FE0), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x88C0A8FF), 0.1f, 0.0f, 0.9f), Glow(c(0x66FFB8E8), 0.9f, 0.1f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_SILVER = KeyboardTheme(
+        id = "builtin:glass-silver", name = "Glass silver", dark = false,
+        background = c(0x59E8E8EA), backgroundEnd = c(0xFFD6D7DB), key = c(0xF2FFFFFF), keyPressed = c(0xFFFFFFFF),
+        functionKey = c(0xA6FFFFFF), text = c(0xFF1C1C1E), hint = c(0xFF6B6B70), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x99FFFFFF), 0.5f, 0.0f, 1.0f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_SMOKE = KeyboardTheme(
+        id = "builtin:glass-smoke", name = "Glass smoke", dark = true,
+        background = c(0x59111214), backgroundEnd = c(0xFF1C1D21), key = c(0x3DFFFFFF), keyPressed = c(0x70FFFFFF),
+        functionKey = c(0x2EFFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFC8CAD0), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = c(0x66FFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x1AFFFFFF), 0.5f, 0.0f, 0.9f)),
+    ).let(ThemeColors::accessible)
+    val GLASS_DUSK = KeyboardTheme(
+        id = "builtin:glass-dusk", name = "Glass dusk", dark = true,
+        background = c(0x5912102A), backgroundEnd = c(0xFF1F1738), key = c(0x3DFFFFFF), keyPressed = c(0x70FFFFFF),
+        functionKey = c(0x2EFFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFD0CCE4), accent = c(0xFFB894FF), onAccent = c(0xFF1A1030),
+        border = c(0x66FFFFFF), shadow = true, keyRadiusDp = 12f, keyGapDp = 5f, blurDp = 28, glass = true,
+        glows = listOf(Glow(c(0x3DB080FF), 0.1f, 0.0f, 0.9f), Glow(c(0x30FF80B0), 0.9f, 0.1f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_CLEAR = KeyboardTheme(
+        id = "builtin:crystal-clear", name = "Crystal clear", dark = false,
+        background = c(0xFFE9F1FB), backgroundEnd = c(0xFFDCE6F7), key = c(0x99FFFFFF), keyPressed = c(0xCCFFFFFF),
+        functionKey = c(0x66FFFFFF), text = c(0xFF1B2433), hint = c(0xFF5F6F86), accent = c(0xFF0A84FF), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x66A5D0FF), 0.1f, 0.0f, 0.8f), Glow(c(0x55D2B8FF), 0.95f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_NIGHT = KeyboardTheme(
+        id = "builtin:crystal-night", name = "Crystal night", dark = true,
+        background = c(0xFF0D1424), backgroundEnd = c(0xFF1A1F3A), key = c(0x33FFFFFF), keyPressed = c(0x59FFFFFF),
+        functionKey = c(0x1FFFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFB8C4DC), accent = c(0xFF4DA3FF), onAccent = c(0xFF08111F),
+        border = c(0x66FFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x663D6BFF), 0.1f, 0.0f, 0.8f), Glow(c(0x55B04DFF), 0.95f, 1.0f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_BLUE = KeyboardTheme(
+        id = "builtin:crystal-blue", name = "Crystal blue", dark = true,
+        background = c(0xFF0D3158), backgroundEnd = c(0xFF123862), key = c(0x33FFFFFF), keyPressed = c(0x59FFFFFF),
+        functionKey = c(0x26FFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFD6E9FA), accent = c(0xFFFFFFFF), onAccent = c(0xFF123B6B),
+        border = c(0x80FFFFFF), shadow = false, keyRadiusDp = 15f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x2E80D8FF), 0.85f, 0.0f, 0.7f), Glow(c(0x289CFFE8), 0.1f, 1.05f, 0.7f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_ROSE = KeyboardTheme(
+        id = "builtin:crystal-rose", name = "Crystal rose", dark = false,
+        background = c(0xFFFBE9F1), backgroundEnd = c(0xFFF3DDF2), key = c(0x99FFFFFF), keyPressed = c(0xCCFFFFFF),
+        functionKey = c(0x66FFFFFF), text = c(0xFF3A1F2E), hint = c(0xFF8F6A7F), accent = c(0xFFFF2D78), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x66FFB3D1), 0.85f, 0.0f, 0.8f), Glow(c(0x55C9B3FF), 0.1f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_MINT = KeyboardTheme(
+        id = "builtin:crystal-mint", name = "Crystal mint", dark = false,
+        background = c(0xFFE6F6EE), backgroundEnd = c(0xFFD8EFF0), key = c(0x99FFFFFF), keyPressed = c(0xCCFFFFFF),
+        functionKey = c(0x66FFFFFF), text = c(0xFF16302A), hint = c(0xFF5E8277), accent = c(0xFF0B8A66), onAccent = c(0xFFFFFFFF),
+        border = c(0xCCFFFFFF), shadow = false, keyRadiusDp = 14f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x6692F0C8), 0.1f, 0.0f, 0.8f), Glow(c(0x5599D8FF), 0.95f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+    val CRYSTAL_SUNSET = KeyboardTheme(
+        id = "builtin:crystal-sunset", name = "Crystal sunset", dark = true,
+        background = c(0xFF2E1540), backgroundEnd = c(0xFF4F1F45), key = c(0x33FFFFFF), keyPressed = c(0x59FFFFFF),
+        functionKey = c(0x26FFFFFF), text = c(0xFFFFFFFF), hint = c(0xFFF5D8E6), accent = c(0xFFFFB35C), onAccent = c(0xFF3A1B4B),
+        border = c(0x80FFFFFF), shadow = false, keyRadiusDp = 15f, keyGapDp = 6f,
+        glows = listOf(Glow(c(0x40FF9A5C), 0.9f, 0.05f, 0.8f), Glow(c(0x38B05CFF), 0.1f, 1.05f, 0.8f)),
+    ).let(ThemeColors::accessible)
+
     // ---------------------------------------------------------------- chameleon, 2026-11-21
     // Colours from the app being typed in (AppTint). The colours stored here are the fallback
     // blue, used where no app colour is known.
@@ -641,7 +837,9 @@ object BuiltInThemes {
         driftSeconds: Int = 0,
     ): KeyboardTheme {
         val shape = KeyboardTheme(
-            id = id, name = name, dark = style != AppTintStyle.LIGHT && style != AppTintStyle.PASTEL,
+            id = id, name = name,
+            dark = style != AppTintStyle.LIGHT && style != AppTintStyle.PASTEL &&
+                style != AppTintStyle.FROST_LIGHT && style != AppTintStyle.CRYSTAL_LIGHT,
             background = 0, key = 0, keyPressed = 0, functionKey = 0, text = 0, hint = 0, accent = 0, onAccent = 0,
             shadow = false, keyRadiusDp = radius, pressEffect = effect, live = LiveStyle.AppColour(style, driftSeconds),
         )
@@ -653,6 +851,10 @@ object BuiltInThemes {
     val CHAMELEON_DUO = chameleon("builtin:chameleon-duo", "Chameleon duo", AppTintStyle.DUO)
     val CHAMELEON_SPOTLIGHT = chameleon("builtin:chameleon-spotlight", "Chameleon spotlight", AppTintStyle.SPOTLIGHT)
     val CHAMELEON_GLASS = chameleon("builtin:chameleon-glass", "Chameleon glass", AppTintStyle.GLASS)
+    val CHAMELEON_FROST = chameleon("builtin:chameleon-frost", "Chameleon frost", AppTintStyle.FROST_LIGHT, radius = 12f)
+    val CHAMELEON_SMOKE = chameleon("builtin:chameleon-smoke", "Chameleon smoke", AppTintStyle.FROST_DARK, radius = 12f)
+    val CHAMELEON_PRISM = chameleon("builtin:chameleon-prism", "Chameleon prism", AppTintStyle.CRYSTAL_LIGHT, radius = 12f)
+    val CHAMELEON_CRYSTAL = chameleon("builtin:chameleon-crystal", "Chameleon crystal", AppTintStyle.CRYSTAL_DARK, radius = 12f)
     val CHAMELEON_BLACK = chameleon("builtin:chameleon-black", "Chameleon black", AppTintStyle.BLACK, radius = 12f)
     val CHAMELEON_NEON = chameleon("builtin:chameleon-neon", "Chameleon neon", AppTintStyle.NEON, radius = 10f)
     val CHAMELEON_PASTEL = chameleon("builtin:chameleon-pastel", "Chameleon pastel", AppTintStyle.PASTEL, radius = 16f)
@@ -819,7 +1021,7 @@ object BuiltInThemes {
     )
     val GLASS_SHEEN = KeyboardTheme(
         id = "builtin:fx-glass-sheen", name = "Glass sheen", dark = true,
-        background = c(0xFF14202E), backgroundEnd = c(0xFF1C2D40), key = c(0x24FFFFFF), keyPressed = c(0x45FFFFFF),
+        background = c(0x5914202E), backgroundEnd = c(0xFF1C2D40), key = c(0x24FFFFFF), keyPressed = c(0x45FFFFFF),
         functionKey = c(0x14FFFFFF), text = c(0xFFF4F8FF), hint = c(0xFFC0D0E6), accent = c(0xFFBFD8FF), onAccent = c(0xFF13243D),
         border = c(0x2EFFFFFF), shadow = false, keyRadiusDp = 14f,
         pressEffect = PressEffect.SHEEN, effectColor = c(0xFFFFFFFF),
@@ -1007,6 +1209,7 @@ object BuiltInThemes {
         CHAMELEON, CHAMELEON_MIST, CHAMELEON_DUO, CHAMELEON_SPOTLIGHT, CHAMELEON_GLASS,
         CHAMELEON_BLACK, CHAMELEON_NEON,
         CHAMELEON_LIGHT, CHAMELEON_PASTEL,
+        CHAMELEON_FROST, CHAMELEON_PRISM, CHAMELEON_SMOKE, CHAMELEON_CRYSTAL,
         CHAMELEON_DRIFT, CHAMELEON_RIPPLE, CHAMELEON_SPARKLE, CHAMELEON_INK, CHAMELEON_HALO, CHAMELEON_RUBBER, CHAMELEON_JELLY, CHAMELEON_SQUISH,
     )
     val ambient: List<KeyboardTheme> = listOf(
@@ -1014,6 +1217,13 @@ object BuiltInThemes {
         SAPPHIRE_GLOW, ROSE_QUARTZ, EMERALD_MIST, AMBER_HEARTH, OCEAN_DEPTH, LAVENDER_HAZE,
         MORNING_MIST, PETAL, MINT_BREEZE, PEACH_HAZE,
         BLUE_SPOTLIGHT, VIOLET_SPOTLIGHT, TEAL_SPOTLIGHT, SUNBEAM,
+    )
+    /** Themes in the style of the iPhone keyboard. */
+    val iphone: List<KeyboardTheme> = listOf(
+        IOS_LIGHT, IOS_DARK, IOS_GRAPHITE, IOS_MIDNIGHT, IOS_FROSTED, IOS_PINK, IOS_GREEN,
+        CRYSTAL_CLEAR, CRYSTAL_NIGHT, CRYSTAL_BLUE, CRYSTAL_ROSE, CRYSTAL_MINT, CRYSTAL_SUNSET,
+        CRYSTAL_LAVENDER, CRYSTAL_GRAPHITE, CRYSTAL_OCEAN, CRYSTAL_PEACH, CRYSTAL_AURORA,
+        IOS26_GLASS, GLASS_LEMON, GLASS_SKY, GLASS_BLUSH, GLASS_MINT, GLASS_LILAC, GLASS_SILVER, GLASS_SMOKE, GLASS_DUSK,
     )
     val dynamicThemes: List<KeyboardTheme> = listOf(
         NEON_HALO, STARDUST, FIREFLIES, BACKLIT, TEAL_INK, FLOAT,
@@ -1026,7 +1236,36 @@ object BuiltInThemes {
     )
 
     /** Every built-in theme except the festival ones. */
-    val all: List<KeyboardTheme> = classic + coolDark + chameleon + ambient + dynamicThemes
+    /**
+     * A classic theme turned into frosted glass: its own colours, corners and accent, with a
+     * see-through panel, blurred background, glass keys and soft glows in its accent colour.
+     */
+    private fun glassOf(base: KeyboardTheme): KeyboardTheme {
+        fun alpha(color: Int, a: Int) = (color and 0x00FFFFFF) or (a shl 24)
+        // Clear at the top, solid at the bottom: the glass fades in as the keyboard goes down.
+        val panelTop = if (base.dark) 0x5C else 0x66
+        return base.copy(
+            id = base.id.replace("builtin:", "builtin:glass-of-"),
+            name = base.name + " glass",
+            background = alpha(base.background, panelTop),
+            backgroundEnd = alpha(base.backgroundEnd ?: base.background, 0xFF),
+            key = alpha(base.key, if (base.dark) 0x66 else 0xE6),
+            keyPressed = alpha(base.keyPressed, if (base.dark) 0x99 else 0xFF),
+            functionKey = alpha(base.functionKey, if (base.dark) 0x40 else 0x99),
+            border = null, shadow = base.shadow && !base.dark,
+            blurDp = 28, glass = true,
+            glows = listOf(
+                Glow(alpha(base.accent, if (base.dark) 0x30 else 0x4D), 0.15f, 0.0f, 0.85f),
+                Glow(alpha(base.accent, if (base.dark) 0x22 else 0x38), 0.9f, 1.0f, 0.85f),
+            ),
+        ).sanitized().let(ThemeColors::accessible)
+    }
+    /** The best-loved classic themes as frosted glass. */
+    val classicGlass: List<KeyboardTheme> = listOf(
+        LIGHT, DARK, AMOLED, CLOUD, SKY, MINT, LAVENDER, PEACH, SAKURA, ROSE_GOLD, LAGOON,
+        OLIVE_NIGHT, MISTY_BLUE, ARCTIC_NIGHT, MIDNIGHT, MOCHA, GRAPHITE, EMERALD, SAPPHIRE, RUBY, GRAPE,
+    ).map(::glassOf)
+    val all: List<KeyboardTheme> = classic + coolDark + chameleon + ambient + dynamicThemes + iphone + classicGlass
 
     // ---------------------------------------------------------------- festivals (2026-11-08)
     // Shown on their own in Themes, and used for the day when "Festival themes" is on (see [Festivals]).
@@ -1118,6 +1357,8 @@ object ThemeCodec {
         put("labelScale", t.labelScale)
         put("boldLabels", t.boldLabels)
         put("imageDim", t.imageDim)
+        if (t.blurDp > 0) put("blurDp", t.blurDp)
+        if (t.glass) put("glass", true)
         if (t.glows.isNotEmpty()) putJsonArray("glows") {
             t.glows.forEach { g ->
                 addJsonObject {
@@ -1195,6 +1436,8 @@ object ThemeCodec {
             labelScale = num("labelScale", 1f),
             boldLabels = flag("boldLabels", false),
             imageDim = num("imageDim", 0.35f),
+            blurDp = num("blurDp", 0f).toInt(),
+            glass = flag("glass", false),
             glows = glows(o["glows"]),
             // An effect this version doesn't know is dropped rather than failing the import.
             pressEffect = o["pressEffect"]?.jsonPrimitive?.content?.let { n -> PressEffect.entries.firstOrNull { it.name == n } },

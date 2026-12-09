@@ -218,6 +218,7 @@ class MainActivity : ComponentActivity() {
                         Destination.LANGUAGES -> LanguagesScreen(viewModel, settings, back)
                         Destination.TYPING -> TypingScreen(viewModel, settings, back)
                         Destination.GESTURES -> GestureScreen(viewModel, settings, back)
+                        Destination.LEARN_GESTURES -> LearnGesturesScreen({ open(Destination.GESTURES) }, back)
                         Destination.SUGGESTIONS -> SuggestionsScreen(viewModel, settings, personalWords.size, { open(Destination.DICTIONARY) }, back)
                         Destination.DICTIONARY -> DictionaryScreen(
                             words = personalWords,
@@ -428,4 +429,5 @@ internal val PageEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
 enum class Destination {
     HOME, LANGUAGES, TYPING, GESTURES, SUGGESTIONS, DICTIONARY, THEMES, THEME_EDITOR, SIZE, KEY_FONT, SOUND,
     CLIPBOARD_SETTINGS, CLIPBOARD, SNIPPETS, TOOLBAR, VOICE, MEDIA, PRIVACY, BACKUP, ABOUT, TEST_FIELDS, STATS, QUICK_SETUP, REPORT_BUG,
+    LEARN_GESTURES,
 }

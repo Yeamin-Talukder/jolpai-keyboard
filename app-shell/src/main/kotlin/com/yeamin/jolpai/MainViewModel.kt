@@ -145,6 +145,18 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { repository.setSmartPredictions(v) }
     }
 
+    fun setEnglishModel(v: Boolean) {
+        viewModelScope.launch { repository.setEnglishModel(v) }
+    }
+
+    fun setBanglaModel(v: Boolean) {
+        viewModelScope.launch { repository.setBanglaModel(v) }
+    }
+
+    fun setBanglishModel(v: Boolean) {
+        viewModelScope.launch { repository.setBanglishModel(v) }
+    }
+
     fun setBanglishSuggestions(v: Boolean) {
         viewModelScope.launch { repository.setBanglishSuggestions(v) }
     }

@@ -152,6 +152,20 @@ class BanglishSuggestionTest {
         assertEquals(a, b)
     }
 
+    @Test fun `each model can be turned off on its own`() {
+        val model = NextWordModel.loadBanglish()
+        assertTrue("bundled lm/banglish.nwp.bin", model != null)
+        val s = Suggester({ en }, { bn }, { avro }, UserHistory(), banglish = { words }, banglishModel = { model })
+        val on = SuggestOptions(useModel = true, context = listOf("ami", "tomake"))
+        val withModel = s.nextWords(Language.ENGLISH, "tomake", 3, on)
+        assertTrue(withModel.toString(), withModel.any { BanglishFold.fold(it).startsWith("balobas") })
+        // The Banglish model off: its prediction is gone, same as with predictions off.
+        val off = s.nextWords(Language.ENGLISH, "tomake", 3, on.copy(useBanglishModel = false))
+        assertEquals(s.nextWords(Language.ENGLISH, "tomake", 3, on.copy(useModel = false)), off)
+        // Turning off a different model leaves the Banglish one working.
+        assertEquals(withModel, s.nextWords(Language.ENGLISH, "tomake", 3, on.copy(useBanglaModel = false)))
+    }
+
     @Test fun `the bangla model reads a banglish sentence`() {
         val model = NextWordModel.loadBangla()
         assumeTrue(model != null)

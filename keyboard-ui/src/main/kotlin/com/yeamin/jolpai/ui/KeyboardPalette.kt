@@ -40,6 +40,10 @@ data class KeyboardPalette(
     val pressEffect: com.yeamin.jolpai.theme.PressEffect? = null,
     /** Colour of [pressEffect], or null for the accent. */
     val effectColor: Int? = null,
+    /** Blur of what shows through a see-through background, in dp (0 = none). */
+    val blurDp: Int = 0,
+    /** Liquid-glass keys (highlight and graded rim). */
+    val glass: Boolean = false,
     /** Readable colours for the Translate and Check cards (see [com.yeamin.jolpai.theme.CardColors]). */
     val card: com.yeamin.jolpai.theme.CardColors = com.yeamin.jolpai.theme.CardColors.of(com.yeamin.jolpai.theme.BuiltInThemes.DEFAULT),
 ) {
@@ -73,6 +77,8 @@ data class KeyboardPalette(
                 labelScale = t.labelScale,
                 boldLabels = t.boldLabels,
                 backgroundImage = t.backgroundImage,
+                blurDp = t.blurDp,
+                glass = t.glass,
                 imageDim = t.imageDim,
                 glows = t.glows,
                 driftPeriodMs = (t.live as? com.yeamin.jolpai.theme.LiveStyle.Drift)?.let { it.periodSeconds * 1000L } ?: 0L,

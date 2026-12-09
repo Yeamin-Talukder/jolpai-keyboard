@@ -50,10 +50,36 @@ class FieldClassifierTest {
         assertEquals(FieldKind.RAW, FieldClassifier.classify(InputType.TYPE_NULL, 0).kind)
     }
 
-    @Test fun `multiline and no suggestions flags`() {
-        val f = FieldClassifier.classify(text or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0)
-        assertTrue(f.multiline)
-        assertTrue(f.noSuggestions)
+    @Test fun `multiline flag`() {
+        assertTrue(FieldClassifier.classify(text or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 0).multiline)
+    }
+
+    @Test fun `no suggestions is ignored in search boxes like Facebook Lite`() {
+        // inputType 0x280001 with the Search key, as Facebook Lite's search field reports.
+        val search = FieldClassifier.classify(0x280001, EditorInfo.IME_ACTION_SEARCH)
+        assertFalse(search.noSuggestions)
+        // The same flags with Next or Done (a code field) are still honoured.
+        assertTrue(FieldClassifier.classify(0x280001, EditorInfo.IME_ACTION_DONE).noSuggestions)
+        // A search box that is also a password stays sensitive.
+        assertTrue(FieldClassifier.classify(0x280081, EditorInfo.IME_ACTION_SEARCH).isSensitive)
+    }
+
+    @Test fun `no suggestions is kept for plain fields`() {
+        assertTrue(FieldClassifier.classify(text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0).noSuggestions)
+    }
+
+    @Test fun `no suggestions is ignored in prose boxes like Instagram chat`() {
+        // Instagram's message box reports 0x2ac001: multi-line, autocorrect, sentence caps, no suggestions.
+        val f = FieldClassifier.classify(0x2ac001, 0x2000001)
+        assertFalse(f.noSuggestions)
+        assertFalse(f.isSensitive)
+    }
+
+    @Test fun `no suggestions is still honoured with a password`() {
+        val f = FieldClassifier.classify(
+            text or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0,
+        )
+        assertTrue(f.isPassword)
     }
 
     @Test fun `enter action comes from ime options`() {

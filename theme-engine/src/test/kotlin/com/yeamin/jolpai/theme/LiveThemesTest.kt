@@ -9,7 +9,7 @@ import org.junit.Test
 import java.time.LocalTime
 
 class LiveThemesTest {
-    private val newThemes = BuiltInThemes.coolDark + BuiltInThemes.chameleon + BuiltInThemes.ambient + BuiltInThemes.dynamicThemes
+    private val newThemes = BuiltInThemes.coolDark + BuiltInThemes.chameleon + BuiltInThemes.ambient + BuiltInThemes.dynamicThemes + BuiltInThemes.iphone + BuiltInThemes.classicGlass
 
     @Test fun `the new groups are in the gallery with unique ids`() {
         val ids = BuiltInThemes.all.map { it.id }

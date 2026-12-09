@@ -126,6 +126,25 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         strokeWidth = density
         color = palette.border ?: 0
     }
+    // Liquid glass: a unit-height gradient, stretched over each key with a matrix.
+    private val glassMatrix = android.graphics.Matrix()
+    private val glassShine = android.graphics.LinearGradient(
+        0f, 0f, 0f, 1f,
+        intArrayOf(0x66FFFFFF, 0x1AFFFFFF, 0x00FFFFFF, 0x14000000),
+        floatArrayOf(0f, 0.35f, 0.6f, 1f), android.graphics.Shader.TileMode.CLAMP,
+    )
+    private val glassRim = android.graphics.LinearGradient(
+        0f, 0f, 0f, 1f,
+        intArrayOf(0xE6FFFFFF.toInt(), 0x66FFFFFF, 0x33FFFFFF),
+        floatArrayOf(0f, 0.5f, 1f), android.graphics.Shader.TileMode.CLAMP,
+    )
+    private val glassShinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = glassShine }
+    private val glassRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = density
+        shader = glassRim
+    }
+
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         if (palette.boldLabels) typeface = Typeface.DEFAULT_BOLD
@@ -548,7 +567,14 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
             keyPaint.color = ColorUtils.setAlphaComponent(PRESSED_TINT, (0x33 * pressAmount).toInt())
             canvas.drawRoundRect(r, radius, radius, keyPaint)
         }
-        if (palette.border != null && !accentBg) canvas.drawRoundRect(r, radius, radius, borderPaint)
+        if (palette.glass && !accentBg) {
+            glassMatrix.setScale(1f, r.height())
+            glassMatrix.postTranslate(0f, r.top)
+            glassShine.setLocalMatrix(glassMatrix)
+            glassRim.setLocalMatrix(glassMatrix)
+            canvas.drawRoundRect(r, radius, radius, glassShinePaint)
+            canvas.drawRoundRect(r, radius, radius, glassRimPaint)
+        } else if (palette.border != null && !accentBg) canvas.drawRoundRect(r, radius, radius, borderPaint)
 
         // Trackpad mode: blank keys, so it is clear the keyboard is now a touchpad.
         if (trackpadActive) return

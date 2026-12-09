@@ -20,6 +20,14 @@ enum class AppTintStyle {
     GLASS,
     /** Light pastel keys and background in the app's colour. */
     PASTEL,
+    /** Frosted light glass: a see-through pale panel in the app's colour, clear at the top and solid at the bottom. */
+    FROST_LIGHT,
+    /** Frosted dark glass in a deep shade of the app's colour. */
+    FROST_DARK,
+    /** Like [FROST_LIGHT], with the app's colour and its opposite glowing through. */
+    CRYSTAL_LIGHT,
+    /** Like [FROST_DARK], with the app's colour and its opposite glowing through. */
+    CRYSTAL_DARK,
 }
 
 /**
@@ -223,8 +231,40 @@ object AppTint {
                 onAccent = 0xFFFFFFFF.toInt(),
                 glows = listOf(Glow(ThemeColors.fromHsl(h + 40f, s, 0.8f, alpha = 0x40), 0.85f, -0.1f, 0.7f)),
             )
+            AppTintStyle.FROST_LIGHT, AppTintStyle.CRYSTAL_LIGHT -> theme.copy(
+                dark = false,
+                background = ThemeColors.fromHsl(h, s * 0.5f, 0.90f, alpha = 0x59),
+                backgroundEnd = ThemeColors.fromHsl(h, s * 0.55f, 0.85f),
+                key = 0xF2FFFFFF.toInt(), keyPressed = 0xFFFFFFFF.toInt(),
+                functionKey = 0xA6FFFFFF.toInt(), border = null, shadow = true,
+                text = ThemeColors.fromHsl(h, s * 0.3f, 0.10f),
+                hint = ThemeColors.fromHsl(h, s * 0.2f, 0.42f),
+                accent = ThemeColors.fromHsl(h, s, 0.38f), onAccent = 0xFFFFFFFF.toInt(),
+                glows = if (style == AppTintStyle.CRYSTAL_LIGHT) listOf(
+                    Glow(ThemeColors.fromHsl(h, s, 0.72f, alpha = 0x66), 0.15f, 0.0f, 0.85f),
+                    Glow(ThemeColors.fromHsl(h + 150f, s, 0.75f, alpha = 0x55), 0.9f, 0.1f, 0.8f),
+                ) else listOf(Glow(ThemeColors.fromHsl(h, s, 0.72f, alpha = 0x66), 0.2f, 0.0f, 0.9f)),
+                blurDp = 28, glass = true,
+            )
+            AppTintStyle.FROST_DARK, AppTintStyle.CRYSTAL_DARK -> theme.copy(
+                dark = true,
+                background = ThemeColors.fromHsl(h, s * 0.5f, 0.14f, alpha = 0x5C),
+                backgroundEnd = ThemeColors.fromHsl(h, s * 0.55f, 0.18f),
+                key = 0x3DFFFFFF, keyPressed = 0x70FFFFFF, functionKey = 0x26FFFFFF, border = null, shadow = false,
+                text = 0xFFFFFFFF.toInt(),
+                hint = ThemeColors.fromHsl(h, s * 0.2f, 0.85f),
+                accent = ThemeColors.fromHsl(h, s * 0.5f, 0.88f), onAccent = ThemeColors.fromHsl(h, s * 0.8f, 0.16f),
+                glows = if (style == AppTintStyle.CRYSTAL_DARK) listOf(
+                    Glow(ThemeColors.fromHsl(h, s, 0.5f, alpha = 0x3D), 0.15f, 0.0f, 0.85f),
+                    Glow(ThemeColors.fromHsl(h + 150f, s, 0.55f, alpha = 0x30), 0.9f, 0.1f, 0.8f),
+                ) else listOf(Glow(ThemeColors.fromHsl(h, s, 0.5f, alpha = 0x3D), 0.2f, 0.0f, 0.9f)),
+                blurDp = 28, glass = true,
+            )
         }
-        val done = readable(tinted)
+        val glassy = style == AppTintStyle.FROST_LIGHT || style == AppTintStyle.FROST_DARK ||
+            style == AppTintStyle.CRYSTAL_LIGHT || style == AppTintStyle.CRYSTAL_DARK
+        // Glass stays readable over any app behind it (white, black or grey), not just over its own glows.
+        val done = if (glassy) ThemeColors.accessible(readable(tinted)) else readable(tinted)
         val drift = (theme.live as LiveStyle.AppColour).driftSeconds
         return done.copy(
             // A press effect takes the app's colour too.

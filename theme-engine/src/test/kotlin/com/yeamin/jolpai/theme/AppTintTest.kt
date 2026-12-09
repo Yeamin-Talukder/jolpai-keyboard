@@ -77,7 +77,7 @@ class AppTintTest {
         assertEquals(LiveStyle.Drift(50), AppTint.apply(BuiltInThemes.CHAMELEON_DRIFT, green).live)
         // Each style looks different for the same app.
         val looks = chameleons.filter { it.pressEffect == null && (it.live as LiveStyle.AppColour).driftSeconds == 0 }
-            .map { AppTint.apply(it, green).let { t -> listOf(t.background, t.key, t.accent, t.border) } }
+            .map { AppTint.apply(it, green).let { t -> listOf(t.background, t.key, t.accent, t.border, t.glows) } }
         assertEquals(looks.size, looks.toSet().size)
         assertTrue(AppTint.apply(BuiltInThemes.CHAMELEON_BLACK, green).background == 0xFF000000.toInt())
         assertTrue(!AppTint.apply(BuiltInThemes.CHAMELEON_PASTEL, green).dark)

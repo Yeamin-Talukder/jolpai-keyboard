@@ -94,6 +94,66 @@ object ThemeColors {
     }
 
     const val MIN_POPUP_CONTRAST = 4.5
+
+    /** What an app might show behind a see-through keyboard: the extremes, plus a mid grey. */
+    private val BACKDROPS = intArrayOf(WHITE, BLACK, 0xFF808080.toInt())
+
+    /**
+     * The theme with its colours nudged until every text on it reads clearly (4.5:1; hints 3:1),
+     * whatever the app behind a see-through panel looks like: Enter's label on Enter, labels
+     * on the panel, on letter keys and on the other keys, and the small hints.
+     */
+    fun accessible(t: KeyboardTheme): KeyboardTheme {
+        var th = t
+        // Enter's label on the accent.
+        if (contrast(th.onAccent, th.accent) < 4.5) {
+            val onAccent = if (contrast(WHITE, th.accent) >= contrast(BLACK, th.accent)) WHITE else BLACK
+            var accent = th.accent
+            var step = 0
+            while (contrast(onAccent, accent) < 4.5 && step < 20) {
+                accent = mix(accent, if (onAccent == WHITE) BLACK else WHITE, 0.08f)
+                step++
+            }
+            th = th.copy(accent = accent, onAccent = onAccent)
+        }
+        // A see-through panel gets just solid enough for its labels to read over any app.
+        if ((th.background ushr 24) < 0xFF) {
+            var a = th.background ushr 24
+            val ends = listOfNotNull(th.background, th.backgroundEnd)
+            while (a < 0xF0 && ends.any { c ->
+                    val c2 = (c and 0x00FFFFFF) or (minOf(a, if (c == th.background) a else (c ushr 24)) shl 24)
+                    BACKDROPS.any { b -> val p = over(c2, b); contrast(th.text, p) < 4.5 || contrast(th.text, over(th.key, p)) < 4.5 }
+                }) a += 4
+            th = th.copy(background = (th.background and 0x00FFFFFF) or (a shl 24))
+        }
+        // Letter keys and the other keys keep enough body for their labels over that panel.
+        fun solidify(pick: (KeyboardTheme) -> Int, set: (KeyboardTheme, Int) -> KeyboardTheme) {
+            var guard = 0
+            fun low() = BACKDROPS.any { back ->
+                listOfNotNull(th.background, th.backgroundEnd).any { bg -> contrast(th.text, over(pick(th), over(bg, back))) < 4.5 }
+            }
+            // Only when more body helps (a white key under white text only gets worse).
+            val helps = BACKDROPS.all { back -> listOfNotNull(th.background, th.backgroundEnd).all { bg -> contrast(th.text, over((pick(th) and 0x00FFFFFF) or (0xFF shl 24), over(bg, back))) >= 4.5 } }
+            if (!helps) return
+            while (low() && guard < 60) {
+                val c = pick(th)
+                th = set(th, (c and 0x00FFFFFF) or (minOf(0xFF, (c ushr 24) + 6) shl 24))
+                guard++
+            }
+        }
+        solidify({ it.key }, { x, c -> x.copy(key = c) })
+        solidify({ it.functionKey }, { x, c -> x.copy(functionKey = c) })
+        // Small hints on a key, however the panel under it looks.
+        var step = 0
+        fun hintLow(): Boolean = BACKDROPS.any { back ->
+            listOfNotNull(th.background, th.backgroundEnd).any { bg -> contrast(th.hint, over(th.key, over(bg, back))) < 3.0 }
+        }
+        while (hintLow() && step < 12) {
+            th = th.copy(hint = mix(th.hint, th.text or OPAQUE, 0.12f))
+            step++
+        }
+        return th
+    }
     private const val OPAQUE = 0xFF shl 24
     private const val WHITE = -1
     private const val BLACK = OPAQUE

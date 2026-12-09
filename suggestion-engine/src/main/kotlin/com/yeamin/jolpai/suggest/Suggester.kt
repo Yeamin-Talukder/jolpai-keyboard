@@ -26,8 +26,14 @@ data class SuggestOptions(
     val limit: Int = 3,
     /** The sentence's words before the one being typed, oldest first (for the next-word model). */
     val context: List<String> = emptyList(),
-    /** Rank by context with the on-device next-word model (when it is loaded). */
+    /** Rank by context with the on-device next-word models (when loaded). The switch for all of them. */
     val useModel: Boolean = false,
+    /** With [useModel], each model can still be turned off on its own. */
+    val useEnglishModel: Boolean = true,
+    /** Bangla: Avro, জাতীয় and প্রভাত typing, and Banglish read through Bangla. */
+    val useBanglaModel: Boolean = true,
+    /** Banglish: Bangla in English letters. */
+    val useBanglishModel: Boolean = true,
     /** Offer Banglish words (Bangla in English letters) on the English layout. */
     val banglish: Boolean = true,
 )
@@ -90,14 +96,14 @@ class Suggester(
         val bw = if (options.banglish) banglish() else null
         val banglishHere = bw != null && isBanglishSentence(options.context)
         // In a Banglish sentence the Bangla model reads it (as Bangla) and ranks more Banglish words.
-        val pBanglish = if (bw != null && banglishHere) banglishGuess(bw, options.context, options.useModel) else null
+        val pBanglish = if (bw != null && banglishHere) banglishGuess(bw, options.context, options.useModel && options.useBanglishModel, options.useModel && options.useBanglaModel) else null
         val banglishFound = if (bw != null && lower.all { it in 'a'..'z' }) {
             bw.completions(lower, if (pBanglish != null) BANGLISH_COMPLETIONS * 3 else BANGLISH_COMPLETIONS, allowOffensive = !options.blockOffensive)
         } else emptyList()
         val banglishWord = bw?.lookup(lower)?.takeIf { (entry == null || entry.frequency < RomanBangla.RARE_ENGLISH) && (banglishHere || typed.length >= RomanBangla.MIN_LONE_LENGTH && it.frequency >= LONE_BANGLISH) }
         val known = entry != null || banglishWord != null || history.isKnown(Language.ENGLISH, typed)
         // What the sentence so far makes likely (null without the model).
-        val p = if (options.useModel) lm.predict(options.context) else null
+        val p = if (options.useModel && options.useEnglishModel) lm.predict(options.context) else null
         val scored = LinkedHashMap<String, Float>()
         fun add(word: String, score: Float) {
             val w = applyCase(typed, word)
@@ -244,7 +250,7 @@ class Suggester(
         // জাতীয় types keys as pressed (ো as ে + া): look words up in the list's spelling.
         val key = BanglaSpelling.normalize(typed)
         val known = dict.contains(key) || history.isKnown(Language.BANGLA, key) || history.isKnown(Language.BANGLA, typed)
-        val p = if (options.useModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
+        val p = if (options.useModel && options.useBanglaModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
         val candidates: List<String>
         if (p == null) {
             val out = LinkedHashSet<String>()
@@ -295,7 +301,7 @@ class Suggester(
     fun avro(term: String, options: SuggestOptions = SuggestOptions()): AvroCandidates? {
         val a = avro() ?: return null
         // Words as the model reads them (য় ড় ঢ় as single characters, no ZWNJ/ZWJ), as for জাতীয়.
-        val p = if (options.useModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
+        val p = if (options.useModel && options.useBanglaModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
         return a.suggest(term, history::selection, context = p?.let { pr -> { w: String -> pr.logProb(BanglaNextWords.normalize(w)) } })
     }
 
@@ -326,7 +332,7 @@ class Suggester(
         val previous2 = secondPrevious(previous, options.context)
         val learnedScores = if (previous.isNullOrBlank()) emptyList() else history.nextWordScores(language, previous2, previous, limit * 2)
         if (language == Language.BANGLA) {
-            val p = if (options.useModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
+            val p = if (options.useModel && options.useBanglaModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
             return banglaNextWords(previous2, previous, learnedScores, limit, p)
         }
         val learned = learnedScores.map { it.first }
@@ -337,7 +343,7 @@ class Suggester(
         if (afterBanglish && language == Language.ENGLISH) {
             banglish()?.let { bw -> return banglishNextWords(bw, learnedScores, options, limit, capitalize) }
         }
-        val p = if (language == Language.ENGLISH && options.useModel && !afterBanglish) lm.predict(options.context) else null
+        val p = if (language == Language.ENGLISH && options.useModel && options.useEnglishModel && !afterBanglish) lm.predict(options.context) else null
         if (p == null || dict == null) return learned.take(limit)
         val scores = LinkedHashMap<String, Float>()
         val accept = { w: String -> dict.contains(w) && (!options.blockOffensive || !dict.isOffensive(w)) }
@@ -409,16 +415,17 @@ class Suggester(
      * shorthand included), else the Bangla model reading the sentence turned into Bangla. Null
      * without either, or with predictions off.
      */
-    private fun banglishGuess(bw: BanglishWords, context: List<String>, useModel: Boolean): BanglishGuess? {
-        if (!useModel) return null
+    private fun banglishGuess(bw: BanglishWords, context: List<String>, useBanglish: Boolean, useBangla: Boolean): BanglishGuess? {
+        if (!useBanglish && !useBangla) return null
         val direct = lmBanglish.loaded
-        if (direct != null && banglishSource != BanglishSource.VIA_BANGLA) {
+        if (useBanglish && direct != null && banglishSource != BanglishSource.VIA_BANGLA) {
             val p = lmBanglish.predict(context.map { banglishToken(direct, it) }) ?: return null
             return BanglishGuess(
                 logProb = { w -> p.logProb(banglishToken(direct, w)) },
                 top = { k, accept -> p.top(k, accept = accept) },
             )
         }
+        if (!useBangla) return null
         val p = lmBangla.predict(banglishContext(bw, context)) ?: return null
         return BanglishGuess(
             logProb = { w -> banglaFor(bw, w)?.let { p.logProb(it) } },
@@ -498,7 +505,7 @@ class Suggester(
         limit: Int,
         capitalize: Boolean,
     ): List<String> {
-        val g = banglishGuess(bw, options.context, options.useModel)
+        val g = banglishGuess(bw, options.context, options.useModel && options.useBanglishModel, options.useModel && options.useBanglaModel)
         val scores = HashMap<String, Float>() // by sound, so valo and bhalo count once
         val forms = LinkedHashMap<String, String>()
         fun put(spelling: String, score: Float) {

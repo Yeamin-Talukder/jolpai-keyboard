@@ -67,10 +67,20 @@ object FieldClassifier {
 
         val isText = cls == InputType.TYPE_CLASS_TEXT
         val multiline = isText && (flags and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
-        val noSuggestions = isText && (flags and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+        // Some apps (Instagram chats and comments, for one) set NO_SUGGESTIONS on ordinary writing
+        // boxes. A box that also asks for sentence capitals, autocorrect or several lines is
+        // meant for prose, so the flag is ignored there. Code, captcha and similar fields lack
+        // these flags and keep it; password fields are handled separately.
+        val proseFlags = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_CAP_WORDS or
+            InputType.TYPE_TEXT_FLAG_AUTO_CORRECT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        val looksLikeProse = (flags and proseFlags) != 0
         val noLearning = (imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
 
         val actionId = imeOptions and EditorInfo.IME_MASK_ACTION
+        // A search box wants suggestions whatever the app says (Facebook Lite sets the flag on its
+        // search field); codes and captchas ask for Next or Done, not Search.
+        val searchBox = actionId == EditorInfo.IME_ACTION_SEARCH && (imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0
+        val noSuggestions = isText && !looksLikeProse && !searchBox && (flags and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
         val enter = if ((imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0) {
             EnterAction.NEWLINE
         } else {

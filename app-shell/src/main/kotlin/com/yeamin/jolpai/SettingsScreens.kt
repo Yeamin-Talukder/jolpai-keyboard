@@ -374,6 +374,24 @@ fun SuggestionsScreen(vm: MainViewModel, settings: KeyboardSettings, personalWor
             )
             SettingsSwitch(tr("Block offensive words", "খারাপ শব্দ বাদ দিন"), tr("Never suggested, but you can still type them", "সাজেশনে আসবে না, তবে নিজে লিখতে পারবেন"), settings.blockOffensiveWords, vm::setBlockOffensiveWords, UiR.drawable.ms_block, enabled = settings.showSuggestions)
         }
+        SettingsGroup(tr("AI models", "এআই মডেল")) {
+            val modelsOn = settings.showSuggestions && settings.smartPredictions
+            SettingsSwitch(
+                tr("English model", "ইংরেজি মডেল"),
+                tr("Next-word and context ranking while typing English", "ইংরেজি লেখার সময় পরের শব্দ ও প্রসঙ্গ অনুযায়ী সাজেশন"),
+                settings.englishModel, vm::setEnglishModel, UiR.drawable.ms_g_translate, enabled = modelsOn,
+            )
+            SettingsSwitch(
+                tr("Bangla model", "বাংলা মডেল"),
+                tr("Next-word and context ranking for Avro, জাতীয় and প্রভাত", "অভ্র, জাতীয় ও প্রভাতে পরের শব্দ ও প্রসঙ্গ অনুযায়ী সাজেশন"),
+                settings.banglaModel, vm::setBanglaModel, UiR.drawable.ms_auto_awesome, enabled = modelsOn,
+            )
+            SettingsSwitch(
+                tr("Banglish model", "বাংলিশ মডেল"),
+                tr("Understands Bangla written in English letters", "ইংরেজি অক্ষরে লেখা বাংলা বোঝে"),
+                settings.banglishModel, vm::setBanglishModel, UiR.drawable.ms_spellcheck, enabled = modelsOn,
+            )
+        }
         SettingsGroup {
             SettingsItem(
                 tr("Personal dictionary", "নিজের অভিধান"),

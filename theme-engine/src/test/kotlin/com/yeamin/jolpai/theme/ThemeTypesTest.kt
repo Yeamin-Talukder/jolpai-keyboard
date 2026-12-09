@@ -36,6 +36,8 @@ class ThemeTypesTest {
         ThemeTypes.typeOf(BuiltInThemes.GALAXY_SPARKLE.id)!!.themes.forEach { assertTrue("${it.name}: glow and effect", it.glows.isNotEmpty() && it.pressEffect != null) }
         ThemeTypes.typeOf(BuiltInThemes.TWILIGHT_CYCLE.id)!!.themes.forEach { assertTrue(it.live is LiveStyle.TimeOfDay) }
         ThemeTypes.typeOf(BuiltInThemes.EMBER_DRIFT.id)!!.themes.forEach { assertTrue(it.live is LiveStyle.Drift) }
+        ThemeTypes.typeOf(BuiltInThemes.CRYSTAL_CLEAR.id)!!.themes.forEach { assertTrue("${it.name}: see-through with a rim", it.keyOpacity == 1f && (it.key ushr 24) < 0xFF && it.border != null && it.glows.isNotEmpty()) }
+        assertEquals("iPhone light has the iOS blue Enter", 0xFF007AFF.toInt(), BuiltInThemes.IOS_LIGHT.accent)
         ThemeTypes.typeOf(BuiltInThemes.RUBBER.id)!!.themes.forEach { assertTrue("${it.name}: bouncy and dark", RubberSpring.forEffect(it.pressEffect) != null && it.dark) }
         ThemeTypes.typeOf(BuiltInThemes.MARSHMALLOW.id)!!.themes.forEach { assertTrue("${it.name}: bouncy and light", RubberSpring.forEffect(it.pressEffect) != null && !it.dark) }
         // Every effect is used by at least one built-in theme.
