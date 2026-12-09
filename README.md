@@ -7,7 +7,7 @@
 **A free, open-source, AI-powered Bangla (Bengali) keyboard for Android with a clean, modern design: Avro phonetic typing,
 the National (জাতীয়) and প্রভাত (Probhat) layouts, English QWERTY, its own on-device AI models for Bangla, Banglish and English,
 an offline spelling and grammar check, offline English↔Bangla translation, voice typing, built-in GIFs, a clipboard manager
-and 143 themes, with settings in English or বাংলা. No ads, no tracking, and nothing you type leaves your phone.**
+and 195 themes, with settings in English or বাংলা. No ads, no tracking, and nothing you type leaves your phone.**
 
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 [![Views](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard.svg?label=views&color=6E8A2C)](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard/)
@@ -27,19 +27,21 @@ and 143 themes, with settings in English or বাংলা. No ads, no tracking
 
 ### ⬇️ Download Jolpai 0.16.0 (ডাউনলোড)
 
-[![Most Android phones: arm64-v8a, 29 MB](https://img.shields.io/badge/Most%20Android%20phones-arm64--v8a%20·%2029%20MB-6E8A2C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.15.0/jolpai-keyboard-0.15.0-arm64-v8a.apk)
-[![Older or budget phones: armeabi-v7a, 28 MB](https://img.shields.io/badge/Older%20%2F%20budget%20phones-armeabi--v7a%20·%2028%20MB-4E6120?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.15.0/jolpai-keyboard-0.15.0-armeabi-v7a.apk)
+[![Most Android phones: arm64-v8a, 29 MB](https://img.shields.io/badge/Most%20Android%20phones-arm64--v8a%20·%2029%20MB-6E8A2C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.0/jolpai-keyboard-0.16.0-arm64-v8a.apk)
+[![Older or budget phones: armeabi-v7a, 28 MB](https://img.shields.io/badge/Older%20%2F%20budget%20phones-armeabi--v7a%20·%2028%20MB-4E6120?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.0/jolpai-keyboard-0.16.0-armeabi-v7a.apk)
 <br>
-[![Chromebooks, emulators, Intel 64-bit: x86_64, 30 MB](https://img.shields.io/badge/Chromebook%20%2F%20emulator-x86__64%20·%2030%20MB-55701F?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.15.0/jolpai-keyboard-0.15.0-x86_64.apk)
-[![Old Intel 32-bit tablets: x86, 30 MB](https://img.shields.io/badge/Old%20Intel%2032--bit-x86%20·%2030%20MB-3B4F10?style=for-the-badge&logo=intel&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.15.0/jolpai-keyboard-0.15.0-x86.apk)
+[![Chromebooks, emulators, Intel 64-bit: x86_64, 30 MB](https://img.shields.io/badge/Chromebook%20%2F%20emulator-x86__64%20·%2030%20MB-55701F?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.0/jolpai-keyboard-0.16.0-x86_64.apk)
+[![Old Intel 32-bit tablets: x86, 30 MB](https://img.shields.io/badge/Old%20Intel%2032--bit-x86%20·%2030%20MB-3B4F10?style=for-the-badge&logo=intel&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.0/jolpai-keyboard-0.16.0-x86.apk)
 
 **Not sure which one?** Almost every phone from 2017 onwards (Samsung, Xiaomi, Realme, vivo, OPPO, Pixel…) needs
 **arm64-v8a**. If Android says *"App not installed"* or *"not compatible"*, use **armeabi-v7a** instead.
-Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.15.0/SHA256SUMS.txt) · [how to install](#-download--install)
+Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.0/SHA256SUMS.txt) · [how to install](#-download--install)
 
 </div>
 
 ---
+
+**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
 
 ## What is Jolpai Keyboard?
 
@@ -103,7 +105,8 @@ A big one: Jolpai now feels like the keyboard you already know, with a smarter s
 - Opens quickly even on long messages: the words near the cursor are checked first.
 
 **Themes and fonts**
-- 🎨 **140+ themes**, grouped by kind with filter chips (Basics, Chameleon, Dark, Light, Ambient, Dynamic):
+- 🎨 **195 themes**, grouped by kind with filter chips (Basics, Chameleon, Dark, Light, Ambient, Dynamic, iPhone, Glass):
+  - **Glass** themes (new): iOS 26 glass, Liquid glass, Crystal glass, 21 Classic glass and 4 Chameleon glass, clear at the top and solid at the bottom, with text readability checked over any app.
   - **Cool dark** and **ambient** themes: soft glows and spotlights behind see-through keys.
   - **Chameleon** themes take the colour of the app you're typing in (green in a green app, blue in a blue one), read from the app's icon on your phone. Nothing is saved or sent.
   - **Dynamic** themes: colours that follow the time of day, glows that drift slowly, gentle key-press effects (a soft ink wash, a backlight, the letter floating up, sparkles …) and **bouncy keys** that squish like rubber or jelly.
@@ -172,12 +175,14 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 - **Snippets / text expansion**: type `@addr` + space to insert your address. Snippets can hold `{date}`, `{bangla_date}`, `{day}`, `{time}`, `{clipboard}` and `{cursor}`; ready-made packs of everyday messages and Islamic greetings (`@salam` → আসসালামু আলাইকুম).
 - **Editing panel**: select, cut/copy/paste, arrow keys, word delete, undo/redo, date & time, and **বাংলা তারিখ** (today's Bangla calendar date, e.g. ২৩ কার্তিক ১৪৩৩).
 - **Text styles**: 𝐁𝐨𝐥𝐝, 𝐼𝑡𝑎𝑙𝑖𝑐, 𝓢𝓬𝓻𝓲𝓹𝓽, 𝔊𝔬𝔱𝔥𝔦𝔠, 𝕆𝕦𝕥𝕝𝕚𝕟𝕖, 𝙼𝚘𝚗𝚘, Ⓒⓘⓡⓒⓛⓔ, Sᴍᴀʟʟ ᴄᴀᴘs, S̶t̶r̶i̶k̶e̶ and more for Facebook, WhatsApp and bios: restyle a selection, or type in a style.
+- **Learn gestures:** a card at the top of the app's home page opens animated lessons and a practice pad for every gesture.
+- **Language button gestures:** swipe for the next or previous layout, hold and slide to pick one, double-tap to jump back.
 - **Gestures, on by default**: hold and slide on the **space bar** to move the cursor (an iPhone-style trackpad), **swipe ⌫ left** to delete whole words, **swipe the top bar** left to undo and right to redo, **swipe up on space** for the clipboard and **down** for emoji, and **swipe a panel down** to close it. Optional **hold-Enter gestures**: emoji, or slide to select text.
 - **Custom gestures**: assign swipes, holds and double-taps on Space, comma, full stop, Shift, Backspace or the top bar to actions, or to insert your own text (e.g. `@gmail.com`).
 - **Smart field handling**: calculator number pad, phone dial pad, and Send/Search/Go Enter keys.
 
 ### 🎨 Themes and customisation
-- **143 built-in themes** in groups: Material You (default; follows your wallpaper, light and dark), **Chameleon** themes in the colour of the app you're typing in, cool dark and ambient glows, themes that follow the time of day, gentle key-press effects and bouncy keys, soft pastels, jewel tones, gradients, AMOLED black, High contrast, and soft dark themes like *Olive night*, *Misty blue* and *Moonlight*.
+- **195 built-in themes** in groups: Material You (default; follows your wallpaper, light and dark), **Chameleon** themes in the colour of the app you're typing in, cool dark and ambient glows, themes that follow the time of day, gentle key-press effects and bouncy keys, soft pastels, jewel tones, gradients, AMOLED black, High contrast, and soft dark themes like *Olive night*, *Misty blue* and *Moonlight*.
 - **Theme editor**: your own colours, gradients or a background photo. Share themes as text.
 - **Festival themes**: পহেলা বৈশাখ, একুশে ফেব্রুয়ারি, বিজয় দিবস, রমজান and ঈদ themes, used automatically on those days (you can turn it off).
 - Keyboard **height** (portrait/landscape), **number row**, **one-handed** mode, **floating** keyboard.
@@ -250,13 +255,13 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 
 <img src="docs/images/themes.png" alt="Jolpai Keyboard themes: Material You, light pastel themes and soft dark themes for the Android Bangla keyboard" width="100%">
 
-*20 of the 143 built-in themes. Material You follows your wallpaper colours.*
+*20 of the 195 built-in themes. Material You follows your wallpaper colours.*
 
 </div>
 
 ## 📥 Download & install
 
-> **Status: beta (v0.15.0).** All seven development phases are built and 550+ unit tests pass. The app runs
+> **Status: beta (v0.16.0).** All seven development phases are built and 550+ unit tests pass. The app runs
 > daily on a Pixel 7 Pro (Android 17); testing on more phones is ongoing. See the [roadmap](docs/ROADMAP.md)
 > for exactly what works and what is pending.
 
@@ -296,7 +301,7 @@ flowchart TD
     BN["bangla-engine (JVM)<br/>Avro phonetic · National composer"]
     SG["suggestion-engine (JVM)<br/>dictionaries · autocorrect · next-word"]
     EM["emoji-engine (JVM)<br/>emoji + EN/BN keywords"]
-    TH["theme-engine (JVM)<br/>143 themes · import/export"]
+    TH["theme-engine (JVM)<br/>195 themes · import/export"]
     CB["clipboard-manager<br/>history · snippets · categories"]
     VO["voice-input<br/>speech · spoken punctuation"]
     ME["media<br/>GIFs · stickers"]
@@ -362,7 +367,7 @@ Full design notes, platform limits and the privacy model: **[docs/ARCHITECTURE.m
 | `emoji-engine` | Plain Kotlin. Unicode emoji with English and Bangla keywords, skin tones, kaomoji |
 | `voice-input` | Voice typing with Android's speech service, spoken punctuation, offline status |
 | `media` | GIFs (KLIPY built in, or GIPHY with your own key) and your own stickers |
-| `theme-engine` | Plain Kotlin. Theme model, 143 built-in themes (live, Chameleon and press effects), theme import/export |
+| `theme-engine` | Plain Kotlin. Theme model, 195 built-in themes (live, Chameleon and press effects), theme import/export |
 | `keyboard-core` | Keyboard state machine, layouts, field detection, text editing over `InputConnection`, suggestion strip logic, editing commands, calculator, settings |
 | `keyboard-ui` | The keyboard service (`JolpaiImeService`), the Canvas key grid, key popups, suggestion strip, gestures, panels, translation |
 | `app-shell` | The app you open (English or Bangla, `AppLanguage`): setup, the floating try-the-keyboard panel, settings, personal dictionary, clipboard manager, snippets, themes, backup |
@@ -495,7 +500,7 @@ signed APKs, and publishes them with the notes and checksums.
 <details>
 <summary><b>Themes, size and feel</b></summary>
 
-- **Themes:** 143 built-in themes in groups (Basics, Chameleon, Dark, Light, Ambient, Dynamic) or your own (colours, gradient or a picture). Pick one from the app's home page or the Themes screen; changes show immediately. Share a theme by copying it as text.
+- **Themes:** 195 built-in themes in groups (Basics, Chameleon, Dark, Light, Ambient, Dynamic, iPhone, Glass) or your own (colours, gradient or a picture). Pick one from the app's home page or the Themes screen; changes show immediately. Share a theme by copying it as text.
 - **Size & layout:** keyboard height (portrait and landscape separately), number row, one-handed (left/right) and a floating keyboard you can drag.
 - **Sound & vibration:** vibration strength, key sounds and volume.
 - **Feel:** keys sink and spring back softly, and the letter bubble pops up and fades.
@@ -510,7 +515,7 @@ signed APKs, and publishes them with the notes and checksums.
 **What is the best Bangla keyboard for Android?**
 It depends on what you need. Jolpai is a strong choice if you want everything in one free app: Avro
 phonetic typing, the National (জাতীয়) and প্রভাত layouts, on-device AI predictions, an offline Bangla and
-English spelling check, offline translation and 143 themes, with no ads and no tracking. It is open
+English spelling check, offline translation and 195 themes, with no ads and no tracking. It is open
 source, so anyone can check what it does with your typing.
 
 **Is there an AI-powered Bangla keyboard?**
@@ -520,7 +525,7 @@ and Banglish models were trained for Jolpai. Nothing is sent to a server.
 
 **Which Bangla keyboard has the best design?**
 Jolpai is built for a clean, modern look: centred Bangla vowel signs without dotted circles, Material You
-colours, 143 themes (light, dark, Chameleon, glowing and bouncy ones, and your own photo), rounded keys, key fonts and smooth
+colours, 195 themes (light, dark, Chameleon, glowing and bouncy ones, and your own photo), rounded keys, key fonts and smooth
 animations. See the [screenshots](#-screenshots) and the [live demo](https://yeamin-talukder.github.io/jolpai-keyboard/).
 
 **How do I type Bangla on Android with Jolpai Keyboard?**
@@ -562,7 +567,7 @@ Yes. It is free and open source under the Apache License 2.0, with no ads and no
 **How is it different from Gboard or Ridmik Keyboard?**
 Jolpai combines Avro phonetic, the National layout and English in one open-source keyboard that keeps
 everything on your device, with an offline Bangla and English writing check, offline translation, a
-full clipboard manager and 143 themes.
+full clipboard manager and 195 themes.
 
 **I use Ridmik Keyboard. Will Jolpai feel familiar?**
 Yes. The জাতীয় layout is arranged like Ridmik's. জাতীয় types exactly like Ridmik
