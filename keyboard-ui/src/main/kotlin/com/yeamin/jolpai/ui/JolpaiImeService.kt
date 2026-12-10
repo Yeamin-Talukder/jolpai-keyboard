@@ -106,7 +106,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     @Inject lateinit var themeRepository: ThemeRepository
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val editor = EditorSession { currentInputConnection }
+    private val editor = EditorSession(connection = { currentInputConnection })
     private lateinit var controller: KeyboardController
     private lateinit var clipboardWatcher: ClipboardWatcher
     private lateinit var voice: VoiceTyping
@@ -874,6 +874,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         if (!accepted) return "This app doesn't accept pictures from the keyboard."
         val content = InputContentInfoCompat(uri, ClipDescription("Image", arrayOf(mimeType)), null)
         val sent = InputConnectionCompat.commitContent(ic, info, content, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
+        editor.forget()
         return if (sent) null else "The app didn't accept the picture."
     }
 
