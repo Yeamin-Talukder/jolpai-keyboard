@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import com.yeamin.jolpai.SettingsGroup
 import com.yeamin.jolpai.SettingsNote
 import com.yeamin.jolpai.SettingsScaffold
+import com.yeamin.jolpai.core.perf.BatteryUse
 import com.yeamin.jolpai.core.perf.DayStats
 import com.yeamin.jolpai.core.perf.Perf
 import com.yeamin.jolpai.core.perf.PerfEvent
@@ -87,6 +88,7 @@ fun PerfScreen(recorder: PerfRecorder, onBack: () -> Unit, onShare: () -> Unit, 
     var recent by remember { mutableStateOf(emptyList<Float>()) }
     LaunchedEffect(recorder) {
         while (true) {
+            recorder.readOwnBatteryUse(60_000)
             log = withContext(Dispatchers.Default) { recorder.snapshot() }
             recent = recorder.recentKeyTimes()
             delay(1000)
@@ -122,17 +124,8 @@ fun PerfScreen(recorder: PerfRecorder, onBack: () -> Unit, onShare: () -> Unit, 
         SettingsGroup("Starting up") { Startup(stats) }
         SettingsGroup("Crashes and kills") { Problems(data.events) }
 
-        SettingsGroup("Battery") {
-            Column(Modifier.padding(16.dp)) {
-                Text(
-                    "Android doesn't let an app read its own battery use. Check it on the app's system page, and send a screenshot with your report.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(10.dp))
-                FilledTonalButton(onClick = onAppInfo) { Text("Open app info") }
-            }
-        }
+        SettingsGroup("Battery: Jolpai Dev itself") { OwnBattery(recorder.ownUse, recorder.canReadOwnUse(), onAppInfo) }
+        SettingsGroup("Battery: whole phone while typing") { PhoneDrain(stats, data.info["batteryMah"]?.toDoubleOrNull()) }
 
         Spacer(Modifier.height(8.dp))
         Button(onClick = onShare, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Share performance report") }
@@ -431,6 +424,92 @@ private fun LiveBars(times: List<Float>) {
         )
     }
 }
+
+/** Android's estimate for this app: a total, its share of what the phone used, and what used it. */
+@Composable
+private fun OwnBattery(use: BatteryUse?, allowed: Boolean, onAppInfo: () -> Unit) {
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        if (use == null) {
+            Text(
+                if (allowed) {
+                    "Reading Android's figure… It is empty just after a full charge."
+                } else {
+                    "This phone hasn't let Jolpai Dev read it. Look at Jolpai Dev's system page, or allow it from a computer with the two commands in the tester notes."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = soft,
+            )
+            Spacer(Modifier.height(10.dp))
+            FilledTonalButton(onClick = onAppInfo) { Text("Open app info") }
+            return@Column
+        }
+        val total by animateFloatAsState(use.appMah.toFloat(), tween(900, easing = FastOutSlowInEasing), label = "mah")
+        val share = if (use.drainMah > 0) 100 * use.appMah / use.drainMah else 0.0
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(String.format(Locale.US, "%.1f", total), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+            Text(" mAh", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
+        }
+        Text(
+            "${String.format(Locale.US, "%.2f", share)}% of the ${use.drainMah.roundToInt()} mAh the phone used in ${use.onBattery} on battery, since the last full charge.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = soft,
+        )
+        val parts = use.parts.entries.filter { it.value >= 0.05 }.sortedByDescending { it.value }.take(4)
+        val largest = parts.firstOrNull()?.value ?: return@Column
+        parts.forEach { (name, mah) ->
+            key(name) {
+                val width by animateFloatAsState((mah / largest).toFloat(), spring(stiffness = Spring.StiffnessVeryLow), label = "part")
+                Spacer(Modifier.height(10.dp))
+                Row {
+                    Text(partName(name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("${format(mah)} mAh", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                    Box(Modifier.fillMaxWidth(width.coerceIn(0f, 1f)).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                }
+            }
+        }
+    }
+}
+
+private fun partName(name: String) = when (name) {
+    "screen" -> "Screen while the app is in front"
+    "cpu" -> "Processor"
+    "GPU" -> "Graphics"
+    "wifi" -> "Wi-Fi"
+    "mobile_radio" -> "Mobile network"
+    else -> name.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+/** The phone's measured draw while the keyboard was open: everything, not the keyboard alone. */
+@Composable
+private fun PhoneDrain(stats: DayStats, capacity: Double?) {
+    val drain = stats[Perf.DRAIN] ?: return Empty("Measured while you type with the charger unplugged.")
+    // The current jumps from second to second, so a few readings say nothing.
+    if (drain.count < DRAIN_ENOUGH) {
+        return Empty("Collecting: ${drain.count} of $DRAIN_ENOUGH readings. One is taken every 10 seconds of typing, unplugged.")
+    }
+    val shown by animateFloatAsState(drain.average.toFloat(), tween(900, easing = FastOutSlowInEasing), label = "drain")
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(shown.roundToInt().toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+            Text(" mA", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
+        }
+        Text(
+            buildString {
+                if (capacity != null && capacity > 0) append("About ${format(100 * drain.average / capacity)}% of the battery for each hour of typing. ")
+                append("This is the whole phone, screen and other apps included, so compare themes or phones with it. ")
+                append("${drain.count} readings.")
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private const val DRAIN_ENOUGH = 12
 
 private val startupSteps = listOf(
     "imeCreate" to "Keyboard service starts",

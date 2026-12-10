@@ -15,4 +15,13 @@ It never records what you type, and nothing is sent unless you share it.
 2. After 2–3 days, and again when asked, open **Performance** and tap **Share performance report**.
 3. Send the file with a screenshot of Jolpai Dev's battery use (**Performance → Open app info**).
 
+**Optional: its exact battery use.** With a computer and USB debugging, run both once, then
+reopen Jolpai Dev. This lets it read Android's battery report, which also lists your other apps;
+it keeps only its own figures.
+
+```
+adb shell pm grant com.yeamin.jolpai.dev android.permission.DUMP
+adb shell pm grant com.yeamin.jolpai.dev android.permission.PACKAGE_USAGE_STATS
+```
+
 Jolpai Dev doesn't update itself: install a newer test build over this one to keep your results.

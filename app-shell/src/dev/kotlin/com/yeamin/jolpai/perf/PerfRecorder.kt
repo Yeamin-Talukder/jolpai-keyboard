@@ -1,17 +1,23 @@
 package com.yeamin.jolpai.perf
 
+import android.Manifest
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Debug
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
 import android.view.FrameMetrics
 import android.view.Window
 import android.view.WindowManager
+import com.yeamin.jolpai.core.perf.BatteryDump
+import com.yeamin.jolpai.core.perf.BatteryUse
 import com.yeamin.jolpai.core.perf.DayStats
 import com.yeamin.jolpai.core.perf.Perf
 import com.yeamin.jolpai.core.perf.PerfEvent
@@ -106,6 +112,8 @@ class PerfRecorder private constructor(private val context: Context) : PerfListe
         handler.postDelayed(::sampleMemory, MEMORY_DELAY_MS)
         handler.removeCallbacks(checkpoint)
         handler.postDelayed(checkpoint, SAVE_EVERY_MS)
+        handler.removeCallbacks(drainSample)
+        handler.postDelayed(drainSample, DRAIN_FIRST_MS)
     }
 
     /** Saves now and then while the keyboard is up: a kill or an update gives no warning. */
@@ -131,9 +139,83 @@ class PerfRecorder private constructor(private val context: Context) : PerfListe
         }
         runCatching { old.removeOnFrameMetricsAvailableListener(frames) }
         handler.removeCallbacks(checkpoint)
+        handler.removeCallbacks(drainSample)
         handler.post {
             sampleMemory()
             save()
+        }
+        readOwnBatteryUse(OWN_USE_EVERY_MS)
+    }
+
+    // ------------------------------------------------------------------ battery
+
+    /** The phone's current draw while the keyboard is up, off the charger. */
+    private val drainSample = object : Runnable {
+        override fun run() {
+            if (synchronized(lock) { window == null }) return
+            sampleDrain()
+            handler.postDelayed(this, DRAIN_EVERY_MS)
+        }
+    }
+
+    private fun sampleDrain() {
+        val battery = context.getSystemService(BatteryManager::class.java) ?: return
+        if (battery.isCharging) return
+        val raw = battery.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+        if (raw == 0L || raw == Long.MIN_VALUE) return // the phone doesn't report it
+        // Microamps by Android's rules and negative while discharging, but some phones give
+        // milliamps or the other sign. No phone draws 20 A, or runs a screen on 20 µA.
+        val size = kotlin.math.abs(raw)
+        val milliamps = if (size < 20_000) size.toDouble() else size / 1000.0
+        val charge = battery.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        synchronized(lock) {
+            today().record(Perf.DRAIN, milliamps)
+            // The battery's size, worked out from what is left and what share of full that is.
+            if (charge > 0 && level in 20..100) log.info["batteryMah"] = (charge / 10 / level).toString()
+        }
+    }
+
+    /** Android's own figure for this app needs two permissions given from a computer. */
+    fun canReadOwnUse(): Boolean = listOf(Manifest.permission.DUMP, Manifest.permission.PACKAGE_USAGE_STATS)
+        .all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+
+    /** The last figure read, or null. */
+    @Volatile
+    var ownUse: BatteryUse? = null
+        private set
+
+    private var ownUseReadAt = 0L
+
+    /** Reads Android's estimate in the background, if allowed and the last one is older than [maxAge]. */
+    fun readOwnBatteryUse(maxAge: Long) {
+        if (!canReadOwnUse()) return
+        synchronized(lock) {
+            val now = SystemClock.elapsedRealtime()
+            if (ownUseReadAt != 0L && now - ownUseReadAt < maxAge) return
+            ownUseReadAt = now
+        }
+        Thread({
+            val use = runCatching(::dumpOwnUse).getOrNull() ?: return@Thread
+            ownUse = use
+            synchronized(lock) {
+                log.info["ownMah"] = "%.2f".format(java.util.Locale.US, use.appMah)
+                log.info["phoneMah"] = "%.0f".format(java.util.Locale.US, use.drainMah)
+                log.info["onBattery"] = use.onBattery
+            }
+            handler.post(::save)
+        }, "jolpai-battery").start()
+    }
+
+    /** Streams the system's battery report through a pipe, so it is never written to storage. */
+    private fun dumpOwnUse(): BatteryUse? {
+        val (read, write) = ParcelFileDescriptor.createPipe()
+        val writer = Thread {
+            write.use { runCatching { Debug.dumpService("batterystats", it.fileDescriptor, arrayOf<String>()) } }
+        }
+        writer.start()
+        return ParcelFileDescriptor.AutoCloseInputStream(read).bufferedReader().useLines {
+            BatteryDump.parse(it, Process.myUid())
         }
     }
 
@@ -253,6 +335,9 @@ class PerfRecorder private constructor(private val context: Context) : PerfListe
         private const val MEMORY_DELAY_MS = 4000L
         private const val MEMORY_EVERY_MS = 60_000L
         private const val SAVE_EVERY_MS = 30_000L
+        private const val DRAIN_FIRST_MS = 2_000L
+        private const val DRAIN_EVERY_MS = 10_000L
+        private const val OWN_USE_EVERY_MS = 600_000L
 
         @Volatile
         private var instance: PerfRecorder? = null

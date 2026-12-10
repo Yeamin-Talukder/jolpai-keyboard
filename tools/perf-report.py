@@ -13,7 +13,8 @@ import sys
 HEADER = "jolpai-perf-1"
 SIZE, FIRST, STEP = 56, 0.1, 1.25
 COLUMNS = ["phone", "android", "days", "keys", "key p95 ms", "suggest p95 ms",
-           "touch p95 ms", "slow frames %", "RAM MB", "CPU %", "crashes/kills"]
+           "touch p95 ms", "slow frames %", "RAM MB", "CPU %", "phone mA typing",
+           "own mAh", "phone mAh", "crashes/kills"]
 
 
 def read(path):
@@ -62,6 +63,7 @@ def ratio(top, bottom):
 def row(path):
     info, timings, counters, days, events = read(path)
     ram = timings.get("ram")
+    drain = timings.get("drain")
     values = [
         info.get("device", path),
         info.get("android", "?"),
@@ -73,6 +75,9 @@ def row(path):
         ratio(counters.get("janky", 0), counters.get("frames", 0)),
         ram["sum"] / ram["count"] if ram and ram["count"] else None,
         ratio(counters.get("cpuMs", 0), counters.get("visibleMs", 0)),
+        drain["sum"] / drain["count"] if drain and drain["count"] else None,
+        info.get("ownMah"),
+        info.get("phoneMah"),
         events,
     ]
     return ["-" if v is None else f"{v:.1f}" if isinstance(v, float) else str(v) for v in values]

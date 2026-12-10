@@ -221,6 +221,8 @@ object Perf {
     const val FRAMES = "frames"
     const val JANKY = "janky"
     const val SHOWS = "shows"
+    /** The whole phone's battery current while the keyboard is open, in mA. */
+    const val DRAIN = "drain"
     const val CPU_MS = "cpuMs"
     const val VISIBLE_MS = "visibleMs"
 }

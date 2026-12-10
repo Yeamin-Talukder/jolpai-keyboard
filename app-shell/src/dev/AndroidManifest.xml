@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Jolpai Dev only: the performance recorder, its dashboard and report sharing. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- For Android's own figure of Jolpai Dev's battery use. Neither is given at install: only
+         "adb shell pm grant" from a computer turns them on. -->
+    <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+
     <application>
         <!-- Started by Android before anything else in the app, so the keyboard is recorded from
              its first moment. Holds no data of its own. -->
