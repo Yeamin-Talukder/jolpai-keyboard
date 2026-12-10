@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,12 @@ fun HomeScreen(
         // Once Jolpai is the keyboard, the gesture lesson leads the page; before that the setup
         // steps come first, so nobody has to scroll past a banner to finish them.
         val setupDone = setup.enabled && setup.selected
+        DevTools.openPerformance?.let { open -> // Jolpai Dev only
+            val context = LocalContext.current
+            SettingsGroup(tone = GroupTone.TERTIARY) {
+                SettingsItem("Performance", "Speed, memory and crashes on this phone", UiR.drawable.ms_auto_awesome) { open(context) }
+            }
+        }
         SearchPill { onOpen(Destination.SEARCH) }
         if (setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
         SetupCard(setup, settings.enabledLayouts, onOpenKeyboardSettings, onPickKeyboard)
@@ -360,8 +367,8 @@ private fun SetupCard(setup: SetupStatus, layouts: List<LayoutId>, onOpenKeyboar
                     1,
                     tr("Turn on Jolpai Keyboard", "জলপাই কীবোর্ড চালু করুন"),
                     tr(
-                        "Switch on “Jolpai Keyboard” in the list. Android shows a warning; Jolpai keeps everything on your phone.",
-                        "তালিকায় “Jolpai Keyboard” চালু করুন। অ্যান্ড্রয়েড একটা সতর্কবার্তা দেখাবে; জলপাই সব কিছু আপনার ফোনেই রাখে।",
+                        "Switch on “${DevTools.keyboardName}” in the list. Android shows a warning; Jolpai keeps everything on your phone.",
+                        "তালিকায় “${DevTools.keyboardName}” চালু করুন। অ্যান্ড্রয়েড একটা সতর্কবার্তা দেখাবে; জলপাই সব কিছু আপনার ফোনেই রাখে।",
                     ),
                     setup.enabled,
                     tr("Open keyboard list", "কীবোর্ডের তালিকা খুলুন"),
@@ -371,7 +378,7 @@ private fun SetupCard(setup: SetupStatus, layouts: List<LayoutId>, onOpenKeyboar
                 SetupStep(
                     2,
                     tr("Choose Jolpai", "জলপাই বেছে নিন"),
-                    tr("Pick “Jolpai Keyboard” in the keyboard chooser.", "কীবোর্ডের তালিকা থেকে “Jolpai Keyboard” বেছে নিন।"),
+                    tr("Pick “${DevTools.keyboardName}” in the keyboard chooser.", "কীবোর্ডের তালিকা থেকে “${DevTools.keyboardName}” বেছে নিন।"),
                     setup.selected,
                     tr("Choose keyboard", "কীবোর্ড বেছে নিন"),
                     onPickKeyboard,

@@ -654,6 +654,7 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = event.actionIndex
+                PerfProbe.listener?.onTouchDown(event.eventTime)
                 pointerDown(event.getPointerId(i), event.getX(i), event.getY(i))
             }
             MotionEvent.ACTION_MOVE -> for (i in 0 until event.pointerCount) {

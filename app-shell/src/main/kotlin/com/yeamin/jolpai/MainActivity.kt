@@ -402,7 +402,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openDefaultKeyboardSettings() {
-        Toast.makeText(this, tr("Choose “Jolpai Keyboard” as the default or current keyboard", "ডিফল্ট বা বর্তমান কীবোর্ড হিসেবে “Jolpai Keyboard” বেছে নিন"), Toast.LENGTH_LONG).show()
+        Toast.makeText(this, tr("Choose “${DevTools.keyboardName}” as the default or current keyboard", "ডিফল্ট বা বর্তমান কীবোর্ড হিসেবে “${DevTools.keyboardName}” বেছে নিন"), Toast.LENGTH_LONG).show()
         startFirst(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS), Intent(Settings.ACTION_SETTINGS))
     }
 }

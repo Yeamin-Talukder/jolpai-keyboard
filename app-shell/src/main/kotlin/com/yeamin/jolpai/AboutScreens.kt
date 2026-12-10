@@ -167,7 +167,8 @@ fun AboutScreen(onBack: () -> Unit, onReport: (() -> Unit)? = null) {
         AboutHeader(version)
 
         SettingsGroup(tr("Updates & feedback", "আপডেট ও মতামত"), tone = GroupTone.PRIMARY) {
-            UpdateSection(update, version)
+            // Jolpai Dev is built by hand; the release it would download is a different app.
+            if (DevTools.openPerformance == null) UpdateSection(update, version)
             SettingsItem(
                 tr("What's new", "নতুন কী আছে"),
                 tr("Changes in each version", "প্রতিটি ভার্সনে কী বদলেছে"),

@@ -721,6 +721,16 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         controller.onSelectionChanged(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        PerfProbe.listener?.onKeyboardShown(window.window)
+    }
+
+    override fun onWindowHidden() {
+        PerfProbe.listener?.onKeyboardHidden()
+        super.onWindowHidden()
+    }
+
     /** A full-screen extract view would hide the app; modern keyboards keep the app visible. */
     override fun onEvaluateFullscreenMode(): Boolean = false
 
@@ -1013,6 +1023,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     }
 
     override fun onDestroy() {
+        PerfProbe.listener?.onKeyboardHidden() // not always preceded by onWindowHidden
         translateHandler.removeCallbacksAndMessages(null)
         offlineTranslator?.close()
         aiProofreader?.close()

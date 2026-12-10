@@ -347,14 +347,14 @@ private fun TurnOnPage(setup: SetupStatus, onOpenKeyboardSettings: () -> Unit, o
             SetupStep(
                 1, tr("Turn on Jolpai Keyboard", "জলপাই কীবোর্ড চালু করুন"),
                 tr(
-                    "Switch on “Jolpai Keyboard” in the list. Android warns that keyboards can see what you type; Jolpai keeps it all on your phone and sends nothing.",
-                    "তালিকায় “Jolpai Keyboard” চালু করুন। Android সতর্ক করবে যে কীবোর্ড আপনার লেখা দেখতে পায়; জলপাই সব আপনার ফোনেই রাখে, কোথাও কিছু পাঠায় না।",
+                    "Switch on “${DevTools.keyboardName}” in the list. Android warns that keyboards can see what you type; Jolpai keeps it all on your phone and sends nothing.",
+                    "তালিকায় “${DevTools.keyboardName}” চালু করুন। Android সতর্ক করবে যে কীবোর্ড আপনার লেখা দেখতে পায়; জলপাই সব আপনার ফোনেই রাখে, কোথাও কিছু পাঠায় না।",
                 ),
                 setup.enabled, tr("Open keyboard list", "কীবোর্ডের তালিকা খুলুন"), onOpenKeyboardSettings, enabled = true,
             )
             SetupStep(
                 2, tr("Choose Jolpai", "জলপাই বেছে নিন"),
-                tr("Pick “Jolpai Keyboard” in the keyboard chooser.", "কীবোর্ড বাছাইয়ের তালিকায় “Jolpai Keyboard” বেছে নিন।"),
+                tr("Pick “${DevTools.keyboardName}” in the keyboard chooser.", "কীবোর্ড বাছাইয়ের তালিকায় “${DevTools.keyboardName}” বেছে নিন।"),
                 setup.selected, tr("Choose keyboard", "কীবোর্ড বেছে নিন"), onPickKeyboard, enabled = setup.enabled,
                 help = tr("List empty? Set it in keyboard settings", "তালিকা খালি? কীবোর্ড সেটিংসে ঠিক করুন") to onOpenKeyboardSettings,
             )

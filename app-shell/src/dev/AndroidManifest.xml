@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jolpai Dev only: the performance recorder, its dashboard and report sharing. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Started by Android before anything else in the app, so the keyboard is recorded from
+             its first moment. Holds no data of its own. -->
+        <provider
+            android:name=".perf.PerfInstaller"
+            android:authorities="${applicationId}.perfinstall"
+            android:exported="false" />
+        <!-- Hands a saved report to the app the tester picks in the share sheet. -->
+        <provider
+            android:name=".perf.PerfFileProvider"
+            android:authorities="${applicationId}.perf"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/perf_paths" />
+        </provider>
+        <activity
+            android:name=".perf.PerfActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Jolpai" />
+    </application>
+</manifest>

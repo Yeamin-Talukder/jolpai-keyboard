@@ -66,6 +66,19 @@ android {
             val useStoreKey = keystoreFile.exists() && project.hasProperty("storeKey")
             signingConfig = if (useStoreKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
+        // Jolpai Dev: ./gradlew :app-shell:assembleDev. The release build under its own app id and
+        // name, plus an on-phone performance recorder and dashboard (src/dev). Installs beside the
+        // real Jolpai. Not published: it records timings, memory and crashes on the tester's phone.
+        create("dev") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Jolpai Dev")
+            resValue("string", "ime_name", "Jolpai Dev") // its name in Android's keyboard list
+            isProfileable = true
+            proguardFile("proguard-dev.pro")
+            matchingFallbacks += "release"
+        }
         // For the on-device performance tests in :benchmark (never published). Same code, shrinking
         // and signing as release, so the numbers are what users get and the APK installs over the
         // phone's app without losing its data; profileable lets Perfetto read its trace sections.
