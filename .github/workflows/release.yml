@@ -5,6 +5,10 @@
 # Pushes that don't change the version stop after the quick check. Pushing a v* tag by hand,
 # or "Run workflow" in the Actions tab, still works too.
 #
+# Each version also gets a tester build, Jolpai Dev (own app id, records performance; notes in
+# docs/TESTER-BUILD.md), as a separate PRE-release tagged dev-v<version>. Keep it separate: the
+# in-app updater takes any APK in the latest release that matches the phone's processor.
+#
 # The signing key never goes into the repository. Add these repository secrets first
 # (Settings → Secrets and variables → Actions):
 #   KEYSTORE_BASE64    the .jks file, base64-encoded (e.g. `base64 -w0 jolpai-release.jks`)
@@ -32,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.v.outputs.release }}
+      tester: ${{ steps.v.outputs.tester }}
       version: ${{ steps.v.outputs.version }}
       tag: ${{ steps.v.outputs.tag }}
     steps:
@@ -58,12 +63,19 @@ jobs:
             echo "New version $tag: releasing."
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
+          if gh release view "dev-$tag" >/dev/null 2>&1; then
+            echo "Tester build dev-$tag already exists."
+            echo "tester=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Releasing tester build dev-$tag."
+            echo "tester=true" >> "$GITHUB_OUTPUT"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
 
   release:
     needs: check
-    if: needs.check.outputs.release == 'true'
+    if: needs.check.outputs.release == 'true' || needs.check.outputs.tester == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -111,12 +123,14 @@ jobs:
         run: ./gradlew test --stacktrace
 
       - name: Build store-signed APKs
+        if: needs.check.outputs.release == 'true'
         # Built-in GIFs (KLIPY). Optional: without the secret, GIFs need the user's own GIPHY key.
         env:
           KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
         run: ./gradlew :app-shell:assembleRelease -PstoreKey --stacktrace
 
       - name: Name the APKs after the version
+        if: needs.check.outputs.release == 'true'
         run: |
           mkdir -p dist
           for f in app-shell/build/outputs/apk/release/*.apk; do
@@ -127,6 +141,7 @@ jobs:
 
       # docs/release-notes/<tag>.md if there is one, then the checksums.
       - name: Write the release notes
+        if: needs.check.outputs.release == 'true'
         run: |
           notes="docs/release-notes/${TAG}.md"
           if [ -f "$notes" ]; then cat "$notes"; else echo "Jolpai Keyboard ${VERSION}"; fi > dist/NOTES.md
@@ -134,6 +149,7 @@ jobs:
 
       # Creates the tag on this commit if it doesn't exist yet.
       - name: Publish the release
+        if: needs.check.outputs.release == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
@@ -144,6 +160,40 @@ jobs:
           files: |
             dist/*.apk
             dist/SHA256SUMS.txt
+
+      # The tester build comes after the real release, so a problem here never holds that back.
+      # Signed with the same store key, so testers can install each new one over the last.
+      - name: Build the tester APKs
+        if: needs.check.outputs.tester == 'true'
+        env:
+          KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
+        run: ./gradlew :app-shell:assembleDev -PstoreKey --stacktrace
+
+      - name: Name the tester APKs and write their notes
+        if: needs.check.outputs.tester == 'true'
+        run: |
+          mkdir -p dist-dev
+          for f in app-shell/build/outputs/apk/dev/*.apk; do
+            abi=$(basename "$f" | sed -E 's/app-shell-(.*)-dev\.apk/\1/')
+            cp "$f" "dist-dev/jolpai-dev-${VERSION}-${abi}.apk"
+          done
+          (cd dist-dev && sha256sum *.apk > SHA256SUMS.txt)
+          cp docs/TESTER-BUILD.md dist-dev/NOTES.md
+          { echo; echo '**SHA-256 checksums**'; echo '```'; cat dist-dev/SHA256SUMS.txt; echo '```'; } >> dist-dev/NOTES.md
+
+      - name: Publish the tester build
+        if: needs.check.outputs.tester == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dev-${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          name: Jolpai Dev ${{ env.VERSION }} (test build)
+          body_path: dist-dev/NOTES.md
+          prerelease: true
+          make_latest: false
+          files: |
+            dist-dev/*.apk
+            dist-dev/SHA256SUMS.txt
 
       - name: Remove the key from the runner
         if: always()

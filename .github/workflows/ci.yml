@@ -38,6 +38,9 @@ jobs:
       - name: Release build
         run: ./gradlew :app-shell:assembleRelease --stacktrace
 
+      - name: Tester build still compiles
+        run: ./gradlew :app-shell:compileDevKotlin --stacktrace
+
       - name: Lint
         run: ./gradlew :keyboard-ui:lintDebug :app-shell:lintRelease --stacktrace
 
