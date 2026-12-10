@@ -16,7 +16,7 @@ data class FieldInfo(
     val kind: FieldKind = FieldKind.TEXT,
     val isPassword: Boolean = false,
     val multiline: Boolean = false,
-    /** The app asked for no suggestions (e.g. a code or captcha field). */
+    /** The app asked for no suggestions: words may be offered, never applied or learned. */
     val noSuggestions: Boolean = false,
     /** The app asked the keyboard not to learn (incognito tabs, banking apps). */
     val noPersonalizedLearning: Boolean = false,
@@ -25,8 +25,8 @@ data class FieldInfo(
     val editorActionId: Int = EditorInfo.IME_ACTION_UNSPECIFIED,
 ) {
     /**
-     * Sensitive fields get no suggestions, no learning, no clipboard capture and no
-     * network features. See docs/ARCHITECTURE.md §8.
+     * Sensitive fields get no learning and no clipboard capture; passwords get no suggestions
+     * either (see [SuggestionPolicy]). See docs/ARCHITECTURE.md §8.
      */
     val isSensitive: Boolean get() = isPassword || noPersonalizedLearning
 
@@ -69,8 +69,9 @@ object FieldClassifier {
         val multiline = isText && (flags and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
         // Some apps (Instagram chats and comments, for one) set NO_SUGGESTIONS on ordinary writing
         // boxes. A box that also asks for sentence capitals, autocorrect or several lines is
-        // meant for prose, so the flag is ignored there. Code, captcha and similar fields lack
-        // these flags and keep it; password fields are handled separately.
+        // meant for prose, so the flag is ignored there and autocorrect and learning work. Code,
+        // captcha and similar fields lack these flags and keep it, which stops the keyboard from
+        // changing or learning their text; password fields are handled separately.
         val proseFlags = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_CAP_WORDS or
             InputType.TYPE_TEXT_FLAG_AUTO_CORRECT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         val looksLikeProse = (flags and proseFlags) != 0

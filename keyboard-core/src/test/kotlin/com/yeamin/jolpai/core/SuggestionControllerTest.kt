@@ -6,6 +6,7 @@ import com.yeamin.jolpai.core.field.FieldInfo
 import com.yeamin.jolpai.core.field.FieldKind
 import com.yeamin.jolpai.core.model.KeyAction
 import com.yeamin.jolpai.core.model.LayoutId
+import com.yeamin.jolpai.core.model.Panel
 import com.yeamin.jolpai.core.settings.KeyboardSettings
 import com.yeamin.jolpai.core.suggest.WordContext
 import com.yeamin.jolpai.suggest.AvroDictionarySearch
@@ -127,10 +128,69 @@ class SuggestionControllerTest {
         assertEquals(0, history.count(Language.ENGLISH, "hello"))
     }
 
-    @Test fun `email fields get no suggestions`() {
+    @Test fun `email fields offer words but change and learn nothing`() {
         controller.onStartInput(FieldInfo(kind = FieldKind.EMAIL), restarting = false)
+        assertTrue(controller.state.value.strip.isEmpty()) // no sentence starters in an address
         type("teh")
-        assertTrue(controller.state.value.strip.isEmpty())
+        assertTrue(strip.isNotEmpty())
+        type(" ")
+        assertEquals("teh ", text)
+        assertEquals(0, history.count(Language.ENGLISH, "teh"))
+    }
+
+    @Test fun `a word picked in an email field gets no space`() {
+        controller.onStartInput(FieldInfo(kind = FieldKind.EMAIL), restarting = false)
+        type("hel")
+        key(KeyAction.CommitCandidate("hello"))
+        assertEquals("hello", text)
+    }
+
+    @Test fun `no suggestions fields offer words without applying them`() {
+        controller.onStartInput(FieldInfo(noSuggestions = true), restarting = false)
+        type("teh")
+        assertTrue(strip.toString(), strip.size > 1)
+        type(" ")
+        assertEquals("teh ", text) // not autocorrected
+        assertEquals(0, history.count(Language.ENGLISH, "teh"))
+        type("hel")
+        key(KeyAction.CommitCandidate("hello"))
+        assertEquals("teh hello ", text)
+    }
+
+    @Test fun `avro keeps the phonetic spelling in a no suggestions field`() {
+        key(KeyAction.SelectLayout(LayoutId.AVRO))
+        controller.onStartInput(FieldInfo(noSuggestions = true), restarting = false)
+        type("bhalobashi")
+        val asTyped = phonetic.value.convert("bhalobashi")
+        assertEquals(asTyped, editor.composingText)
+        assertEquals(asTyped, strip.first())
+        assertTrue(strip.toString(), "ভালোবাসি" in strip)
+    }
+
+    @Test fun `leaving an emoji search for another field brings suggestions back`() {
+        key(KeyAction.StartSearch(Panel.EMOJI))
+        controller.onStartInput(FieldInfo.DEFAULT, restarting = false)
+        type("teh")
+        assertEquals("teh", text) // the keys type into the app again
+        assertTrue(strip.toString(), "the" in strip)
+    }
+
+    @Test fun `a restart that emptied the box forgets the avro word`() {
+        key(KeyAction.SelectLayout(LayoutId.AVRO))
+        type("ami")
+        editor.finishComposing()
+        editor.text.setLength(0) // the app sent the message and cleared its box
+        controller.onStartInput(FieldInfo.DEFAULT, restarting = true)
+        assertNull(controller.state.value.composition)
+        type("a")
+        assertEquals("আ", editor.composingText)
+    }
+
+    @Test fun `a restart that keeps the text keeps the avro word`() {
+        key(KeyAction.SelectLayout(LayoutId.AVRO))
+        type("am")
+        controller.onStartInput(FieldInfo.DEFAULT, restarting = true)
+        assertEquals("am", controller.state.value.composition?.roman)
     }
 
     @Test fun `avro shows dictionary candidates and remembers the pick`() {

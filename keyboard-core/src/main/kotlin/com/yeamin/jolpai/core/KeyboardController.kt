@@ -6,6 +6,7 @@ import com.yeamin.jolpai.core.editor.TextEditor
 import com.yeamin.jolpai.core.editor.UndoHistory
 import com.yeamin.jolpai.core.field.FieldInfo
 import com.yeamin.jolpai.core.field.FieldKind
+import com.yeamin.jolpai.core.field.SuggestionPolicy
 import com.yeamin.jolpai.core.input.AvroProcessor
 import com.yeamin.jolpai.core.input.Composition
 import com.yeamin.jolpai.core.input.EnglishProcessor
@@ -40,6 +41,7 @@ import com.yeamin.jolpai.core.tools.TextUnits
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import com.yeamin.jolpai.suggest.AvroCandidates
 import com.yeamin.jolpai.suggest.Language
 import com.yeamin.jolpai.suggest.SuggestOptions
 import com.yeamin.jolpai.suggest.Suggester
@@ -305,6 +307,8 @@ class KeyboardController(
     private var nextWords: List<String> = emptyList()
     /** Emoji that fit the sentence, shown after a space with the next words. */
     private var nextEmoji: List<String> = emptyList()
+    /** Moves on when the field changes or suggestions go off, so a late result is dropped. */
+    private var suggestionGeneration = 0
 
     /** The last space autocorrected [original] to [replacement]; Backspace right now undoes it. */
     private data class AutoCorrection(val original: String, val replacement: String)
@@ -342,12 +346,7 @@ class KeyboardController(
         LayoutId.AVRO to AvroProcessor(
             engine = { avroEngine.value },
             doubleSpaceEnabled = { settings.doubleSpacePeriod },
-            candidatesFor = { term ->
-                if (!suggestionsEnabled) null
-                // With the Bangla model, the words before this one rank the candidates.
-                else if (settings.smartPredictions && settings.banglaModel) suggester?.avro(term, SuggestOptions(context = banglaContextBefore().sentence, useModel = true))
-                else suggester?.avro(term)
-            },
+            candidatesFor = { term -> avroCandidates(term) },
         ),
         LayoutId.NATIONAL to NationalProcessor({ settings.doubleSpacePeriod }, { settings.banglaAutoVowels }),
         // Probhat types in the same logical order as the National layout, so it shares its composer.
@@ -355,6 +354,24 @@ class KeyboardController(
     )
 
     private val processor: InputProcessor get() = processors.getValue(activeLayout)
+
+    /** What the focused app field allows; see [SuggestionPolicy]. */
+    private val policy: SuggestionPolicy get() = SuggestionPolicy.of(editorField)
+
+    private fun avroCandidates(term: String): AvroCandidates? {
+        if (!suggestionsEnabled) return null
+        // With the Bangla model, the words before this one rank the candidates.
+        val found = if (settings.smartPredictions && settings.banglaModel) {
+            suggester?.avro(term, SuggestOptions(context = banglaContextBefore().sentence, useModel = true))
+        } else {
+            suggester?.avro(term)
+        } ?: return null
+        if (typingInBox || policy.dictionaryDefault) return found
+        // The field asked for no suggestions: the plain phonetic spelling goes in, and the
+        // dictionary words are only offered.
+        val asTyped = found.phonetic
+        return found.copy(candidates = listOf(asTyped) + found.candidates.filter { it != asTyped }, selected = 0)
+    }
 
     private val _state = MutableStateFlow(buildState())
     val state: StateFlow<KeyboardUiState> = _state.asStateFlow()
@@ -390,9 +407,13 @@ class KeyboardController(
         // number pad) and layout, as if it had started fresh.
         val newFieldStarted = !restarting || newField.kind != editorField.kind || newField.isPassword != editorField.isPassword
         editorField = newField
+        suggestionGeneration++
         if (newFieldStarted) {
             speed.flush()
             textStyle = null // styled typing is for the field it was turned on in
+            // A panel's search box left open would keep the keys, and the strip, to itself.
+            endSearch(keepQuery = false)
+            voiceComposing = false
             endTranslate()
             endCheck()
             processors.values.forEach { it.reset() }
@@ -409,6 +430,8 @@ class KeyboardController(
             selecting = false
             endSelectSlide()
             history.clear() // undo steps belong to the field they were made in
+        } else {
+            dropLostComposition()
         }
         undoableCorrection = null
         rejectedWord = null
@@ -418,8 +441,19 @@ class KeyboardController(
         publish()
     }
 
+    /**
+     * A restart can mean the app rewrote its text (a chat box emptied on Send). A word the app no
+     * longer holds before the cursor must not carry on into the next one.
+     */
+    private fun dropLostComposition() {
+        val composition = processor.composition ?: return
+        if (editor.textBeforeCursor(composition.bangla.length).toString() == composition.bangla) return
+        processor.onCursorMoved(editor)
+    }
+
     fun onFinishInput() {
         speed.flush()
+        suggestionGeneration++
         processor.finishComposing(editor)
         processors.values.forEach { it.reset() }
         wordContext = WordContext.EMPTY
@@ -1212,21 +1246,18 @@ class KeyboardController(
     private val language: Language
         get() = if (activeLayout == LayoutId.ENGLISH) Language.ENGLISH else Language.BANGLA
 
-    /** Suggestions are shown in normal text and address fields, never in password or no-suggestion fields. */
+    /** Whether the strip offers words: the field's [policy] and the user's setting. */
     private val suggestionsEnabled: Boolean
         get() = if (translating) {
             // The translate box is plain text: suggestions help spell what is being translated.
             searchPanel == null && suggester != null && !editorField.isPassword
         } else {
-            !typingInBox && suggester != null && settings.showSuggestions &&
-                !editorField.isPassword && !editorField.noSuggestions &&
-                (editorField.kind == FieldKind.TEXT || editorField.kind == FieldKind.URI)
+            !typingInBox && suggester != null && settings.showSuggestions && policy.words
         }
 
-    /** Learning never happens in password, private (incognito) or no-suggestion fields. */
+    /** Learning never happens in password, private (incognito), address or no-suggestion fields. */
     private val learningEnabled: Boolean
-        get() = !typingInBox && suggester != null && settings.personalizedLearning && !editorField.isSensitive &&
-            !editorField.noSuggestions && editorField.kind == FieldKind.TEXT
+        get() = !typingInBox && suggester != null && settings.personalizedLearning && policy.learn
 
     /**
      * Autocorrect as set for normal typing. Never in the translate box: there misspellings are
@@ -1234,7 +1265,7 @@ class KeyboardController(
      */
     private val autoCorrectEnabled: Boolean
         get() = suggestionsEnabled && activeLayout == LayoutId.ENGLISH && !translating &&
-            settings.autoCorrect && editorField.kind == FieldKind.TEXT
+            settings.autoCorrect && policy.autoCorrect
 
     private fun suggestOptions(typed: String, ctx: WordContext = wordContext) = SuggestOptions(
         autoCorrect = autoCorrectEnabled && typed != rejectedWord,
@@ -1324,7 +1355,8 @@ class KeyboardController(
             speed.typed(clock(), saved.coerceAtLeast(0) + 1) // the rest of the word, and the space
         }
         if (ctx.current.isNotEmpty()) editor.replaceBefore(ctx.current.length, action.text) else editor.commit(action.text)
-        processor.onSpace(editor, clock())
+        // An email address has no spaces, so none follows a word picked there.
+        if (typingInBox || editorField.kind != FieldKind.EMAIL) processor.onSpace(editor, clock())
         learn(language, action.text, ctx.previous, ctx.secondPrevious())
         if (action.verbatim) {
             rejectedWord = action.text
@@ -1380,7 +1412,7 @@ class KeyboardController(
         val textPage = page == KeyboardPage.LETTERS || page == KeyboardPage.SYMBOLS
         val composition = processor.composition
         // The translate box also gets word suggestions (but not the calculator or snippets).
-        val readText = toolsAllowed || translating && searchPanel == null
+        val readText = suggestionsEnabled || toolsAllowed || translating && searchPanel == null
         val before: CharSequence = if (readText && textPage && composition == null) editor.textBeforeCursor(CONTEXT_CHARS) else ""
         val oldCalculation = calculation
         val oldSnippet = pendingSnippet
@@ -1394,6 +1426,7 @@ class KeyboardController(
 
         val s = suggester
         if (s == null || !suggestionsEnabled || !textPage) {
+            suggestionGeneration++
             val changed = wordContext != WordContext.EMPTY || nextWords.isNotEmpty() || toolsChanged
             wordContext = WordContext.EMPTY
             wordSuggestions = WordSuggestions.EMPTY
@@ -1406,11 +1439,12 @@ class KeyboardController(
         val changed = ctx != wordContext || toolsChanged
         if (!changed && !force) return false
         wordContext = ctx
+        val generation = suggestionGeneration
         if (ctx.current.isEmpty()) {
             wordSuggestions = WordSuggestions.EMPTY
             nextWords = emptyList()
             nextEmoji = emptyList()
-            if (settings.nextWordPrediction) {
+            if (settings.nextWordPrediction && (translating || policy.nextWords)) {
                 // In the background: with the model this reads the whole sentence.
                 val lang = language
                 val options = suggestOptions("", ctx)
@@ -1420,7 +1454,7 @@ class KeyboardController(
                         WordSuggestions("", s.nextWords(lang, ctx.previous, options = options), null, false, emoji = predictEmoji(emojiWords))
                     },
                     deliver = { result ->
-                        if (wordContext == ctx) {
+                        if (generation == suggestionGeneration && wordContext == ctx) {
                             nextWords = result.candidates
                             nextEmoji = result.emoji
                             publish()
@@ -1446,7 +1480,7 @@ class KeyboardController(
                     }
                 },
                 deliver = { result ->
-                    if (wordContext.current == result.typed) {
+                    if (generation == suggestionGeneration && wordContext.current == result.typed) {
                         wordSuggestions = result
                         publish()
                     }
@@ -1456,10 +1490,9 @@ class KeyboardController(
         return changed
     }
 
-    /** Calculator and snippets work wherever suggestions could, even with suggestions turned off. */
+    /** Calculator and snippets, even with suggestions turned off. */
     private val toolsAllowed: Boolean
-        get() = !typingInBox && !editorField.isPassword && !editorField.noSuggestions &&
-            (editorField.kind == FieldKind.TEXT || editorField.kind == FieldKind.URI)
+        get() = !typingInBox && policy.tools
 
     /** The strip; while styled typing is on, it starts with the style's name and ✕ to turn it off. */
     private fun buildStrip(): List<StripItem> {
@@ -1614,10 +1647,8 @@ class KeyboardController(
 
     private fun refreshNextChars() {
         val predictor = suggester?.nextChars
-        val kind = editorField.kind
         val allowed = predictor != null && settings.predictiveTouch && page == KeyboardPage.LETTERS &&
-            panel == Panel.NONE && !typingInBox && !editorField.isPassword &&
-            (kind == FieldKind.TEXT || kind == FieldKind.URI || kind == FieldKind.EMAIL)
+            panel == Panel.NONE && !typingInBox && policy.predictTouch
         if (!allowed) {
             nextChars = null
             nextCharsKey = null

@@ -205,7 +205,7 @@ Built in Phase 3 (modules `suggestion-engine`, pure Kotlin, and `core-data`, Roo
 | Next word | Word pairs the user typed (`UserHistory` bigrams). No built-in model yet. |
 | Learning | `UserHistory` keeps counts in memory for instant lookups and writes changes to Room through a queue on a background thread (`RoomHistoryStore`). Capped at 20k words per language. |
 | Personal dictionary | Room table. Words are always suggested and never autocorrected. Added from the strip or in the app. |
-| Privacy | No learning in password, no-learning (incognito) or no-suggestion fields; no suggestions in password, email or no-suggestion fields. `jolpai.db` is excluded from cloud backup and device transfer. |
+| Privacy | No suggestions in password fields; no learning in password, no-learning (incognito), email, URL or no-suggestion fields (§8). `jolpai.db` is excluded from cloud backup and device transfer. |
 | Threading | English and জাতীয় suggestions are computed on `Dispatchers.Default`, and only the newest result is shown. Avro candidates are computed inline (~0.5 ms) because they decide the composing text. |
 
 Grammar correction, sentence rewriting and "smart compose" need a language model.
@@ -337,14 +337,23 @@ insertion.
 
 ## 8. Privacy and security model
 
-A field is **sensitive** when any of the following is true:
-- the input type is a password variant: `TEXT_PASSWORD`, `TEXT_VISIBLE_PASSWORD`,
-  `TEXT_WEB_PASSWORD`, or `NUMBER_PASSWORD`
-- `IME_FLAG_NO_PERSONALIZED_LEARNING` is set (incognito tabs, banking apps)
-- the field has `TYPE_TEXT_FLAG_NO_SUGGESTIONS` (suggestions only, learning still blocked)
+What a field allows is decided in one place, `SuggestionPolicy` (`keyboard-core/core/field`),
+from the `FieldInfo` that `FieldClassifier` reads out of `EditorInfo`:
 
-In a sensitive field: no suggestions, no learning, no clipboard capture of what's typed,
-no voice, and no toolbar network features. A small lock icon is shown in the strip.
+| Field | Words offered | Autocorrect / Avro dictionary default | Learning |
+|---|---|---|---|
+| Password or PIN (`TEXT_PASSWORD`, `TEXT_VISIBLE_PASSWORD`, `TEXT_WEB_PASSWORD`, `NUMBER_PASSWORD`) | no | no | no |
+| Number, phone, date, `TYPE_NULL` | no | no | no |
+| Plain text | yes | yes | yes |
+| `TYPE_TEXT_FLAG_NO_SUGGESTIONS` on a box that isn't prose or search | yes, applied only on tap | no | no |
+| Email address | yes, without next words | no / yes | no |
+| URL | yes | no / yes | no |
+| `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito, banking apps) | yes | yes | no |
+
+A field is **sensitive** when it is a password or asks for no personalised learning. In a
+sensitive field nothing typed is learned or captured to the clipboard history, and password
+fields also hide the clipboard, voice and emoji shortcuts. A small label in the toolbar says
+nothing is being saved.
 
 Other rules:
 - **No analytics SDK and no crash-reporting SDK.** Crashes are logged locally, with no
