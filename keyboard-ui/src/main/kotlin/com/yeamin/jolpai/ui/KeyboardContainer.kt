@@ -185,7 +185,7 @@ class KeyboardContainer(
                 Panel.NONE -> Unit
                 // Emoji and clipboard open above the toolbar, unless the user put them in place of the keys.
                 Panel.EMOJI, Panel.CLIPBOARD -> if (!s.panelsAbove) servicePanel(s.panel, panelColors, s)
-                Panel.EDITING -> EditingPanel(s.selecting, s.textStyle, panelColors, onAction)
+                Panel.EDITING -> EditingPanel(s.selecting, s.textStyle, s.layoutId.isFixedBangla, panelColors, onAction)
                 else -> servicePanel(s.panel, panelColors, s)
             }
         }

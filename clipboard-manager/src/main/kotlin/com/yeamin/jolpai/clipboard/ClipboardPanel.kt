@@ -105,6 +105,9 @@ private enum class Tab(val label: String) { RECENT("Recent"), PINNED("Pinned"), 
  * columns that fit their text. Each card shows what kind of clip it is and when it was copied.
  * Tap to paste (the card sinks a little); long-press for pin, copy, folder, save as snippet and
  * delete.
+ *
+ * When the panel covers the keys, [back] (the keyboard's way back to them) is given: the filter
+ * chips then move to a bottom row that starts with it.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -114,6 +117,7 @@ fun ClipboardPanel(
     colors: PanelColors,
     actions: ClipboardPanelActions,
     query: String = "",
+    back: (@Composable () -> Unit)? = null,
 ) {
     val clips by repository.clips.collectAsState(initial = emptyList())
     val folders by repository.folders.collectAsState(initial = emptyList())
@@ -161,12 +165,8 @@ fun ClipboardPanel(
             }
         }
 
-        // Filters and tools.
-        Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        // Filters and tools: under the search bar, or at the bottom beside [back].
+        val filters: @Composable () -> Unit = {
             if (tab == Tab.SNIPPETS) {
                 val present = SnippetCategory.entries.filter { k -> snippets.any { it.kind == k } }
                 if (present.size > 1) {
@@ -191,6 +191,13 @@ fun ClipboardPanel(
                 }
             }
             Chip("Manage", false, colors) { actions.openManager() }
+        }
+        if (back == null) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { filters() }
         }
 
         val status = notice ?: if (query.isNotBlank()) "Results for “$query”" else null
@@ -264,6 +271,17 @@ fun ClipboardPanel(
                         onDelete = { scope.launch { repository.delete(clip) }; menuFor = null },
                     )
                 }
+            }
+        }
+        if (back != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                back()
+                Spacer(Modifier.width(6.dp))
+                Row(
+                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { filters() }
             }
         }
     }

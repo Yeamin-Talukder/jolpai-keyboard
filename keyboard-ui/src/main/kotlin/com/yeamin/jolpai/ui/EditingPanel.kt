@@ -54,12 +54,14 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yeamin.jolpai.clipboard.PanelColors
 import com.yeamin.jolpai.core.model.DateTimeKind
 import com.yeamin.jolpai.core.model.EditCommand
 import com.yeamin.jolpai.core.model.KeyAction
+import com.yeamin.jolpai.core.model.Panel
 import com.yeamin.jolpai.core.tools.TextStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -72,19 +74,26 @@ import kotlinx.coroutines.launch
  *   top corners, word left / right in the lower corners, and Undo · Delete word · Redo below.
  * - Right, the clipboard column in a tinted colour: Select all, Copy, Cut, Paste.
  * - Below: Insert (date, time, Bangla date) and Style (type or restyle in bold, italic, script…).
+ *   The style row starts with the way back to the keys.
  *
  * Every tool has a Material Symbols icon (no text arrows or emoji), squashes a little and ticks
  * when pressed; arrows, word moves and Delete word repeat while held, speeding up after a moment.
  */
 @Composable
-fun EditingPanel(selecting: Boolean, textStyle: TextStyle?, colors: PanelColors, onAction: (KeyAction) -> Unit) {
+fun EditingPanel(
+    selecting: Boolean,
+    textStyle: TextStyle?,
+    banglaKeys: Boolean,
+    colors: PanelColors,
+    onAction: (KeyAction) -> Unit,
+) {
     fun edit(c: EditCommand) = onAction(KeyAction.Edit(c))
     val padOutline by animateColorAsState(if (selecting) colors.accent else Color.Transparent, tween(180), label = "selecting")
     Column(
         Modifier
             .fillMaxSize()
             .background(colors.background)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -167,13 +176,17 @@ fun EditingPanel(selecting: Boolean, textStyle: TextStyle?, colors: PanelColors,
             }
         }
         // ---- insert
-        ChipRow("Insert", colors) {
+        ChipRow({ RowTitle("Insert", colors) }) {
             Chip(R.drawable.ms_calendar_today, "Date", false, colors) { onAction(KeyAction.InsertDateTime(DateTimeKind.DATE)) }
             Chip(R.drawable.ms_schedule, "Time", false, colors) { onAction(KeyAction.InsertDateTime(DateTimeKind.TIME)) }
             Chip(R.drawable.ms_calendar_today, "বাংলা তারিখ", false, colors) { onAction(KeyAction.InsertDateTime(DateTimeKind.BANGLA_DATE)) }
         }
         // ---- style: restyle the selection, or with nothing selected, type in that style
-        ChipRow("Style", colors) {
+        val back: @Composable () -> Unit = {
+            BackToKeysButton(banglaKeys, colors) { onAction(KeyAction.ShowPanel(Panel.NONE)) }
+            Spacer(Modifier.width(6.dp))
+        }
+        ChipRow(back, PANEL_BAR_HEIGHT) {
             Chip(null, "Aa Normal", textStyle == null, colors) { onAction(KeyAction.SetTextStyle(null)) }
             TextStyle.entries.forEach { s ->
                 Chip(null, s.sample, textStyle == s, colors) { onAction(KeyAction.SetTextStyle(s)) }
@@ -348,24 +361,29 @@ private fun androidx.compose.foundation.layout.RowScope.EditKey(
     }
 }
 
-/** A labelled, sideways-scrolling row of chips ("Insert", "Style"). */
+/** A sideways-scrolling row of chips after [leading] (a title, or the way back to the keys). */
 @Composable
-private fun ChipRow(title: String, colors: PanelColors, content: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(38.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            title,
-            color = colors.hint,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.width(44.dp).padding(start = 4.dp),
-            maxLines = 1,
-        )
+private fun ChipRow(leading: @Composable () -> Unit, height: Dp = 38.dp, content: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(height), verticalAlignment = Alignment.CenterVertically) {
+        leading()
         Row(
             Modifier.weight(1f).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) { content() }
     }
+}
+
+@Composable
+private fun RowTitle(title: String, colors: PanelColors) {
+    Text(
+        title,
+        color = colors.hint,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.width(44.dp).padding(start = 4.dp),
+        maxLines = 1,
+    )
 }
 
 /** A pill chip: an optional icon and a label; [active] fills it with the accent. */

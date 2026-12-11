@@ -588,6 +588,11 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
 
     @Composable
     private fun ServicePanel(panel: Panel, colors: PanelColors, state: KeyboardUiState) {
+        /** The way back for a panel that covers the keys; emoji and clipboard opened above them need none. */
+        fun backToKeys(close: () -> Unit): (@Composable () -> Unit)? =
+            if (state.panelsAbove) null else {
+                { BackToKeysButton(state.layoutId.isFixedBangla, colors, close) }
+            }
         when (panel) {
             Panel.CLIPBOARD -> ClipboardPanel(
                 repository = clipboardRepository,
@@ -595,6 +600,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
                 colors = colors,
                 actions = clipboardActions,
                 query = state.panelQuery,
+                back = backToKeys(clipboardActions::close),
             )
             Panel.EMOJI -> {
                 val recents by recentEmoji.collectAsState()
@@ -615,13 +621,14 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
                 if (state.search == Panel.EMOJI) {
                     EmojiSearchBar(data, state.searchQuery, colors, emojiActions)
                 } else {
-                    EmojiPanel(data = data, query = state.panelQuery, colors = colors, actions = emojiActions)
+                    EmojiPanel(data = data, query = state.panelQuery, colors = colors, actions = emojiActions, back = backToKeys(emojiActions::close))
                 }
             }
             Panel.VOICE -> {
                 val voiceState by voice.state.collectAsState()
                 val availability by voiceAvailability.collectAsState()
-                VoicePanel(voiceState, state.voiceLanguageTag, availability, MicPermissionActivity.isBlocked(this@JolpaiImeService), colors, voiceActions)
+                val blocked = MicPermissionActivity.isBlocked(this@JolpaiImeService)
+                VoicePanel(voiceState, state.voiceLanguageTag, availability, blocked, state.layoutId.isFixedBangla, colors, voiceActions)
             }
             else -> Unit
         }

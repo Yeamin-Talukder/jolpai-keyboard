@@ -18,6 +18,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -56,7 +57,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -139,14 +143,20 @@ private class EmojiSection(val key: String, val icon: String, val title: String,
  *
  * Layout, like the big keyboards: a search bar with backspace on top; the content; and a bottom
  * bar with the four kinds (Emoji, GIF, Stickers, Kaomoji) as big buttons, so GIFs are one tap
- * away. Emoji scroll as one list with a category row above it: tapping a category jumps to it,
+ * away. When the panel covers the keys, [back] starts that bar. Emoji scroll as one list with a category row above it: tapping a category jumps to it,
  * and the row follows as you scroll. GIFs have quick topic chips (Trending, Recent, Haha,
  * Love …) so most GIFs need no typing. Emoji spring when tapped; long-press opens a floating
  * bar with skin tones and favourite.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun EmojiPanel(data: EmojiPanelData, query: String, colors: PanelColors, actions: EmojiPanelActions) {
+fun EmojiPanel(
+    data: EmojiPanelData,
+    query: String,
+    colors: PanelColors,
+    actions: EmojiPanelActions,
+    back: (@Composable () -> Unit)? = null,
+) {
     var mode by remember(data.startTab) {
         mutableStateOf(
             when (data.startTab) {
@@ -235,23 +245,34 @@ fun EmojiPanel(data: EmojiPanelData, query: String, colors: PanelColors, actions
             }
         }
 
-        // The four kinds, always visible.
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(44.dp)
-                .padding(vertical = 4.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.surface.copy(alpha = colors.surface.alpha * 0.7f))
-                .padding(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Mode.entries.forEach { m ->
-                ModeButton(m, selected = mode == m, colors, Modifier.weight(1f)) {
-                    if (mode != m) {
-                        actions.clearSearch()
-                        menuFor = null
-                        mode = m
+        // The way back to the keys (when they are covered), then the four kinds, always visible.
+        Row(Modifier.fillMaxWidth().height(PANEL_BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+            back?.let {
+                it()
+                Spacer(Modifier.width(6.dp))
+            }
+            BoxWithConstraints(Modifier.weight(1f)) {
+                // On a narrow bar only the chosen kind keeps its name, and gets the room for it.
+                val narrow = maxWidth < 330.dp * LocalDensity.current.fontScale
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(colors.surface.copy(alpha = colors.surface.alpha * 0.7f))
+                        .padding(3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Mode.entries.forEach { m ->
+                        val selected = mode == m
+                        val weight = if (narrow && selected) 2.1f else 1f
+                        ModeButton(m, selected, showLabel = !narrow || selected, colors, Modifier.weight(weight)) {
+                            if (mode != m) {
+                                actions.clearSearch()
+                                menuFor = null
+                                mode = m
+                            }
+                        }
                     }
                 }
             }
@@ -261,7 +282,7 @@ fun EmojiPanel(data: EmojiPanelData, query: String, colors: PanelColors, actions
 
 /** One of the four kinds in the bottom bar: icon and name; the chosen one sits on the accent colour. */
 @Composable
-private fun ModeButton(mode: Mode, selected: Boolean, colors: PanelColors, modifier: Modifier, onClick: () -> Unit) {
+private fun ModeButton(mode: Mode, selected: Boolean, showLabel: Boolean, colors: PanelColors, modifier: Modifier, onClick: () -> Unit) {
     val bg by animateColorAsState(if (selected) colors.accent else Color.Transparent, label = "mode")
     val content = if (selected) colors.onAccent else colors.text
     Row(
@@ -269,7 +290,8 @@ private fun ModeButton(mode: Mode, selected: Boolean, colors: PanelColors, modif
             .fillMaxHeight()
             .clip(RoundedCornerShape(17.dp))
             .background(bg)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = mode.label },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -281,7 +303,7 @@ private fun ModeButton(mode: Mode, selected: Boolean, colors: PanelColors, modif
             fontWeight = if (textIcon) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
         )
-        if (mode != Mode.GIFS) {
+        if (showLabel && mode != Mode.GIFS) {
             Spacer(Modifier.width(5.dp))
             Text(mode.label, color = content, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

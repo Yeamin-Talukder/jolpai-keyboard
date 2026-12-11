@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,7 +59,8 @@ interface VoicePanelActions {
 /**
  * Voice typing in place of the keys, like Google voice typing: everything happens here.
  * Language chip on top; the words as you speak and a pulsing microphone in the middle; the
- * keyboard (back to keys) and backspace at the bottom. The first time, Android's own
+ * keyboard (back to keys) and backspace at the bottom. [banglaKeys]: the keys underneath are a
+ * fixed Bangla layout, so the way back reads "কখগ". The first time, Android's own
  * "Allow microphone?" dialog appears over the app; no other page opens.
  */
 @Composable
@@ -67,13 +69,14 @@ fun VoicePanel(
     languageTag: String,
     availability: VoiceAvailability?,
     permissionBlocked: Boolean,
+    banglaKeys: Boolean,
     colors: PanelColors,
     actions: VoicePanelActions,
 ) {
     val bangla = languageTag.startsWith("bn")
     val listening = state is VoiceState.Listening || state is VoiceState.Starting
 
-    Column(Modifier.fillMaxSize().background(colors.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(colors.background).padding(start = 8.dp, end = 8.dp, top = 8.dp)) {
         // Top: language (tap to switch) and how it will work.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -137,8 +140,8 @@ fun VoicePanel(
         }
 
         // Bottom: back to keys, spoken punctuation hint, delete last word.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(R.drawable.ms_keyboard, "Back to the keys", colors) { actions.close() }
+        Row(Modifier.fillMaxWidth().height(PANEL_BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+            BackToKeysButton(banglaKeys, colors) { actions.close() }
             Text(
                 if (bangla) "বলুন “কমা”, “দাঁড়ি”, “নতুন লাইন”" else "Say “comma”, “full stop”, “new line”",
                 color = colors.hint,
@@ -193,7 +196,7 @@ private fun MicButton(listening: Boolean, level: Float, colors: PanelColors, onC
 private fun RoundIcon(icon: Int, description: String, colors: PanelColors, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(48.dp)
+            .size(PANEL_BAR_HEIGHT)
             .clip(CircleShape)
             .background(colors.surface)
             .semantics {
