@@ -52,6 +52,17 @@ class BugReportTest {
         assertTrue(body.contains("| Phone | Google Pixel 7 Pro (cheetah) |"))
     }
 
+    @Test fun `shared text is plain, with the details only if wanted`() {
+        val text = BugReportText("s", "Keyboard closes", "1. Open Chrome")
+        val shared = BugReport.plainText(text, details)
+        assertTrue(shared.contains("Keyboard closes"))
+        assertTrue(shared.contains("Steps to reproduce\n1. Open Chrome"))
+        assertTrue(shared.contains("Phone: Google Pixel 7 Pro (cheetah)"))
+        assertFalse(shared.contains("**"))
+        assertFalse(shared.contains("|"))
+        assertFalse(BugReport.plainText(text, null).contains("Pixel"))
+    }
+
     @Test fun `table cells can't break the table`() {
         val body = BugReport.body(BugReportText("s", "w"), listOf("Theme" to "a|b\nc"))
         assertTrue(body.contains("| Theme | a/b c |"))

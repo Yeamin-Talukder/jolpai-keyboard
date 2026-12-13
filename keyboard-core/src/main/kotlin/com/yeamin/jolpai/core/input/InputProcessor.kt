@@ -40,6 +40,9 @@ interface InputProcessor {
     /** The user moved the cursor away: keep the composed text and forget the word. */
     fun onCursorMoved(editor: TextEditor) = Unit
 
+    /** Works the word being composed out again (a learned word was just removed). */
+    fun refresh(editor: TextEditor) = Unit
+
     /** Forget any per-word state (field changed, input finished). Does not touch the text. */
     fun reset()
 }
@@ -184,6 +187,10 @@ class AvroProcessor(
         editor.commit(text)
         clear()
         super.onSpace(editor, nowMillis)
+    }
+
+    override fun refresh(editor: TextEditor) {
+        if (roman.isNotEmpty()) show(editor)
     }
 
     override fun onCursorMoved(editor: TextEditor) {

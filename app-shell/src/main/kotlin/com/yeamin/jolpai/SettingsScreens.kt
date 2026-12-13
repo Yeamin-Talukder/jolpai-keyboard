@@ -1,5 +1,14 @@
 package com.yeamin.jolpai
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.provider.Settings
+import android.net.Uri
+import android.content.pm.PackageManager
+import android.content.Intent
+import android.Manifest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -345,6 +354,55 @@ private fun LongPressSetting(current: Int, onChange: (Int) -> Unit) {
 
 private fun snap(v: Float): Int = ((v / 25f).roundToInt() * 25).coerceIn(LONG_PRESS_RANGE)
 
+/**
+ * The contact-names switch. Turning it on asks Android for contacts access; it shows as on only
+ * while that access is still there (it can be taken away in Android's settings).
+ */
+@Composable
+private fun ContactNamesSetting(vm: MainViewModel, settings: KeyboardSettings) {
+    val context = LocalContext.current
+    fun allowedNow() = context.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+    var allowed by remember { mutableStateOf(allowedNow()) }
+    var refused by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        allowed = allowedNow()
+        onPauseOrDispose {}
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        allowed = granted
+        refused = !granted
+        if (granted) vm.setContactNames(true)
+    }
+    SettingsSwitch(
+        tr("Contact names", "কন্টাক্টের নাম"),
+        tr(
+            "Suggests names from your contacts. Only names are read, and they stay on this phone.",
+            "আপনার কন্টাক্ট থেকে নাম সাজেস্ট করে। শুধু নাম পড়া হয়, আর তা এই ফোনেই থাকে।",
+        ),
+        settings.contactNames && allowed,
+        { on ->
+            when {
+                !on -> vm.setContactNames(false)
+                allowed -> vm.setContactNames(true)
+                else -> launcher.launch(Manifest.permission.READ_CONTACTS)
+            }
+        },
+        UiR.drawable.ms_person,
+        enabled = settings.showSuggestions,
+    )
+    if (refused && !allowed) {
+        SettingsItem(
+            tr("Contacts access wasn't allowed", "কন্টাক্ট ব্যবহারের অনুমতি দেওয়া হয়নি"),
+            tr("Tap to allow it in Android settings, under Permissions", "Android সেটিংসে Permissions থেকে অনুমতি দিতে চাপুন"),
+            UiR.drawable.ms_open_in_new,
+        ) {
+            context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+            )
+        }
+    }
+}
+
 /** Word suggestions, autocorrect and the personal dictionary. */
 @Composable
 fun SuggestionsScreen(vm: MainViewModel, settings: KeyboardSettings, personalWordCount: Int, onOpenDictionary: () -> Unit, onBack: () -> Unit) {
@@ -356,6 +414,7 @@ fun SuggestionsScreen(vm: MainViewModel, settings: KeyboardSettings, personalWor
         }
         SettingsGroup(tr("Extras", "আরও")) {
             SettingsSwitch(tr("Emoji suggestions", "ইমোজি সাজেশন"), "pizza → 🍕, হাসি → 😄", settings.emojiSuggestions, vm::setEmojiSuggestions, UiR.drawable.ms_mood, enabled = settings.showSuggestions)
+            ContactNamesSetting(vm, settings)
             SettingsSwitch(
                 tr("On-device AI predictions", "ফোনেই এআই সাজেশন"),
                 tr(
@@ -413,6 +472,16 @@ fun ClipboardSettingsScreen(vm: MainViewModel, settings: KeyboardSettings, onOpe
         SettingsGroup {
             SettingsItem(tr("Clipboard history", "ক্লিপবোর্ডের ইতিহাস"), tr("Search and pin what you copied", "কপি করা লেখা খুঁজুন ও পিন করুন"), UiR.drawable.ms_content_paste, onClick = onOpenClipboard)
             SettingsItem(tr("Snippets", "স্নিপেট"), tr("Saved text you insert with a shortcut", "শর্টকাট দিয়ে বসানোর জন্য সেভ করা লেখা"), UiR.drawable.ms_short_text, onClick = onOpenSnippets)
+        }
+        SettingsGroup {
+            SettingsSwitch(
+                tr("Suggest copied text", "কপি করা লেখা সাজেস্ট করুন"),
+                tr(
+                    "For a minute after you copy, tap it above the keys to paste. Hold to hide it.",
+                    "কপি করার পর এক মিনিট কী-গুলোর ওপরে থাকে, চাপলেই পেস্ট হয়। চেপে ধরলে সরে যায়।",
+                ),
+                settings.suggestCopiedText, vm::setSuggestCopiedText, UiR.drawable.ms_content_paste,
+            )
         }
         SettingsGroup(tr("History", "ইতিহাস")) {
             SettingsSwitch(tr("Save clipboard history", "ক্লিপবোর্ডের ইতিহাস রাখুন"), tr("Keep copied text on this phone", "কপি করা লেখা এই ফোনে রাখুন"), settings.clipboardHistory, vm::setClipboardHistory, UiR.drawable.ms_history)

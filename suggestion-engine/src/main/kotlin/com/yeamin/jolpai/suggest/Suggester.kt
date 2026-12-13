@@ -81,8 +81,17 @@ class Suggester(
     /** Recognises Bangla typed in English letters (kept away from English autocorrect and the checker). */
     val romanBangla = RomanBangla(english, bangla, avro, banglish)
 
+    /** Names from the phone's contacts; empty unless the user turned contact names on. */
+    @Volatile var contacts: ContactNames = ContactNames.EMPTY
+
     /** Offline spelling, punctuation and grammar checking (the ✓ Check tool). */
-    val checker = TextChecker(english, bangla, history, costs, lm, romanBangla)
+    val checker = TextChecker(english, bangla, history, costs, lm, romanBangla, isName = { contacts.contains(it) })
+
+    /** Whether [word] comes with the keyboard, so that forgetting it can't take it away. */
+    fun isBuiltIn(language: Language, word: String): Boolean = when (language) {
+        Language.ENGLISH -> english()?.contains(word) == true || banglish()?.contains(word.lowercase()) == true
+        Language.BANGLA -> bangla()?.contains(BanglaSpelling.normalize(word)) == true
+    }
 
     // ------------------------------------------------------------------ English
 
@@ -101,7 +110,8 @@ class Suggester(
             bw.completions(lower, if (pBanglish != null) BANGLISH_COMPLETIONS * 3 else BANGLISH_COMPLETIONS, allowOffensive = !options.blockOffensive)
         } else emptyList()
         val banglishWord = bw?.lookup(lower)?.takeIf { (entry == null || entry.frequency < RomanBangla.RARE_ENGLISH) && (banglishHere || typed.length >= RomanBangla.MIN_LONE_LENGTH && it.frequency >= LONE_BANGLISH) }
-        val known = entry != null || banglishWord != null || history.isKnown(Language.ENGLISH, typed)
+        val names = contacts
+        val known = entry != null || banglishWord != null || history.isKnown(Language.ENGLISH, typed) || names.contains(typed)
         // What the sentence so far makes likely (null without the model).
         val p = if (options.useModel && options.useEnglishModel) lm.predict(options.context) else null
         val scored = LinkedHashMap<String, Float>()
@@ -147,6 +157,15 @@ class Suggester(
                 val shown = mine[BanglishFold.fold(e.spelling)] ?: bw.bestSpelling(e) { history.count(Language.ENGLISH, it) }
                 add(shown, blendBanglish(e, pBanglish) - penalty + 25f * ln(1f + history.count(Language.ENGLISH, shown)))
             }
+        }
+
+        // Contact names: "rahim" offers "Rahim", and a few letters offer the whole name. Names that
+        // are also everyday words are left to the word list.
+        val everyday = { w: String -> (dict.lookup(w)?.frequency ?: 0) >= RomanBangla.RARE_ENGLISH }
+        names.formOf(typed)?.takeUnless(everyday)?.let { add(it, CONTACT_EXACT) }
+        if (typed.length >= 2) {
+            val score = if (typed.length >= 3) CONTACT_NAME else CONTACT_NAME_SHORT
+            names.completions(lower, CONTACT_MATCHES).filterNot(everyday).forEach { add(it, score) }
         }
 
         // The user's own words (personal dictionary, or typed before) outrank dictionary guesses.
@@ -249,12 +268,15 @@ class Suggester(
         if (typed.isEmpty()) return WordSuggestions.EMPTY
         // জাতীয় types keys as pressed (ো as ে + া): look words up in the list's spelling.
         val key = BanglaSpelling.normalize(typed)
-        val known = dict.contains(key) || history.isKnown(Language.BANGLA, key) || history.isKnown(Language.BANGLA, typed)
+        val names = contacts
+        val known = dict.contains(key) || history.isKnown(Language.BANGLA, key) || history.isKnown(Language.BANGLA, typed) || names.contains(key)
+        val matchingNames = if (key.length >= 2) names.completions(key, CONTACT_MATCHES) else emptyList()
         val p = if (options.useModel && options.useBanglaModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
         val candidates: List<String>
         if (p == null) {
             val out = LinkedHashSet<String>()
             history.wordsWithPrefix(Language.BANGLA, key, limit).forEach { out += it }
+            out += matchingNames
             dict.completions(key, limit * 2).forEach { out += it }
             out.remove(typed)
             out.remove(key)
@@ -266,6 +288,7 @@ class Suggester(
             history.wordsWithPrefix(Language.BANGLA, key, limit).forEach { scores[it] = USER_WORD + history.count(Language.BANGLA, it) }
             val fromList = dict.completions(key, limit * 4)
             val fromModel = p.top(MODEL_COMPLETIONS, key) { dict.contains(it) || history.isKnown(Language.BANGLA, it, minCount = 1) }.map { it.first }
+            matchingNames.forEach { if (it !in scores) scores[it] = USER_WORD - 1f }
             (fromList + fromModel).forEach { w -> if (w != key && w !in scores) scores[w] = blendBangla(w, dict.frequency(w), p) }
             scores.remove(typed)
             scores.remove(key)
@@ -302,7 +325,25 @@ class Suggester(
         val a = avro() ?: return null
         // Words as the model reads them (য় ড় ঢ় as single characters, no ZWNJ/ZWJ), as for জাতীয়.
         val p = if (options.useModel && options.useBanglaModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
-        return a.suggest(term, history::selection, context = p?.let { pr -> { w: String -> pr.logProb(BanglaNextWords.normalize(w)) } })
+        val found = a.suggest(term, history::selection, context = p?.let { pr -> { w: String -> pr.logProb(BanglaNextWords.normalize(w)) } })
+        return withContactNames(a, term, found)
+    }
+
+    /**
+     * Contact names saved in Bangla, for what [term] converts to. They follow the default, so
+     * space still types the same word, unless the user picked the name for this spelling before.
+     */
+    private fun withContactNames(a: AvroSuggester, term: String, found: AvroCandidates): AvroCandidates {
+        val names = contacts
+        if (names.size == 0 || found.candidates.isEmpty()) return found
+        val phonetic = found.phonetic
+        val matching = listOfNotNull(names.formOf(phonetic)) +
+            if (phonetic.length >= 2) names.completions(phonetic, CONTACT_MATCHES) else emptyList()
+        val added = matching.filterNot { it in found.candidates }
+        if (added.isEmpty()) return found
+        val list = found.candidates.toMutableList().apply { addAll(found.selected + 1, added) }
+        val picked = history.selection(a.selectionKey(term))?.let { list.indexOf(it) }?.takeIf { it >= 0 }
+        return AvroCandidates(list, picked ?: found.selected, phonetic)
     }
 
     /** Remembers the user's pick for an Avro word, so it is chosen first next time. */
@@ -552,6 +593,13 @@ class Suggester(
 
         /** Bangla completions with the model: the user's own words stay first. */
         private const val USER_WORD = 1000f
+
+        // Contact names on the English scale: below the user's own words (700) and shortcuts,
+        // above the word list once three letters narrow them down.
+        private const val CONTACT_EXACT = 690f
+        private const val CONTACT_NAME = 400f
+        private const val CONTACT_NAME_SHORT = 150f
+        private const val CONTACT_MATCHES = 2
 
         /** Bangla next words: a learned word scores this × ln(1 + its faded use weight). */
         private const val LEARNED_WEIGHT = 1.0f

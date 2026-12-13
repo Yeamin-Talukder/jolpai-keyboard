@@ -28,7 +28,7 @@ object SettingsIndex {
         screen(Destination.TYPING, "Typing & gestures", "টাইপিং ও জেসচার", "typing type gesture swipe hold touch accuracy typing")
         screen(Destination.GESTURES, "Custom gestures", "নিজের মতো জেসচার", "gesture swipe shortcut action custom own")
         screen(Destination.LEARN_GESTURES, "Learn gestures", "জেসচার শিখুন", "learn teach lesson tutorial practice how to gesture shikhun")
-        screen(Destination.SUGGESTIONS, "Suggestions & spelling", "সাজেশন ও বানান", "suggestion spelling prediction autocorrect word shajesion banan")
+        screen(Destination.SUGGESTIONS, "Suggestions & spelling", "সাজেশন ও বানান", "suggestion spelling prediction autocorrect word contact names shajesion banan")
         screen(Destination.DICTIONARY, "Personal dictionary", "নিজের অভিধান", "dictionary words learned my words add word remove ovidhan")
         screen(Destination.THEMES, "Themes", "থিম", "theme colour color look appearance dark light design skin thim")
         screen(Destination.SIZE, "Size & layout", "আকার ও লেআউট", "size height number row floating one hand split resize akar")

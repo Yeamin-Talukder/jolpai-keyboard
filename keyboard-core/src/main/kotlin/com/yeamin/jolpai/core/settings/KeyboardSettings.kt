@@ -89,6 +89,10 @@ data class KeyboardSettings(
     val banglishModel: Boolean = true,
     /** Offer Banglish words (Bangla in English letters: valo, kmn, achi) on the English layout. */
     val banglishSuggestions: Boolean = true,
+    /** Suggest names from the phone's contacts. Off until the user turns it on and allows access. */
+    val contactNames: Boolean = false,
+    /** Offer text just copied as a chip in the suggestion bar; one tap pastes it. */
+    val suggestCopiedText: Boolean = true,
     val voiceLanguage: VoiceLanguage = VoiceLanguage.AUTO,
     /** GIF search in the emoji panel (KLIPY, built in). Only the search words go to the GIF service. */
     val gifSearch: Boolean = true,
@@ -351,6 +355,8 @@ class KeyboardSettingsRepository @Inject constructor(
                 banglaModel = p[BANGLA_MODEL] ?: true,
                 banglishModel = p[BANGLISH_MODEL] ?: true,
                 banglishSuggestions = p[BANGLISH_SUGGESTIONS] ?: true,
+                contactNames = p[CONTACT_NAMES] ?: false,
+                suggestCopiedText = p[SUGGEST_COPIED] ?: true,
                 voiceLanguage = VoiceLanguage.fromStorageKey(p[VOICE_LANGUAGE]),
                 gifSearch = p[GIF_SEARCH] ?: true,
                 giphyApiKey = p[GIPHY_KEY].orEmpty(),
@@ -421,6 +427,8 @@ class KeyboardSettingsRepository @Inject constructor(
     suspend fun setBanglaModel(value: Boolean) = dataStore.edit { it[BANGLA_MODEL] = value }
     suspend fun setBanglishModel(value: Boolean) = dataStore.edit { it[BANGLISH_MODEL] = value }
     suspend fun setBanglishSuggestions(value: Boolean) = dataStore.edit { it[BANGLISH_SUGGESTIONS] = value }
+    suspend fun setSuggestCopiedText(value: Boolean) = dataStore.edit { it[SUGGEST_COPIED] = value }
+    suspend fun setContactNames(value: Boolean) = dataStore.edit { it[CONTACT_NAMES] = value }
     suspend fun setVoiceLanguage(value: VoiceLanguage) = dataStore.edit { it[VOICE_LANGUAGE] = value.storageKey }
     suspend fun setGifSearch(value: Boolean) = dataStore.edit { it[GIF_SEARCH] = value }
     suspend fun setGiphyApiKey(value: String) = dataStore.edit { it[GIPHY_KEY] = value.trim() }
@@ -528,6 +536,8 @@ class KeyboardSettingsRepository @Inject constructor(
         val BANGLA_AUTO_VOWELS = booleanPreferencesKey("bangla_auto_vowels")
         val FESTIVAL_THEMES = booleanPreferencesKey("festival_themes")
         val GIF_SEARCH = booleanPreferencesKey("gif_search")
+        val CONTACT_NAMES = booleanPreferencesKey("contact_names")
+        val SUGGEST_COPIED = booleanPreferencesKey("suggest_copied_text")
         val REMEMBER_LAST_LAYOUT = booleanPreferencesKey("remember_last_layout")
         val DEFAULT_LAYOUT = stringPreferencesKey("default_layout")
         val LAST_LAYOUT = stringPreferencesKey("last_layout")
@@ -596,7 +606,7 @@ class KeyboardSettingsRepository @Inject constructor(
             SHOW_SUGGESTIONS, AUTO_CORRECT, NEXT_WORD, LEARNING, BLOCK_OFFENSIVE, CLIPBOARD_HISTORY, CLIPBOARD_IMAGES,
             CLIPBOARD_RETENTION, CURSOR_SWIPE, TRACKPAD_VERTICAL, ENTER_HOLD_EMOJI, ENTER_HOLD_SELECT, LONG_PRESS, PREDICTIVE_TOUCH, TOUCH_CALIBRATION, GESTURES, TOOLBAR, TOOLBAR_SEEN, PANEL_PLACEMENT, KEY_LOOK, EMOJI_TONE, EMOJI_SUGGESTIONS, SMART_PREDICTIONS, ENGLISH_MODEL, BANGLA_MODEL, BANGLISH_MODEL, BANGLISH_SUGGESTIONS, VOICE_LANGUAGE, THEME_ID,
             HEIGHT_PORTRAIT, HEIGHT_LANDSCAPE, NUMBER_ROW, ONE_HANDED, FLOATING, FLOAT_X, FLOAT_Y, HAPTICS, KEY_SOUND, SOUND_VOLUME,
-            KEY_FONT, BANGLA_KEY_FONT, SOUND_PACK, SPLIT_KEYS, FESTIVAL_THEMES, GIF_SEARCH,
+            KEY_FONT, BANGLA_KEY_FONT, SOUND_PACK, SPLIT_KEYS, FESTIVAL_THEMES, GIF_SEARCH, CONTACT_NAMES, SUGGEST_COPIED,
         ).map { it.name }.toSet()
     }
 }

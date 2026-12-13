@@ -1,6 +1,6 @@
 # Jolpai Keyboard — Privacy policy
 
-Last updated: 2026-11-06
+Last updated: 2026-12-13
 
 Jolpai is a keyboard. A keyboard can see everything you type, so Jolpai is built to keep that
 on your phone. This page explains exactly what it stores, what it sends, and how to control it.
@@ -12,9 +12,11 @@ on your phone. This page explains exactly what it stores, what it sends, and how
 | Your Avro choices (e.g. you picked ভালোবাসি for "bhalobashi") | Show your choice first next time | App database | Cleared with learned data |
 | One average tap position per key (how far from each key's centre you usually touch it) | Predictive touch: adjust key edges to how you type | Private preferences file, left out of cloud backup and device transfer | Typing & gestures: turn off "Learn my touch" or "Reset learned touch". Never learned in password or private fields; the letters you type are not stored |
 | Personal dictionary | Words you added on purpose | App database | Edit in Personal dictionary |
+| The text you just copied, for the paste chip above the keys (on unless you turn it off; works without clipboard history) | Paste it with one tap | Memory only, for up to a minute; never saved. Not shown in password fields, or when the copying app marks it sensitive | Settings → Clipboard: turn off "Suggest copied text", or hold the chip to hide one copy |
 | Clipboard history (text, and copies of pictures) | The 📋 clipboard panel | App database and private files | Settings → Clipboard: turn off, set how long items are kept, clear |
 | Snippets, custom themes, stickers, settings | Features you set up | App database, settings file, private files | Edit or delete in the app |
 | Emoji you use | Recent and favourite emoji | App database | — |
+| Names from your contacts, only if you turn on "Contact names" (off by default) | Suggest names and leave them uncorrected | Memory only, while the keyboard runs; the list is never saved. A name you type is learned like any other word | Suggestions & spelling → Contact names, or take the permission away in Android settings |
 
 **Never stored:** anything typed in password fields; anything typed in fields that ask
 keyboards not to learn (for example incognito browser tabs); copies made in a password field
@@ -78,6 +80,7 @@ minute after it was copied, unless you pin it.
 
 ## Permissions
 - **Microphone:** only for voice typing; asked for in the app with an explanation.
+- **Contacts:** only for "Contact names", asked for when you turn it on. Jolpai reads names only, never numbers or email addresses, and sends nothing anywhere.
 - **Internet:** only for GIFs (when the GIF tab is open), downloading the offline translation pack, and checking for and downloading updates, each only when you ask.
 - **Install apps** (`REQUEST_INSTALL_PACKAGES`): only to install Jolpai's own update when you tap Update. Android asks you once to allow it for Jolpai, and asks you to confirm every install.
 - **Vibration:** for the key-press vibration strength setting.

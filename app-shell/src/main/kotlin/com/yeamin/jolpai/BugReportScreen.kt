@@ -1,5 +1,7 @@
 package com.yeamin.jolpai
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,8 +33,9 @@ import com.yeamin.jolpai.core.settings.KeyboardSettings
 import com.yeamin.jolpai.ui.R as UiR
 
 /**
- * Report a bug: the user describes it, sees exactly which phone and app details go with it,
- * and continues on GitHub, where the issue opens filled in (labelled "bug") for them to submit.
+ * Report a bug: the user describes it, sees exactly which phone and app details go with it, and
+ * then either continues on GitHub, where the issue opens filled in (labelled "bug") for them to
+ * submit, or shares it as text by email or a chat app, which needs no account.
  * Nothing is sent from the app itself, so no GitHub key is ever stored in it.
  */
 @Composable
@@ -51,8 +55,8 @@ fun BugReportScreen(settings: KeyboardSettings, setup: SetupStatus, onBack: () -
     SettingsScaffold(tr("Report a problem", "সমস্যা জানান"), onBack) {
         Text(
             tr(
-                "Tell us what went wrong. You then check it and submit it on GitHub (a free account is needed).",
-                "কী সমস্যা হয়েছে লিখুন। এরপর GitHub-এ দেখে নিয়ে পাঠাবেন (একটি ফ্রি GitHub অ্যাকাউন্ট লাগবে)।",
+                "Tell us what went wrong. Then send it on GitHub (a free account is needed), or share it by email or a message.",
+                "কী সমস্যা হয়েছে লিখুন। তারপর GitHub-এ পাঠান (একটি ফ্রি অ্যাকাউন্ট লাগবে), অথবা ইমেইল বা মেসেজে শেয়ার করুন।",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -123,7 +127,28 @@ fun BugReportScreen(settings: KeyboardSettings, setup: SetupStatus, onBack: () -
             MsIcon(UiR.drawable.ms_open_in_new, null)
             Text(tr("  Continue on GitHub", "  GitHub-এ এগিয়ে যান"), style = MaterialTheme.typography.titleMedium)
         }
+        OutlinedButton(
+            onClick = {
+                val text = BugReportText(summary, what, steps, expected)
+                shareReport(context, BugReport.title(text), BugReport.plainText(text, details.takeIf { includeDetails }))
+            },
+            enabled = ready,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) {
+            MsIcon(UiR.drawable.ms_share, null)
+            Text(tr("  Send by email or share", "  ইমেইল বা মেসেজে পাঠান"), style = MaterialTheme.typography.titleMedium)
+        }
     }
+}
+
+/** Android's share sheet with the report: the user picks the app and who gets it. */
+private fun shareReport(context: Context, subject: String, body: String) {
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_SUBJECT, subject)
+        // Chat apps drop the subject, so the title leads the text too.
+        .putExtra(Intent.EXTRA_TEXT, "$subject\n\n$body")
+    runCatching { context.startActivity(Intent.createChooser(send, null)) }
 }
 
 @Composable

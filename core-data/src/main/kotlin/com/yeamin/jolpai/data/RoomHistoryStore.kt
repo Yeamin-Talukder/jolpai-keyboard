@@ -79,6 +79,10 @@ class RoomHistoryStore @Inject constructor(private val dao: HistoryDao) : Histor
         dao.upsertSelection(AvroSelectionEntity(roman, bangla))
     }
 
+    override fun deleteSelection(roman: String) = enqueue {
+        dao.deleteSelection(roman)
+    }
+
     override fun savePersonal(word: PersonalWord, present: Boolean) = enqueue {
         val key = word.word.lowercase()
         if (present) {

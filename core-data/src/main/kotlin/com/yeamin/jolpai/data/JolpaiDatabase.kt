@@ -71,6 +71,9 @@ interface HistoryDao {
     @Upsert suspend fun upsertSelection(e: AvroSelectionEntity)
     @Upsert suspend fun upsertPersonal(e: PersonalWordEntity)
 
+    @Query("DELETE FROM avro_selection WHERE roman = :roman")
+    suspend fun deleteSelection(roman: String)
+
     @Query("DELETE FROM personal_word WHERE language = :language AND `key` = :key")
     suspend fun deletePersonal(language: String, key: String)
 

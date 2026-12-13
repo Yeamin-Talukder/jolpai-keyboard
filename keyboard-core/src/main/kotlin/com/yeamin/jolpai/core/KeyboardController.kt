@@ -87,8 +87,8 @@ data class CheckUi(
     val text: String = "",
 )
 
-/** One entry in the suggestion strip. */
-data class StripItem(val label: String, val action: KeyAction, val emphasized: Boolean = false)
+/** One entry in the suggestion strip; [longPress] is what holding it does, if anything. */
+data class StripItem(val label: String, val action: KeyAction, val emphasized: Boolean = false, val longPress: KeyAction? = null)
 
 /** Everything the keyboard view needs to draw. */
 data class KeyboardUiState(
@@ -327,6 +327,15 @@ class KeyboardController(
     /** An unknown word the user just chose as typed: offer to add it to the dictionary. */
     private var offerToAdd: Pair<String, Language>? = null
 
+    /** Text just copied, offered for pasting until it is used, hidden or too old. */
+    private class Copied(val text: String, val id: Long, val until: Long)
+    private var copied: Copied? = null
+    /** The last copy that was pasted or hidden, so it isn't offered again. */
+    private var usedCopy: Long? = null
+
+    /** A suggested word the user held down: the strip asks whether to remove it. */
+    private var removeOffer: Pair<String, Language>? = null
+
     /** A calculation typed before the cursor ("12*3="), offered in the strip. */
     private var calculation: Calculator.Result? = null
 
@@ -436,6 +445,7 @@ class KeyboardController(
         undoableCorrection = null
         rejectedWord = null
         offerToAdd = null
+        removeOffer = null
         updateAutoShift()
         refreshSuggestions(force = true)
         publish()
@@ -461,6 +471,36 @@ class KeyboardController(
         nextWords = emptyList()
         nextEmoji = emptyList()
         publish()
+    }
+
+    /**
+     * The phone's clipboard now holds [text], copied [ageMs] ago; null when it holds nothing that
+     * may be shown. [id] tells one copy from another. Copies made in a password field are never offered.
+     */
+    fun onCopiedText(text: String?, id: Long, ageMs: Long = 0) {
+        if (editorField.isPassword) usedCopy = id
+        val age = ageMs.coerceAtLeast(0)
+        val next = text?.takeIf { it.isNotBlank() && id != usedCopy && age < COPIED_OFFER_MS }
+            ?.let { Copied(it, id, clock() + COPIED_OFFER_MS - age) }
+        if (next?.id == copied?.id && next?.text == copied?.text) return
+        copied = next
+        publish()
+    }
+
+    private fun useCopied() {
+        usedCopy = copied?.id ?: return
+        copied = null
+    }
+
+    /** The chip that pastes the copied text, between words only. */
+    private fun copiedItem(): StripItem? {
+        val c = copied ?: return null
+        if (!settings.suggestCopiedText || clock() >= c.until || editorField.isPassword || typingInBox) return null
+        if (removeOffer != null || offerToAdd != null || pendingSnippet != null) return null
+        if (processor.composition != null || wordContext.current.isNotEmpty()) return null
+        val line = c.text.trim().replace(WHITESPACE, " ")
+        val preview = if (line.length > COPIED_PREVIEW) line.take(COPIED_PREVIEW - 1) + "…" else line
+        return StripItem("📋 $preview", KeyAction.PasteText(c.text), emphasized = true, longPress = KeyAction.HideCopiedText)
     }
 
     /** Dictionaries finished loading: recompute suggestions for what is on screen. */
@@ -498,10 +538,15 @@ class KeyboardController(
         }
         val shiftChanged = updateAutoShift()
         val contextChanged = refreshSuggestions(force = false)
+        if (contextChanged) removeOffer = null
         if (shiftChanged || contextChanged) publish()
     }
 
     fun onKey(action: KeyAction) {
+        // Asking about a suggested word types nothing, so it leaves undo, autocorrect and the
+        // rest exactly as they were.
+        if (onRemoveAction(action)) return
+        removeOffer = null
         // Jolpai's own undo history (so Undo works in every app): mark a step before the edit.
         val isUndoRedo = action is KeyAction.Edit && (action.command == EditCommand.UNDO || action.command == EditCommand.REDO)
         if (!isUndoRedo) history.before(undoKindOf(action), appEditor, clock())
@@ -568,6 +613,8 @@ class KeyboardController(
             }
             is KeyAction.CommitCandidate -> commitCandidate(action)
             is KeyAction.AddToDictionary -> suggester?.history?.addPersonal(action.language, action.word)
+            // Handled by onRemoveAction before anything else.
+            is KeyAction.AskRemoveSuggestion, is KeyAction.RemoveSuggestion, KeyAction.KeepSuggestion, KeyAction.HideCopiedText -> Unit
             KeyAction.Shift -> onShift()
             is KeyAction.SwitchPage -> {
                 page = action.page
@@ -594,6 +641,7 @@ class KeyboardController(
             }
             is KeyAction.SelectLayout -> selectLayout(action.id)
             is KeyAction.PasteText -> {
+                if (action.text == copied?.text) useCopied()
                 endComposing()
                 editor.commit(action.text)
             }
@@ -775,6 +823,38 @@ class KeyboardController(
         updateAutoShift()
         refreshSuggestions(force = false)
         publish()
+    }
+
+    /** Long-press on a suggestion and the answers to it. Returns false for every other action. */
+    private fun onRemoveAction(action: KeyAction): Boolean {
+        when (action) {
+            is KeyAction.AskRemoveSuggestion -> {
+                if (suggester == null || !suggestionsEnabled) return true
+                val bangla = action.word.any { it in '\u0980'..'\u09FF' }
+                removeOffer = action.word to if (bangla) Language.BANGLA else Language.ENGLISH
+                offerToAdd = null
+            }
+            is KeyAction.RemoveSuggestion -> removeWord(action.word, action.language)
+            KeyAction.KeepSuggestion -> removeOffer = null
+            KeyAction.HideCopiedText -> useCopied()
+            else -> return false
+        }
+        publish()
+        return true
+    }
+
+    private fun removeWord(word: String, language: Language) {
+        removeOffer = null
+        val history = suggester?.history ?: return
+        history.forget(language, word)
+        if (history.isPersonal(language, word)) history.removePersonal(language, word)
+        // Everything on screen may still hold the word: work it all out again.
+        wordSuggestions = WordSuggestions.EMPTY
+        nextWords = emptyList()
+        nextEmoji = emptyList()
+        nextCharsKey = null
+        processor.refresh(editor)
+        refreshSuggestions(force = true)
     }
 
     /** What kind of edit [action] makes in the app's field, for undo steps. */
@@ -1521,6 +1601,13 @@ class KeyboardController(
             val insert = if (c.replace > 0) KeyAction.ReplaceBefore(c.replace, c.value) else KeyAction.PasteText(c.value)
             return listOf(StripItem("= ${c.value}", insert, emphasized = true))
         }
+        val words = typingItems()
+        val paste = copiedItem() ?: return words
+        return listOf(paste) + words.take(2)
+    }
+
+    /** What the strip holds for the text being typed: snippets, questions and word suggestions. */
+    private fun typingItems(): List<StripItem> {
         val snippetItem = pendingSnippet?.let { shortcut ->
             snippetFor(shortcut)?.let { text ->
                 val preview = text.replace('\n', ' ').let { if (it.length > 28) it.take(27) + "…" else it }
@@ -1528,13 +1615,14 @@ class KeyboardController(
             }
         }
         if (!suggestionsEnabled) return listOfNotNull(snippetItem)
+        removeOffer?.let { (word, lang) -> return removeItems(word, lang) }
         offerToAdd?.let { (word, lang) ->
             return listOf(StripItem("+ Add “$word” to dictionary", KeyAction.AddToDictionary(word, lang), emphasized = true))
         }
         processor.composition?.let { c ->
             val emoji = emojiSuggestions(c.bangla).map { StripItem(it, KeyAction.InsertEmoji(it, afterWord = true)) }
             return listOfNotNull(snippetItem) + c.candidates.mapIndexed { i, text ->
-                StripItem(text, KeyAction.CommitCandidate(text, verbatim = text == c.roman), emphasized = i == c.selected && snippetItem == null)
+                wordItem(text, KeyAction.CommitCandidate(text, verbatim = text == c.roman), emphasized = i == c.selected && snippetItem == null)
             } + emoji
         }
         if (snippetItem != null) return listOf(snippetItem)
@@ -1544,7 +1632,7 @@ class KeyboardController(
             val capital = activeLayout == LayoutId.ENGLISH && shift == ShiftState.ON
             val words = nextWords.map { if (capital) it.replaceFirstChar { c -> c.uppercaseChar() } else it }
             val emoji = nextEmoji.take(MAX_EMOJI)
-            return words.take(if (emoji.isNotEmpty()) 2 else 3).map { StripItem(it, KeyAction.CommitCandidate(it)) } +
+            return words.take(if (emoji.isNotEmpty()) 2 else 3).map { wordItem(it, KeyAction.CommitCandidate(it)) } +
                 emoji.map { StripItem(it, KeyAction.InsertEmoji(it, afterWord = false)) }
         }
 
@@ -1552,7 +1640,7 @@ class KeyboardController(
         val auto = s?.autoCorrect
         val typedLabel = if (s != null && !s.typedIsKnown && auto != null) "“$typed”" else typed
         val items = ArrayList<StripItem>(3)
-        items += StripItem(typedLabel, KeyAction.CommitCandidate(typed, verbatim = true), emphasized = auto == null)
+        items += wordItem(typed, KeyAction.CommitCandidate(typed, verbatim = true), emphasized = auto == null, label = typedLabel)
         val others = buildList {
             auto?.let { add(it) }
             (s ?: wordSuggestions).candidates.forEach { if (it != auto && it != typed) add(it) }
@@ -1562,10 +1650,34 @@ class KeyboardController(
         val emoji = (emojiSuggestions(auto ?: typed) + (s?.emoji.orEmpty().takeIf { settings.emojiSuggestions } ?: emptyList()))
             .distinct().take(MAX_EMOJI)
         others.take(if (emoji.isNotEmpty()) 1 else 2).forEachIndexed { i, word ->
-            items += StripItem(word, KeyAction.CommitCandidate(word), emphasized = auto != null && i == 0)
+            items += wordItem(word, KeyAction.CommitCandidate(word), emphasized = auto != null && i == 0)
         }
         emoji.forEach { items += StripItem(it, KeyAction.InsertEmoji(it, afterWord = true)) }
         return items
+    }
+
+    /** A word in the strip: tap to use it, hold to remove it. */
+    private fun wordItem(word: String, action: KeyAction, emphasized: Boolean = false, label: String = word) =
+        StripItem(label, action, emphasized, longPress = KeyAction.AskRemoveSuggestion(word))
+
+    /**
+     * The strip while it asks about a held word. Only what the user taught the keyboard can be
+     * removed; a word that is also in the dictionary stays there but loses what was learned.
+     */
+    private fun removeItems(word: String, language: Language): List<StripItem> {
+        val s = suggester ?: return emptyList()
+        if (!s.history.isLearned(language, word)) {
+            val from = if (s.contacts.contains(word)) "is from your contacts" else "is a built-in word"
+            return listOf(
+                StripItem("“$word” $from", KeyAction.KeepSuggestion),
+                StripItem("OK", KeyAction.KeepSuggestion, emphasized = true),
+            )
+        }
+        val label = if (s.isBuiltIn(language, word) || s.contacts.contains(word)) "↺ Forget “$word”" else "🗑 Remove “$word”"
+        return listOf(
+            StripItem(label, KeyAction.RemoveSuggestion(word, language), emphasized = true),
+            StripItem("Keep", KeyAction.KeepSuggestion),
+        )
     }
 
     private fun emojiSuggestions(word: String): List<String> =
@@ -1737,6 +1849,11 @@ class KeyboardController(
         const val CONTEXT_CHARS = 128
         /** Most emoji shown in the suggestion strip next to the words. */
         const val MAX_EMOJI = 3
+
+        /** How long a copy stays on offer, and how much of it the chip shows. */
+        const val COPIED_OFFER_MS = 60_000L
+        const val COPIED_PREVIEW = 24
+        val WHITESPACE = Regex("\\s+")
 
         /** Text read on each side of the cursor for the Enter slide (enough for several lines). */
         const val SLIDE_CHARS = 4000

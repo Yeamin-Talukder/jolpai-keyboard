@@ -3,6 +3,8 @@
 
     <!-- Custom key-press vibration strength (optional setting). -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only asked for when "Contact names" is turned on in settings (off by default). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <application>
         <!-- Shows only the system microphone dialog for voice typing; no page of its own. -->

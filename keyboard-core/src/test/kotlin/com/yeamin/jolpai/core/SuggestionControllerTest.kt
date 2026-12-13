@@ -9,6 +9,7 @@ import com.yeamin.jolpai.core.model.LayoutId
 import com.yeamin.jolpai.core.model.Panel
 import com.yeamin.jolpai.core.settings.KeyboardSettings
 import com.yeamin.jolpai.core.suggest.WordContext
+import com.yeamin.jolpai.suggest.ContactNames
 import com.yeamin.jolpai.suggest.AvroDictionarySearch
 import com.yeamin.jolpai.suggest.AvroSuggester
 import com.yeamin.jolpai.suggest.BanglaDictionary
@@ -34,10 +35,11 @@ class SuggestionControllerTest {
     private var now = 10_000L
     private val editor = FakeEditor().apply { capSentences = false }
     private val history = UserHistory()
+    private val suggester = Suggester({ english }, { bangla }, { avro }, history)
     private val controller = KeyboardController(
         editor,
         clock = { now },
-        suggester = Suggester({ english }, { bangla }, { avro }, history),
+        suggester = suggester,
         avroEngine = phonetic,
     ).apply {
         updateSettings(KeyboardSettings(autoCapitalize = false, autoCorrect = true))
@@ -215,6 +217,139 @@ class SuggestionControllerTest {
         key(KeyAction.SelectLayout(LayoutId.NATIONAL))
         listOf("ব", "া", "ং", "ল", "া", "দ", "ে").forEach { key(KeyAction.Text(it)) }
         assertTrue(strip.toString(), strip.any { it.startsWith("বাংলাদেশ") })
+    }
+
+    private fun item(label: String) = controller.state.value.strip.first { it.label == label }
+
+    @Test fun `holding a learned typo removes it`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = false, autoCorrect = false))
+        type("lipiz ")
+        type("lipi")
+        key(item("lipiz").longPress!!)
+        assertEquals("🗑 Remove “lipiz”", strip.first())
+        assertEquals("lipiz lipi", text) // holding typed nothing
+        key(item("🗑 Remove “lipiz”").action)
+        assertEquals(0, history.count(Language.ENGLISH, "lipiz"))
+        assertFalse(strip.toString(), "lipiz" in strip)
+    }
+
+    @Test fun `keep leaves the word alone`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = false, autoCorrect = false))
+        type("lipiz ")
+        type("lipi")
+        key(item("lipiz").longPress!!)
+        key(item("Keep").action)
+        assertEquals(1, history.count(Language.ENGLISH, "lipiz"))
+        assertTrue(strip.toString(), "lipiz" in strip)
+    }
+
+    @Test fun `a built-in word that was never typed cannot be removed`() {
+        type("hel")
+        key(controller.state.value.strip[1].longPress!!)
+        assertTrue(strip.toString(), strip.first().endsWith("is a built-in word"))
+        key(item("OK").action)
+        assertEquals("hel", text)
+    }
+
+    @Test fun `holding does not cancel undoing an autocorrection`() {
+        type("teh ")
+        key(KeyAction.AskRemoveSuggestion("the"))
+        key(KeyAction.Delete)
+        assertEquals("teh", text)
+    }
+
+    @Test fun `removing a picked avro word stops it being the default`() {
+        key(KeyAction.SelectLayout(LayoutId.AVRO))
+        type("bhalobashi")
+        key(KeyAction.CommitCandidate("ভালোবাসি"))
+        type("bhalobashi")
+        assertEquals("ভালোবাসি", editor.composingText)
+        key(KeyAction.RemoveSuggestion("ভালোবাসি", Language.BANGLA))
+        assertEquals("ভালবাসি", editor.composingText)
+    }
+
+    @Test fun `a contact's name is offered and not autocorrected`() {
+        suggester.contacts = ContactNames(listOf("Lipiz Khan"))
+        type("lip")
+        assertTrue(strip.toString(), "Lipiz" in strip)
+        type("iz ")
+        assertEquals("lipiz ", text)
+        assertEquals(0, history.count(Language.ENGLISH, "Lipiz Khan"))
+    }
+
+    @Test fun `without contact names nothing changes`() {
+        type("lip")
+        assertFalse(strip.toString(), "Lipiz" in strip)
+    }
+
+    @Test fun `holding a contact's name says where it comes from`() {
+        suggester.contacts = ContactNames(listOf("Lipiz"))
+        controller.updateSettings(KeyboardSettings(autoCapitalize = false))
+        type("lip")
+        key(KeyAction.AskRemoveSuggestion("Lipiz"))
+        assertEquals("“Lipiz” is from your contacts", strip.first())
+    }
+
+    @Test fun `a bangla contact name follows the avro default`() {
+        key(KeyAction.SelectLayout(LayoutId.AVRO))
+        type("sumaiya")
+        val typed = editor.composingText
+        suggester.contacts = ContactNames(listOf(typed + "তুল"))
+        key(KeyAction.Delete)
+        type("a")
+        assertEquals(typed, editor.composingText)
+        assertEquals(typed + "তুল", strip[1])
+    }
+
+    private val chip get() = controller.state.value.strip.firstOrNull { it.label.startsWith("📋") }
+
+    @Test fun `copied text is offered and pasted with one tap`() {
+        controller.onCopiedText("https://example.com/a/very/long/address", id = 1)
+        assertEquals("📋 https://example.com/a/v…", chip!!.label)
+        key(chip!!.action)
+        assertEquals("https://example.com/a/very/long/address", text)
+        assertNull(chip)
+        controller.onCopiedText("https://example.com/a/very/long/address", id = 1) // the same copy again
+        assertNull(chip)
+    }
+
+    @Test fun `copied text makes way for the word being typed`() {
+        controller.onCopiedText("12 Lake Road", id = 1)
+        type("he")
+        assertNull(chip)
+        type(" ")
+        assertEquals("📋 12 Lake Road", chip!!.label)
+    }
+
+    @Test fun `copied text goes after a minute or when held`() {
+        controller.onCopiedText("old", id = 1, ageMs = 61_000)
+        assertNull(chip)
+        controller.onCopiedText("new", id = 2, ageMs = 59_000)
+        assertEquals("📋 new", chip!!.label)
+        now += 2_000
+        type("a ")
+        assertNull(chip)
+        controller.onCopiedText("held", id = 3)
+        key(chip!!.longPress!!)
+        assertNull(chip)
+        assertEquals("a ", text)
+    }
+
+    @Test fun `copied text shows in number fields but never in password fields`() {
+        controller.onStartInput(FieldInfo(kind = FieldKind.NUMBER), restarting = false)
+        controller.onCopiedText("482913", id = 1)
+        assertEquals("📋 482913", chip!!.label)
+        controller.onStartInput(FieldInfo(isPassword = true), restarting = false)
+        assertNull(chip)
+        controller.onCopiedText("hunter2", id = 2) // copied in the password field
+        controller.onStartInput(FieldInfo.DEFAULT, restarting = false)
+        assertNull(chip)
+    }
+
+    @Test fun `copied text suggestions can be turned off`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = false, suggestCopiedText = false))
+        controller.onCopiedText("hello", id = 1)
+        assertNull(chip)
     }
 
     @Test fun `suggestions can be turned off`() {

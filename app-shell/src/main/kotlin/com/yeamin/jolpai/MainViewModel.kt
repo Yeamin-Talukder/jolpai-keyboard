@@ -137,6 +137,14 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { repository.setEmojiSkinTone(tone) }
     }
 
+    fun setSuggestCopiedText(v: Boolean) {
+        viewModelScope.launch { repository.setSuggestCopiedText(v) }
+    }
+
+    fun setContactNames(v: Boolean) {
+        viewModelScope.launch { repository.setContactNames(v) }
+    }
+
     fun setEmojiSuggestions(v: Boolean) {
         viewModelScope.launch { repository.setEmojiSuggestions(v) }
     }

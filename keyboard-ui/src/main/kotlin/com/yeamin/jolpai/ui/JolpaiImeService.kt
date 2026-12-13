@@ -1,5 +1,7 @@
 package com.yeamin.jolpai.ui
 
+import android.os.Build
+import com.yeamin.jolpai.suggest.ContactNames
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -256,6 +258,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
                     touchPrefs.edit { putLong(KEY_RESET_SEEN, it.touchCalibrationReset).putString(KEY_CALIBRATION, "") }
                 }
                 controller.updateSettings(it)
+                refreshContactNames()
                 noteTypingApp(typingPackage) // a Chameleon theme just chosen needs the app's colour
                 rebuildIfAppearanceChanged()
             }
@@ -296,6 +299,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             )
         }
         clipboardWatcher.start()
+        clipboard?.addPrimaryClipChangedListener(copiedListener)
         scope.launch { clipboardRepository.prune(settings.clipboardRetention) }
 
         voice = VoiceTyping(
@@ -305,6 +309,52 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         )
         // Keep the voice bar in step with the recogniser (listening, words, level, errors).
         scope.launch { voice.state.collect { if (inlineVoice) renderVoiceBar() } }
+    }
+
+    private val clipboard get() = getSystemService(android.content.ClipboardManager::class.java)
+    private val copiedListener = android.content.ClipboardManager.OnPrimaryClipChangedListener { offerCopiedText(justCopied = true) }
+
+    /**
+     * Hands the clipboard's text to the suggestion bar's paste chip. Apps that mark a copy
+     * sensitive (password managers, banking apps) are left out. Before Android 8 a copy's age
+     * isn't known, so only copies seen as they happen are offered.
+     */
+    private fun offerCopiedText(justCopied: Boolean) {
+        if (!settings.suggestCopiedText) return
+        val clip = runCatching { clipboard?.primaryClip }.getOrNull()
+        val copiedAt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) clip?.description?.timestamp ?: 0L else 0L
+        if (copiedAt == 0L && !justCopied && clip != null) return
+        val text = clip?.takeIf { it.itemCount > 0 && !ClipboardWatcher.isSensitive(it.description) }
+            ?.getItemAt(0)?.text?.toString()
+        val now = System.currentTimeMillis()
+        controller.onCopiedText(text, id = if (copiedAt != 0L) copiedAt else now, ageMs = if (copiedAt != 0L) now - copiedAt else 0L)
+    }
+
+    private var contactsJob: Job? = null
+    private var contactsReadAt = 0L
+
+    /**
+     * Keeps contact names in step with the setting and the permission: read when first wanted and
+     * again after a while (new contacts), dropped as soon as they are no longer wanted.
+     */
+    private fun refreshContactNames() {
+        val suggester = suggestionResources.suggester
+        if (!settings.contactNames || !ContactsReader.isAllowed(this)) {
+            contactsJob?.cancel()
+            contactsReadAt = 0L
+            if (suggester.contacts !== ContactNames.EMPTY) {
+                suggester.contacts = ContactNames.EMPTY
+                controller.onSuggestionDataLoaded()
+            }
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (contactsJob?.isActive == true || (contactsReadAt != 0L && now - contactsReadAt < CONTACTS_REREAD_MS)) return
+        contactsJob = scope.launch {
+            suggester.contacts = withContext(Dispatchers.IO) { ContactsReader.read(this@JolpaiImeService) }
+            contactsReadAt = now
+            controller.onSuggestionDataLoaded()
+        }
     }
 
     override fun onCreateInputView(): View = traced("Jolpai.createInputView") { createInputView() }
@@ -693,6 +743,8 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             rebuildIfAppearanceChanged()
         }
         controller.onStartInput(FieldClassifier.classify(info.inputType, info.imeOptions), restarting)
+        if (!restarting) refreshContactNames()
+        offerCopiedText(justCopied = false)
         // Back from the microphone dialog with permission: carry on where voice typing was asked for.
         if (MicPermissionActivity.consumeStartAfterGrant(this) && voice.hasPermission()) {
             val s = controller.state.value
@@ -1036,6 +1088,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         offlineTranslator?.close()
         aiProofreader?.close()
         clipboardWatcher.stop()
+        clipboard?.removePrimaryClipChangedListener(copiedListener)
         voice.destroy()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         viewModelStore.clear()
@@ -1052,6 +1105,8 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         private const val TRANSLATE_PAUSE_MS = 220L
         private const val TOUCH_PREFS = "touch"
         private const val KEY_CALIBRATION = "calibration"
+        /** Contacts are read again this long after the last read. */
+        private const val CONTACTS_REREAD_MS = 10 * 60_000L
         private const val KEY_RESET_SEEN = "reset_seen"
     }
 }

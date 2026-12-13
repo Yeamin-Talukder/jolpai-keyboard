@@ -60,6 +60,9 @@ interface HistoryStore {
     fun saveBigram(bigram: LearnedBigram)
     fun saveTrigram(trigram: LearnedTrigram) {}
     fun saveSelection(roman: String, bangla: String)
+
+    /** Drops one Avro pick (the picked word was removed). */
+    fun deleteSelection(roman: String) {}
     fun savePersonal(word: PersonalWord, present: Boolean)
     fun deleteLearned(language: Language, word: String)
 
@@ -256,13 +259,30 @@ class UserHistory(
         store?.savePersonal(PersonalWord(language, word), present = false)
     }
 
+    /** True when there is something of the user's own about [word] that can be removed. */
+    @Synchronized
+    fun isLearned(language: Language, word: String): Boolean {
+        val k = key(word)
+        return personal[language]?.containsKey(k) == true ||
+            words[language]?.containsKey(k) == true ||
+            bigrams[language]?.values?.any { it.containsKey(k) } == true ||
+            selections.values.any { key(it) == k }
+    }
+
     /** Forgets a learned word (e.g. the user removed it from suggestions). */
     @Synchronized
     fun forget(language: Language, word: String) {
-        words[language]?.remove(key(word))
-        bigrams[language]?.values?.forEach { it.remove(key(word)) }
-        trigrams[language]?.values?.forEach { it.remove(key(word)) }
-        store?.deleteLearned(language, word)
+        val k = key(word)
+        words[language]?.remove(k)
+        bigrams[language]?.values?.forEach { it.remove(k) }
+        trigrams[language]?.values?.forEach { it.remove(k) }
+        store?.deleteLearned(language, k)
+        // An Avro pick of the word would put it straight back into the text.
+        val picks = selections.filterValues { key(it) == k }.keys.toList()
+        for (roman in picks) {
+            selections.remove(roman)
+            store?.deleteSelection(roman)
+        }
     }
 
     /** Forgets everything learned from typing. The personal dictionary is kept. */

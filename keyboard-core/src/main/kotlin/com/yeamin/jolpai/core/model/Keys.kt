@@ -47,6 +47,18 @@ sealed interface KeyAction {
      */
     data class CommitCandidate(val text: String, val verbatim: Boolean = false) : KeyAction
 
+    /** A long-press on a suggested word: ask in the strip whether to remove it. */
+    data class AskRemoveSuggestion(val word: String) : KeyAction
+
+    /** Forget [word]: what was learned about it, and its place in the personal dictionary. */
+    data class RemoveSuggestion(val word: String, val language: com.yeamin.jolpai.suggest.Language) : KeyAction
+
+    /** Close the remove question and leave the word alone. */
+    data object KeepSuggestion : KeyAction
+
+    /** A long-press on the copied-text chip: stop offering that copy. */
+    data object HideCopiedText : KeyAction
+
     /** Add [word] to the personal dictionary. */
     data class AddToDictionary(val word: String, val language: com.yeamin.jolpai.suggest.Language) : KeyAction
 

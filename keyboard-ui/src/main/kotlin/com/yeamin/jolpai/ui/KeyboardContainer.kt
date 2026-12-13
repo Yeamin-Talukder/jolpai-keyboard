@@ -1,5 +1,6 @@
 package com.yeamin.jolpai.ui
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
@@ -1195,6 +1196,10 @@ class KeyboardContainer(
                 if (item.emphasized) typeface = Typeface.DEFAULT_BOLD
                 contentDescription = item.label
                 setOnClickListener { onAction(item.action) }
+                item.longPress?.let { held ->
+                    setOnLongClickListener { onAction(held); true }
+                    ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat.ACTION_LONG_CLICK, "Remove this suggestion", null)
+                }
             }
             val lp = if (fill) {
                 LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)

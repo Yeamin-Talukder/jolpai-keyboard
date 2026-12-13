@@ -93,6 +93,32 @@ object BugReport {
     }
 
     /**
+     * The same report as plain text, for email or a chat app (no GitHub account needed), where
+     * Markdown would show as stray symbols. [details] null leaves the phone details out.
+     */
+    fun plainText(text: BugReportText, details: List<Pair<String, String>>?): String = buildString {
+        appendLine("What happened?")
+        appendLine(text.whatHappened.trim().ifEmpty { "(not given)" })
+        if (text.steps.isNotBlank()) {
+            appendLine()
+            appendLine("Steps to reproduce")
+            appendLine(text.steps.trim())
+        }
+        if (text.expected.isNotBlank()) {
+            appendLine()
+            appendLine("What did you expect?")
+            appendLine(text.expected.trim())
+        }
+        if (details != null) {
+            appendLine()
+            appendLine("Phone and app")
+            for ((k, v) in details) appendLine("$k: ${v.replace("\n", " ")}")
+        }
+        appendLine()
+        append("Sent from Jolpai's bug form.")
+    }
+
+    /**
      * The link that opens GitHub's "new issue" page filled in. If the link would be too long,
      * "what happened" is shortened (the details always fit) so GitHub still opens it.
      */

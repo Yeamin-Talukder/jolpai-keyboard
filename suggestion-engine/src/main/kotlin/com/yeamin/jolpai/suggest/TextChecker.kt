@@ -51,6 +51,8 @@ class TextChecker(
     private val lm: LanguageModel? = null,
     /** Recognises Bangla typed in English letters, which is left alone (not "corrected" to English). */
     private val roman: RomanBangla? = null,
+    /** Words that are names (from contacts), never marked as misspelt. */
+    private val isName: (String) -> Boolean = { false },
 ) {
     /** True when the next-word model is loaded, so `check(useModel = true)` can add to the rules. */
     val canUseModel: Boolean get() = lm?.loaded != null
@@ -172,12 +174,12 @@ class TextChecker(
         if (bangla) {
             val dict = bangla() ?: return true
             val w = BanglaSpelling.normalize(word)
-            return w.length < 3 || dict.contains(w) || history?.isKnown(Language.BANGLA, w, minCount = 1) == true
+            return w.length < 3 || dict.contains(w) || history?.isKnown(Language.BANGLA, w, minCount = 1) == true || isName(w)
         }
         val dict = english() ?: return true
         if (word.length < 2 || word.drop(1).any { it.isUpperCase() }) return true
         if (word[0].isUpperCase() && !startsSentence(text, start)) return true
-        return dict.lookup(word) != null
+        return dict.lookup(word) != null || isName(word)
     }
 
     private fun englishSpelling(text: String, word: String, start: Int, model: LanguageModel?): TextIssue? {
@@ -187,7 +189,7 @@ class TextChecker(
         // Names and acronyms: a capital inside the word, or a capital that doesn't start a sentence.
         if (word.drop(1).any { it.isUpperCase() }) return null
         if (word[0].isUpperCase() && !startsSentence(text, start)) return null
-        val known = dict.lookup(word) != null || dict.lookup(lower) != null ||
+        val known = dict.lookup(word) != null || dict.lookup(lower) != null || isName(word) ||
             history?.isKnown(Language.ENGLISH, word, minCount = 1) == true ||
             history?.isKnown(Language.ENGLISH, lower, minCount = 1) == true
         if (known) return null
@@ -320,7 +322,7 @@ class TextChecker(
     private fun banglaSpelling(text: String, word: String, start: Int): TextIssue? {
         val dict = bangla() ?: return null
         val w = BanglaSpelling.normalize(word)
-        if (w.length < 3 || w.any { it in '০'..'৯' } || w in BANGLA_OK) return null
+        if (w.length < 3 || w.any { it in '০'..'৯' } || w in BANGLA_OK || isName(w)) return null
         if (history?.isKnown(Language.BANGLA, word, minCount = 1) == true || history?.isKnown(Language.BANGLA, w, minCount = 1) == true) return null
         if (BanglaSpelling.isKnown(w) { dict.contains(it) }) return null
         // Among close fixes: a word the user writes after the previous one wins, then a word they
