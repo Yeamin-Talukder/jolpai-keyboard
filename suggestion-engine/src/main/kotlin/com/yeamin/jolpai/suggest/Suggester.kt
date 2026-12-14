@@ -95,7 +95,19 @@ class Suggester(
 
     // ------------------------------------------------------------------ English
 
-    fun english(typed: String, options: SuggestOptions = SuggestOptions()): WordSuggestions {
+    fun english(typed: String, options: SuggestOptions = SuggestOptions()): WordSuggestions =
+        english(typed, options, offerWords = true)
+
+    /**
+     * Only what pressing space would turn [typed] into: the same as [english]'s
+     * [WordSuggestions.autoCorrect], without gathering the words to offer. For the space bar
+     * when suggestions haven't arrived yet, where the key press waits for the answer. A
+     * correctly typed word costs a few lookups and never runs the next-word model.
+     */
+    fun englishCorrection(typed: String, options: SuggestOptions = SuggestOptions()): String? =
+        if (options.autoCorrect) english(typed, options, offerWords = false).autoCorrect else null
+
+    private fun english(typed: String, options: SuggestOptions, offerWords: Boolean): WordSuggestions {
         val dict = english() ?: return WordSuggestions(typed, emptyList(), null, false)
         if (typed.isEmpty()) return WordSuggestions.EMPTY
 
@@ -105,15 +117,19 @@ class Suggester(
         val bw = if (options.banglish) banglish() else null
         val banglishHere = bw != null && isBanglishSentence(options.context)
         // In a Banglish sentence the Bangla model reads it (as Bangla) and ranks more Banglish words.
-        val pBanglish = if (bw != null && banglishHere) banglishGuess(bw, options.context, options.useModel && options.useBanglishModel, options.useModel && options.useBanglaModel) else null
-        val banglishFound = if (bw != null && lower.all { it in 'a'..'z' }) {
+        val pBanglish = if (offerWords && bw != null && banglishHere) banglishGuess(bw, options.context, options.useModel && options.useBanglishModel, options.useModel && options.useBanglaModel) else null
+        // For the correction alone, what was found only matters in a Banglish sentence.
+        val banglishFound = if (bw != null && (offerWords || banglishHere) && lower.all { it in 'a'..'z' }) {
             bw.completions(lower, if (pBanglish != null) BANGLISH_COMPLETIONS * 3 else BANGLISH_COMPLETIONS, allowOffensive = !options.blockOffensive)
         } else emptyList()
         val banglishWord = bw?.lookup(lower)?.takeIf { (entry == null || entry.frequency < RomanBangla.RARE_ENGLISH) && (banglishHere || typed.length >= RomanBangla.MIN_LONE_LENGTH && it.frequency >= LONE_BANGLISH) }
         val names = contacts
         val known = entry != null || banglishWord != null || history.isKnown(Language.ENGLISH, typed) || names.contains(typed)
-        // What the sentence so far makes likely (null without the model).
-        val p = if (options.useModel && options.useEnglishModel) lm.predict(options.context) else null
+        // What the sentence so far makes likely (null without the model). Worked out only when
+        // something is ranked: a known word needs no correction.
+        val p by lazy(LazyThreadSafetyMode.NONE) {
+            if (options.useModel && options.useEnglishModel) lm.predict(options.context) else null
+        }
         val scored = LinkedHashMap<String, Float>()
         fun add(word: String, score: Float) {
             val w = applyCase(typed, word)
@@ -128,9 +144,10 @@ class Suggester(
         var correction: Correction? = null
         var corrections: List<Correction> = emptyList()
         if (!known && typed.length >= 2 && typed.all { it.isLetter() || it == '\'' }) {
-            corrections = dict.corrections(typed, if (p != null) 8 else 4, maxCost(typed.length), allowOffensive = !options.blockOffensive, costs = costs)
+            val context = p
+            corrections = dict.corrections(typed, if (context != null) 8 else 4, maxCost(typed.length), allowOffensive = !options.blockOffensive, costs = costs)
             // With the model, more candidates are fetched and the sentence picks among them.
-            if (p != null) corrections = corrections.sortedByDescending { rank(it, p) }.take(4)
+            if (context != null) corrections = corrections.sortedByDescending { rank(it, context) }.take(4)
             correction = corrections.firstOrNull()
             // In a Banglish sentence a word that may be Banglish isn't treated as an English typo:
             // English fixes rank by frequency with everything else instead of first.
@@ -140,7 +157,7 @@ class Suggester(
 
         // Banglish words, in the spelling the user writes them (valo or bhalo). Ranked with English
         // words in a Banglish sentence, below them in an English one.
-        if (bw != null && banglishFound.isNotEmpty()) {
+        if (offerWords && bw != null && banglishFound.isNotEmpty()) {
             val penalty = when {
                 banglishHere -> -BANGLISH_SENTENCE_BONUS
                 options.context.isEmpty() -> BANGLISH_NEUTRAL_PENALTY
@@ -159,27 +176,30 @@ class Suggester(
             }
         }
 
-        // Contact names: "rahim" offers "Rahim", and a few letters offer the whole name. Names that
-        // are also everyday words are left to the word list.
-        val everyday = { w: String -> (dict.lookup(w)?.frequency ?: 0) >= RomanBangla.RARE_ENGLISH }
-        names.formOf(typed)?.takeUnless(everyday)?.let { add(it, CONTACT_EXACT) }
-        if (typed.length >= 2) {
-            val score = if (typed.length >= 3) CONTACT_NAME else CONTACT_NAME_SHORT
-            names.completions(lower, CONTACT_MATCHES).filterNot(everyday).forEach { add(it, score) }
-        }
+        if (offerWords) {
+            val context = p
+            // Contact names: "rahim" offers "Rahim", and a few letters offer the whole name. Names that
+            // are also everyday words are left to the word list.
+            val everyday = { w: String -> (dict.lookup(w)?.frequency ?: 0) >= RomanBangla.RARE_ENGLISH }
+            names.formOf(typed)?.takeUnless(everyday)?.let { add(it, CONTACT_EXACT) }
+            if (typed.length >= 2) {
+                val score = if (typed.length >= 3) CONTACT_NAME else CONTACT_NAME_SHORT
+                names.completions(lower, CONTACT_MATCHES).filterNot(everyday).forEach { add(it, score) }
+            }
 
-        // The user's own words (personal dictionary, or typed before) outrank dictionary guesses.
-        history.wordsWithPrefix(Language.ENGLISH, typed, 3).forEach { add(it, 700f + history.count(Language.ENGLISH, it)) }
-        dict.completions(typed, 6, allowOffensive = !options.blockOffensive).forEach { d ->
-            val user = history.count(Language.ENGLISH, d.word)
-            add(d.word, blend(d.word, d.frequency, p) + 25f * ln(1f + user))
-        }
-        // Words the sentence makes likely even if they are rarer overall ("i would like to th" → thank).
-        if (p != null && typed.all { it.isLetter() }) {
-            val accept = { w: String -> w != lower && dict.contains(w) && (!options.blockOffensive || !dict.isOffensive(w)) }
-            p.top(MODEL_COMPLETIONS, lower, accept).forEach { (w, _) ->
-                val d = dict.lookup(w) ?: return@forEach
-                add(d.word, blend(d.word, d.frequency, p) + 25f * ln(1f + history.count(Language.ENGLISH, d.word)))
+            // The user's own words (personal dictionary, or typed before) outrank dictionary guesses.
+            history.wordsWithPrefix(Language.ENGLISH, typed, 3).forEach { add(it, 700f + history.count(Language.ENGLISH, it)) }
+            dict.completions(typed, 6, allowOffensive = !options.blockOffensive).forEach { d ->
+                val user = history.count(Language.ENGLISH, d.word)
+                add(d.word, blend(d.word, d.frequency, context) + 25f * ln(1f + user))
+            }
+            // Words the sentence makes likely even if they are rarer overall ("i would like to th" → thank).
+            if (context != null && typed.all { it.isLetter() }) {
+                val accept = { w: String -> w != lower && dict.contains(w) && (!options.blockOffensive || !dict.isOffensive(w)) }
+                context.top(MODEL_COMPLETIONS, lower, accept).forEach { (w, _) ->
+                    val d = dict.lookup(w) ?: return@forEach
+                    add(d.word, blend(d.word, d.frequency, context) + 25f * ln(1f + history.count(Language.ENGLISH, d.word)))
+                }
             }
         }
 

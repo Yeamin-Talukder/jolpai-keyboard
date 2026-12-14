@@ -1395,8 +1395,9 @@ class KeyboardController(
         var word = ctx.current
         var correction: AutoCorrection? = null
         if (autoCorrect && autoCorrectEnabled && word != rejectedWord) {
-            val s = if (wordSuggestions.typed == word) wordSuggestions else suggester.english(word, suggestOptions(word, ctx))
-            val fix = s.autoCorrect
+            // Suggestions for the word may not be back yet; the key press then waits for this,
+            // so only the correction is worked out.
+            val fix = if (wordSuggestions.typed == word) wordSuggestions.autoCorrect else suggester.englishCorrection(word, suggestOptions(word, ctx))
             if (fix != null && fix != word) {
                 editor.replaceBefore(word.length, fix)
                 correction = AutoCorrection(word, fix)

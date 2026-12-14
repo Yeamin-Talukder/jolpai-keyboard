@@ -71,6 +71,24 @@ class SuggestionControllerTest {
         assertEquals("teh ", text) // not corrected a second time
     }
 
+    @Test fun `space autocorrects before the suggestions have arrived`() {
+        val slow = KeyboardController(
+            editor,
+            clock = { now },
+            suggester = suggester,
+            avroEngine = phonetic,
+            runner = { _, _ -> }, // the background work never comes back
+        ).apply {
+            updateSettings(KeyboardSettings(autoCapitalize = false, autoCorrect = true))
+            onStartInput(FieldInfo.DEFAULT, restarting = false)
+        }
+        "teh house ".forEach { c ->
+            now += 300
+            slow.onKey(if (c == ' ') KeyAction.Space else KeyAction.Text(c.toString()))
+        }
+        assertEquals("the house ", text)
+    }
+
     @Test fun `punctuation also autocorrects`() {
         type("teh.")
         assertEquals("the.", text)
