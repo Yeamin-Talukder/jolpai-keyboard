@@ -154,7 +154,7 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
-          name: Jolpai Keyboard ${{ env.VERSION }} (beta)
+          name: Jolpai Keyboard ${{ env.VERSION }}
           body_path: dist/NOTES.md
           make_latest: true
           files: |
