@@ -27,7 +27,8 @@ object JolpaiLinks {
 
 /**
  * One release in the in-app changelog ("What's new"). [date] is null for work that is built but
- * not released yet. When releasing: give it the version and date, and start a new null entry.
+ * not released yet. Every release needs its entry here (with the same changes as
+ * docs/release-notes): a test fails, and so does the release, until the versionName has one.
  */
 data class ChangelogRelease(val version: String, val date: String?, val changes: List<String>) {
     val released: Boolean get() = date != null
@@ -36,6 +37,71 @@ data class ChangelogRelease(val version: String, val date: String?, val changes:
 object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
+        ChangelogRelease(
+            "0.16.8", "16 Dec 2026",
+            listOf(
+                "Festival days: you can change the theme again; the one you pick stays until the festival ends",
+                "What's new lists the recent versions again (it had stopped at 0.15.0)",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.7", "14 Dec 2026",
+            listOf(
+                "A quicker space bar: when you type fast, only the correction is worked out, so there is less waiting",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.6", "13 Dec 2026",
+            listOf(
+                "What you just copied shows in the suggestion bar for a minute: tap to paste, hold to hide",
+                "Contact names in suggestions, if you turn them on (Suggestions & spelling); they stay on your phone",
+                "Hold a learned word in the suggestion bar to remove it",
+                "Report a problem by email or share, without a GitHub account",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.5", "11 Dec 2026",
+            listOf(
+                "Every panel that covers the keys has an ABC (কখগ) button at the bottom left to bring the keyboard back",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.4", "11 Dec 2026",
+            listOf(
+                "Faster typing, especially in busy apps",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.3", "11 Dec 2026",
+            listOf(
+                "Suggestions show in more places: boxes that ask for none, and email boxes",
+                "Emoji or clipboard search closes when you move to another box, and a half-typed Avro word no longer carries over",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.2", "9 Dec 2026",
+            listOf(
+                "Search settings from the top of the home page, in English, বাংলা or Banglish, even with a typo",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.1", "9 Dec 2026",
+            listOf(
+                "Vibration on key press works on phones where it did nothing",
+                "জাতীয়: the corner letter on the ৃ key is now ঐ, as on Ridmik",
+            ),
+        ),
+        ChangelogRelease(
+            "0.16.0", "9 Dec 2026",
+            listOf(
+                "52 new glass themes, including iPhone and Liquid glass",
+                "Language button: swipe for the next layout, hold and slide to pick, double-tap to go back",
+                "Learn gestures: short lessons with a practice pad",
+                "Turn the English, Bangla and Banglish AI models on or off separately",
+                "Up to three emoji in the suggestion bar, for Bangla and Banglish words too",
+                "Suggestions in Instagram chats and Facebook Lite search; a download about 10 MB smaller",
+            ),
+        ),
         ChangelogRelease(
             "0.15.0", "26 Nov 2026",
             listOf(

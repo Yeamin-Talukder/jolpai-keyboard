@@ -23,8 +23,8 @@ android {
         applicationId = "com.yeamin.jolpai"
         minSdk = 26
         targetSdk = 37
-        versionCode = 23
-        versionName = "0.16.7"
+        versionCode = 24
+        versionName = "0.16.8"
     }
 
     signingConfigs {
@@ -128,6 +128,12 @@ android {
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+}
+
+// A test checks that "What's new" has an entry for this version. Passed in as a property, so a
+// version bump alone makes the tests run again instead of coming from Gradle's cache.
+tasks.withType<Test>().configureEach {
+    systemProperty("jolpai.versionName", android.defaultConfig.versionName.orEmpty())
 }
 
 dependencies {

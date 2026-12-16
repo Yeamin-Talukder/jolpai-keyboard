@@ -110,4 +110,11 @@ class AppUpdatesTest {
         assertEquals(released.sortedWith { a, b -> AppUpdates.compareVersions(b, a) }, released)
         assertTrue(released.contains("0.7.0"))
     }
+
+    /** The release workflow runs the tests first, so a version can't ship without its "What's new". */
+    @Test fun `changelog has an entry for the version being built`() {
+        val version = System.getProperty("jolpai.versionName") // set by app-shell/build.gradle.kts
+        val newest = Changelog.RELEASES.first { it.released }.version
+        assertEquals("Add $version to Changelog in AppUpdates.kt", version, newest)
+    }
 }
