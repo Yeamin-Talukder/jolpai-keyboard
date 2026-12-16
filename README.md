@@ -628,6 +628,25 @@ Jolpai Keyboard is licensed under the [Apache License, Version 2.0](LICENSE). Th
 files listed above keep their own licences (MPL-2.0, MIT, Apache-2.0, Unicode License V3), as stated
 in the NOTICE file in each folder.
 
+## 🙏 Copying Jolpai? Keep the credit
+
+You are welcome to copy, change and share this code, even in an app with another name.
+The original work still belongs to its author, **Md Yeamin Talukder**.
+
+If you share a copy or a modified version, the Apache-2.0 licence requires you to:
+- include the [LICENSE](LICENSE) file,
+- keep the copyright line and the credit in the [NOTICE](NOTICE) file,
+- clearly mark the files you changed.
+
+The Bangla and Banglish next-word models also require credit under their own licences
+(see `suggestion-engine/src/main/resources/lm/NOTICE.txt`).
+
+Please also add this line to your README, About screen and website:
+
+> Based on [Jolpai Keyboard](https://github.com/Yeamin-Talukder/jolpai-keyboard) by Md Yeamin Talukder
+
+The licence does not give you the Jolpai name or logo for your own app.
+
 <div align="center">
 <img src="docs/images/icon-512.png" alt="Jolpai Keyboard app icon: a keyboard with an olive key and a leaf" width="72">
 <br>
