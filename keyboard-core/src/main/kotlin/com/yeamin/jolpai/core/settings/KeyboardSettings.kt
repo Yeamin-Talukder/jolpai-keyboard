@@ -102,6 +102,8 @@ data class KeyboardSettings(
     val themeId: String = KeyboardTheme.DEFAULT_ID,
     /** On festival days (Pohela Boishakh, 21 February, Eid, Ramadan, 26 March, 16 December) use that day's theme. */
     val festivalThemes: Boolean = true,
+    /** Festivals during which the user picked a theme of their own (keys from theme-engine's Festivals). */
+    val skippedFestivals: Set<String> = emptySet(),
     /** Keyboard height, percent of normal (70–140), separately for portrait and landscape. */
     val heightPortrait: Int = 100,
     val heightLandscape: Int = 100,
@@ -362,6 +364,7 @@ class KeyboardSettingsRepository @Inject constructor(
                 giphyApiKey = p[GIPHY_KEY].orEmpty(),
                 themeId = p[THEME_ID] ?: KeyboardTheme.DEFAULT_ID,
                 festivalThemes = p[FESTIVAL_THEMES] ?: true,
+                skippedFestivals = p[SKIPPED_FESTIVALS] ?: emptySet(),
                 heightPortrait = (p[HEIGHT_PORTRAIT] ?: 100).coerceIn(70, 140),
                 heightLandscape = (p[HEIGHT_LANDSCAPE] ?: 100).coerceIn(70, 140),
                 numberRow = p[NUMBER_ROW] ?: false,
@@ -433,7 +436,17 @@ class KeyboardSettingsRepository @Inject constructor(
     suspend fun setGifSearch(value: Boolean) = dataStore.edit { it[GIF_SEARCH] = value }
     suspend fun setGiphyApiKey(value: String) = dataStore.edit { it[GIPHY_KEY] = value.trim() }
     suspend fun setThemeId(value: String) = dataStore.edit { it[THEME_ID] = value }
-    suspend fun setFestivalThemes(value: Boolean) = dataStore.edit { it[FESTIVAL_THEMES] = value }
+    /** The user picked a theme. It is used even during today's [festivals], if there are any. */
+    suspend fun chooseTheme(id: String, festivals: Set<String>) = dataStore.edit {
+        it[THEME_ID] = id
+        if (festivals.isNotEmpty()) it[SKIPPED_FESTIVALS] = it[SKIPPED_FESTIVALS].orEmpty() + festivals
+    }
+
+    /** Turning festival themes on also brings back one the user picked a theme over. */
+    suspend fun setFestivalThemes(value: Boolean) = dataStore.edit {
+        it[FESTIVAL_THEMES] = value
+        if (value) it.remove(SKIPPED_FESTIVALS)
+    }
     suspend fun setHeight(portrait: Boolean, percent: Int) = dataStore.edit {
         it[if (portrait) HEIGHT_PORTRAIT else HEIGHT_LANDSCAPE] = percent.coerceIn(70, 140)
     }
@@ -535,6 +548,8 @@ class KeyboardSettingsRepository @Inject constructor(
         val DOUBLE_SPACE_PERIOD = booleanPreferencesKey("double_space_period")
         val BANGLA_AUTO_VOWELS = booleanPreferencesKey("bangla_auto_vowels")
         val FESTIVAL_THEMES = booleanPreferencesKey("festival_themes")
+        /** Not in backups: it is only about today's festival. */
+        val SKIPPED_FESTIVALS = stringSetPreferencesKey("skipped_festivals")
         val GIF_SEARCH = booleanPreferencesKey("gif_search")
         val CONTACT_NAMES = booleanPreferencesKey("contact_names")
         val SUGGEST_COPIED = booleanPreferencesKey("suggest_copied_text")

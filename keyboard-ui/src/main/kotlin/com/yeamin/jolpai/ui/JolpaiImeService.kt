@@ -515,14 +515,14 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     // ------------------------------------------------------------------ appearance
 
     /**
-     * The chosen theme, or on a festival day (with "Festival themes" on) that day's theme. A
+     * The chosen theme, or on a festival day (with "Festival themes" on, and no theme picked
+     * since it began) that day's theme. A
      * time-of-day theme comes with the colours of this moment, so [appearanceKey] changes (and the
      * keyboard is rebuilt when it next opens) as the day goes on.
      */
     private fun currentTheme(): KeyboardTheme {
-        if (settings.festivalThemes) {
-            com.yeamin.jolpai.theme.Festivals.on(java.time.LocalDate.now())?.let { return it.theme }
-        }
+        com.yeamin.jolpai.theme.Festivals.active(java.time.LocalDate.now(), settings.festivalThemes, settings.skippedFestivals)
+            ?.let { return it.theme }
         val chosen = ThemeRepository.resolve(settings.themeId, customThemes, KeyboardPalette.isNight(this))
         val now = com.yeamin.jolpai.theme.LiveThemes.at(chosen, java.time.LocalTime.now())
         if (now.live !is com.yeamin.jolpai.theme.LiveStyle.AppColour) return now

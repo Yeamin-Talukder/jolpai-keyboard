@@ -23,6 +23,30 @@ class FestivalsTest {
         assertNull(on(2026, 7, 1))
     }
 
+    private fun active(date: LocalDate, skipped: Set<String> = emptySet()) = Festivals.active(date, true, skipped)?.theme
+
+    @Test fun `picking a theme on a festival day keeps it for that day`() {
+        val victory = LocalDate.of(2026, 12, 16)
+        assertEquals(BuiltInThemes.BIJOY, active(victory))
+        assertNull(active(victory, Festivals.keysOn(victory)))
+        assertEquals(BuiltInThemes.BIJOY, active(victory.plusYears(1), Festivals.keysOn(victory))) // back next year
+        assertNull(Festivals.active(victory, false, emptySet())) // festival themes off
+    }
+
+    @Test fun `a pick during Ramadan or Eid lasts until it ends, and the next festival still shows`() {
+        val ramadan = Festivals.keysOn(LocalDate.of(2026, 3, 1))
+        assertNull(active(LocalDate.of(2026, 3, 10), ramadan))
+        assertEquals(BuiltInThemes.EID, active(LocalDate.of(2026, 3, 21), ramadan))
+        assertNull(active(LocalDate.of(2026, 3, 22), Festivals.keysOn(LocalDate.of(2026, 3, 21))))
+        assertEquals(BuiltInThemes.RAMADAN, active(LocalDate.of(2027, 3, 1), ramadan)) // the next year's
+    }
+
+    @Test fun `a pick on a national day inside Ramadan covers both`() {
+        val ekushey = LocalDate.of(2026, 2, 21)
+        assertEquals(BuiltInThemes.EKUSHEY, active(ekushey))
+        assertNull(active(ekushey.plusDays(1), Festivals.keysOn(ekushey)))
+    }
+
     @Test fun `festival themes can be chosen by id like built-in ones`() {
         BuiltInThemes.festivals.forEach { assertEquals(it, BuiltInThemes.byId(it.id)) }
     }

@@ -225,12 +225,17 @@ class MainViewModel @Inject constructor(
         themes.customThemes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun selectTheme(id: String) {
-        viewModelScope.launch { repository.setThemeId(id) }
+        viewModelScope.launch { useTheme(id) }
+    }
+
+    /** The user's own pick: it replaces a festival theme that is showing today. */
+    private suspend fun useTheme(id: String) {
+        repository.chooseTheme(id, com.yeamin.jolpai.theme.Festivals.keysOn(java.time.LocalDate.now()))
     }
 
     /** Saves [theme] and makes it the active theme. */
     fun saveTheme(theme: KeyboardTheme) {
-        viewModelScope.launch { repository.setThemeId(themes.save(theme)) }
+        viewModelScope.launch { useTheme(themes.save(theme)) }
     }
 
     /** Copies a theme (built-in or custom) into a new custom theme and returns it for editing. */
@@ -256,7 +261,7 @@ class MainViewModel @Inject constructor(
     /** Imports a theme from JSON; [onResult] gets an error message, or null on success. */
     fun importTheme(json: String, onResult: (String?) -> Unit) {
         viewModelScope.launch {
-            val error = runCatching { repository.setThemeId(themes.import(json)) }.exceptionOrNull()
+            val error = runCatching { useTheme(themes.import(json)) }.exceptionOrNull()
             // Worded now, when the screen shows it. The theme reader's reasons are in English only.
             onResult(
                 error?.let {

@@ -155,7 +155,11 @@ fun ThemesScreen(
     var imported by remember { mutableStateOf(false) }
     var importError by remember { mutableStateOf<String?>(null) }
     var exported by remember { mutableStateOf<String?>(null) }
-    val active = ThemeRepository.resolve(settings.themeId, customThemes, systemDark)
+    // A festival theme, while one shows, is what's "in use": tapping any theme replaces it.
+    val today = remember { java.time.LocalDate.now() }
+    val festival = com.yeamin.jolpai.theme.Festivals.active(today, settings.festivalThemes, settings.skippedFestivals)
+    val active = festival?.theme ?: ThemeRepository.resolve(settings.themeId, customThemes, systemDark)
+    val inUseId = festival?.theme?.id ?: settings.themeId
     // Which kind of theme to show: a ThemeFamily name, FESTIVALS, YOURS, or null for all.
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
     fun shows(key: String) = filter == null || filter == key
@@ -198,6 +202,17 @@ fun ThemesScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    festival?.let {
+                        Text(
+                            tr(
+                                "Today's festival theme (${it.name}). Tap any theme to use yours instead.",
+                                "আজকের উৎসবের থিম (${it.name})। নিজের পছন্দেরটি চালু করতে যেকোনো থিমে চাপুন।",
+                            ),
+                            Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
 
@@ -240,7 +255,7 @@ fun ThemesScreen(
                             ThemeCard(
                                 tr("System", "সিস্টেম"),
                                 BuiltInThemes.forSystem(systemDark),
-                                settings.themeId == KeyboardTheme.SYSTEM_ID,
+                                inUseId == KeyboardTheme.SYSTEM_ID,
                                 onCustomise = null,
                             ) { vm.selectTheme(KeyboardTheme.SYSTEM_ID) }
                         }
@@ -249,7 +264,7 @@ fun ThemesScreen(
                         // The copy keeps everything, including how the theme changes by itself
                         // (app colour, time of day, drifting glows, wallpaper colours); a
                         // Chameleon is copied in the colour it is shown in.
-                        ThemeCard(t.name, shown(t), settings.themeId == t.id, onCustomise = { vm.duplicateTheme(t, onEdit) }) {
+                        ThemeCard(t.name, shown(t), inUseId == t.id, onCustomise = { vm.duplicateTheme(t, onEdit) }) {
                             vm.selectTheme(t.id)
                         }
                     }
@@ -266,13 +281,14 @@ fun ThemesScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SectionHeader(tr("Festivals", "উৎসব"), BuiltInThemes.festivals.size, null)
                         SettingsGroup {
-                            val today = remember { com.yeamin.jolpai.theme.Festivals.on(java.time.LocalDate.now()) }
                             SettingsSwitch(
                                 tr("Festival themes", "উৎসবের থিম"),
-                                (today?.let { tr("Today is ${it.name}. ", "আজ ${it.name}। ") } ?: "") +
+                                (com.yeamin.jolpai.theme.Festivals.on(today)?.let { tr("Today is ${it.name}. ", "আজ ${it.name}। ") } ?: "") +
                                     tr(
-                                        "A special theme on festival days like পহেলা বৈশাখ and Eid; yours comes back after.",
-                                        "পহেলা বৈশাখ, একুশে, ঈদের মতো উৎসবের দিনে বিশেষ থিম; দিন শেষে আপনার থিম ফিরে আসে।",
+                                        "A special theme on festival days like পহেলা বৈশাখ and Eid; yours comes back after. " +
+                                            "Picking a theme that day keeps yours.",
+                                        "পহেলা বৈশাখ, একুশে, ঈদের মতো উৎসবের দিনে বিশেষ থিম; দিন শেষে আপনার থিম ফিরে আসে। " +
+                                            "সেদিন কোনো থিম বেছে নিলে সেটিই থাকে।",
                                     ),
                                 checked = settings.festivalThemes,
                                 onChange = vm::setFestivalThemes,
@@ -282,7 +298,7 @@ fun ThemesScreen(
                     }
                 }
                 items(BuiltInThemes.festivals, key = { "festival/${it.id}" }) { t ->
-                    ThemeCard(t.name, t, settings.themeId == t.id, onCustomise = { vm.duplicateTheme(t, onEdit) }) { vm.selectTheme(t.id) }
+                    ThemeCard(t.name, t, inUseId == t.id, onCustomise = { vm.duplicateTheme(t, onEdit) }) { vm.selectTheme(t.id) }
                 }
             }
 
@@ -299,7 +315,7 @@ fun ThemesScreen(
                             }
                             customThemes.forEach { t ->
                                 ThemeRow(
-                                    t.name, if (t.dynamic) wallpaperSummary() else liveSummary(t), t, settings.themeId == t.id,
+                                    t.name, if (t.dynamic) wallpaperSummary() else liveSummary(t), t, inUseId == t.id,
                                     actions = {
                                         IconButton(onClick = { onEdit(t) }) {
                                             MsIcon(UiR.drawable.ms_edit, tr("Edit ${t.name}", "${t.name} এডিট করুন"))

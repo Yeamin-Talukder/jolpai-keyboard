@@ -202,17 +202,20 @@ class MainActivity : ComponentActivity() {
                     label = "screen",
                 ) { s ->
                     pageStates.SaveableStateProvider(s.name) {
+                    // The theme the keyboard shows: a festival's on its day, unless one was picked.
+                    val inUse = com.yeamin.jolpai.theme.Festivals
+                        .active(java.time.LocalDate.now(), settings.festivalThemes, settings.skippedFestivals)?.theme ?: theme
                     when (s) {
                         Destination.HOME -> HomeScreen(
                             setup = setup,
                             settings = settings,
-                            themeName = theme.name,
+                            themeName = inUse.name,
                             learnedWordCount = learnedCount,
                             onOpenKeyboardSettings = { startFirst(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS), Intent(Settings.ACTION_SETTINGS)) },
                             onPickKeyboard = ::pickKeyboard,
                             onOpen = open,
                             themes = listOf(BuiltInThemes.forSystem(systemDark)) + BuiltInThemes.all.filter { it.id != BuiltInThemes.MATERIAL_YOU_LIGHT.id && it.id != BuiltInThemes.MATERIAL_YOU_DARK.id } + customThemes,
-                            activeThemeId = theme.id,
+                            activeThemeId = inUse.id,
                             onSelectTheme = viewModel::selectTheme,
                         )
                         Destination.SEARCH -> SettingsSearchScreen(onOpen = open, onBack = back)
