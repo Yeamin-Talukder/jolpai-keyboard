@@ -8,7 +8,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Paint
 import android.inputmethodservice.InputMethodService
 import android.net.Uri
 import android.os.SystemClock
@@ -18,7 +17,6 @@ import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.core.graphics.PaintCompat
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -71,7 +69,6 @@ import com.yeamin.jolpai.voice.VoiceAvailability
 import com.yeamin.jolpai.voice.VoiceState
 import com.yeamin.jolpai.voice.VoiceTyping
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -196,11 +193,11 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
 
     // ------------------------------------------------------------------ emoji fonts
 
-    private val glyphPaint = Paint()
-    private val glyphCache = ConcurrentHashMap<String, Boolean>()
-
-    /** Whether this phone's font can draw [emoji] (older phones lack newer emoji). */
-    private fun canDraw(emoji: String): Boolean = glyphCache.getOrPut(emoji) { PaintCompat.hasGlyph(glyphPaint, emoji) }
+    /**
+     * Whether [emoji] can be shown: this phone's font draws it, or (on an older phone that lacks
+     * the newer emoji) the small bundled font does.
+     */
+    private fun canDraw(emoji: String): Boolean = EmojiFont.canShow(this, emoji)
 
     override fun onCreate() = traced("Jolpai.imeCreate") { createService() }
 

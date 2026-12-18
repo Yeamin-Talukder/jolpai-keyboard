@@ -1194,6 +1194,8 @@ class KeyboardContainer(
                 setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
                 minWidth = (56 * density).toInt()
                 if (item.emphasized) typeface = Typeface.DEFAULT_BOLD
+                // An emoji suggestion this phone has no picture for is drawn from the bundled emoji font.
+                if (EmojiFont.mayBeEmoji(item.label) && EmojiFont.needsOwn(context, item.label)) EmojiFont.typeface(context)?.let { typeface = it }
                 contentDescription = item.label
                 setOnClickListener { onAction(item.action) }
                 item.longPress?.let { held ->

@@ -38,6 +38,12 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.16.9", "19 Dec 2026",
+            listOf(
+                "Newer emoji on older phones: an emoji your Android is too old to show now appears in the panel and the suggestion bar, with a small dot",
+            ),
+        ),
+        ChangelogRelease(
             "0.16.8", "16 Dec 2026",
             listOf(
                 "Festival days: you can change the theme again; the one you pick stays until the festival ends",

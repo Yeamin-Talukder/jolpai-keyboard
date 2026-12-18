@@ -84,3 +84,12 @@ satisfy_regular.ttf (google/fonts apache/satisfy)
   Satisfy. Copyright (c) 2011 by Font Diner, Inc. Designer: Sideshow.
 permanent_marker_regular.ttf (google/fonts apache/permanentmarker)
   Permanent Marker. Copyright (c) 2010 by Font Diner, Inc.
+
+Emoji for phones that are too old to draw them (Emoji panel and suggestion strip), in
+keyboard-ui/src/main/res/font:
+noto_color_emoji_newer.ttf
+  Noto Color Emoji. Copyright 2022 Google Inc. (https://github.com/googlefonts/noto-emoji,
+  2D/fonts/NotoColorEmoji.ttf, version 2.057), SIL Open Font License, Version 1.1 — see
+  NotoColorEmoji-OFL.txt. Modified: cut down to the emoji added in Unicode Emoji 12.0 and later
+  (and the characters they are joined from), with tools/cut-emoji-font.py. Used only for an
+  emoji the phone's own font cannot draw; every other emoji is drawn by the phone.

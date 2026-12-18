@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -332,7 +333,7 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
             Column(Modifier.fillMaxSize()) {
                 SectionTitle("Results for “$query”", colors)
                 LazyVerticalGrid(columns = GridCells.Adaptive(44.dp), modifier = Modifier.fillMaxSize()) {
-                    items(found) { e -> EmojiCell(e, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) }) }
+                    items(found) { e -> EmojiCell(e, colors.accent, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) }) }
                 }
             }
         }
@@ -363,6 +364,8 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
         }
     }
     val categories = rememberScrollState()
+    val context = LocalContext.current
+    val anyOwn = remember(sections) { sections.any { s -> s.emoji.any { EmojiFont.needsOwn(context, it) } } }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -385,7 +388,17 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
             sections.forEach { s ->
                 item(key = "title/${s.key}", span = { GridItemSpan(maxLineSpan) }) { SectionTitle(s.title, colors) }
                 items(s.emoji) { e ->
-                    EmojiCell(e, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) })
+                    EmojiCell(e, colors.accent, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) })
+                }
+            }
+            if (anyOwn) {
+                item(key = "own-font-note", span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        "A dot: this phone has no picture of its own for the emoji, so an app may show it as a box. The person you send it to usually sees it fine.",
+                        color = colors.hint,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(8.dp),
+                    )
                 }
             }
             if (data.favorites.isEmpty()) {
@@ -418,7 +431,9 @@ private fun SectionTitle(title: String, colors: PanelColors) {
 /** One emoji: springs down a little while pressed. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun EmojiCell(e: String, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun EmojiCell(e: String, dot: Color, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val context = LocalContext.current
+    val own = EmojiFont.needsOwn(context, e)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.78f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium), label = "emoji")
@@ -429,8 +444,23 @@ private fun EmojiCell(e: String, onClick: () -> Unit, onLongClick: () -> Unit) {
             .combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(e, fontSize = 26.sp, textAlign = TextAlign.Center, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
+        Text(
+            e,
+            fontSize = 26.sp,
+            fontFamily = if (own) EmojiFont.family(context) else null,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+        )
+        // A dot: this phone has no picture of its own for the emoji (see the note under the list).
+        if (own) Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(6.dp).clip(CircleShape).background(dot))
     }
+}
+
+/** An emoji in text: from the bundled font when the phone has no picture for it. */
+@Composable
+private fun EmojiText(e: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Text(e, fontSize = 26.sp, fontFamily = if (EmojiFont.needsOwn(context, e)) EmojiFont.family(context) else null, modifier = modifier)
 }
 
 /** A tab in the category bar: the chosen one sits on an accent pill that fades in. */
@@ -516,9 +546,8 @@ private fun EmojiMenu(e: Emoji, data: EmojiPanelData, colors: PanelColors, actio
     ) {
         if (e.hasTones) {
             (0..5).forEach { tone ->
-                Text(
+                EmojiText(
                     e.withTone(tone),
-                    fontSize = 26.sp,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (tone == data.skinTone) colors.accent.copy(alpha = 0.35f) else Color.Transparent)
@@ -531,7 +560,7 @@ private fun EmojiMenu(e: Emoji, data: EmojiPanelData, colors: PanelColors, actio
                 )
             }
         } else {
-            Text(current, fontSize = 26.sp, modifier = Modifier.padding(4.dp))
+            EmojiText(current, modifier = Modifier.padding(4.dp))
         }
         Text(
             if (isFavorite) "★" else "☆",
@@ -857,7 +886,7 @@ fun EmojiSearchBar(data: EmojiPanelData, query: String, colors: PanelColors, act
                     found.isEmpty() -> SearchHint("No emoji for “$typed” yet. Keep typing or try another word.", colors)
                     else -> androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         items(found.size) { i ->
-                            Box(Modifier.size(48.dp)) { EmojiCell(found[i], onClick = { actions.insert(found[i]) }, onLongClick = {}) }
+                            Box(Modifier.size(48.dp)) { EmojiCell(found[i], colors.accent, onClick = { actions.insert(found[i]) }, onLongClick = {}) }
                         }
                     }
                 }
