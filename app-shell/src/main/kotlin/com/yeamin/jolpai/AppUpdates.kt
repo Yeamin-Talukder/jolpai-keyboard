@@ -38,6 +38,13 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.16.11", "20 Dec 2026",
+            listOf(
+                "Tapping the same emoji again types it again: Recent no longer reorders under your finger while the panel is open",
+                "The emoji category bar jumps to the right section again after you tap an emoji",
+            ),
+        ),
+        ChangelogRelease(
             "0.16.10", "20 Dec 2026",
             listOf(
                 "English symbol pages like Ridmik's: Bangla digits in the corner of the digits, corner twins such as ৳ $, * ★ and ( <, and a second page with ৎ, ◂┆▸ and π",

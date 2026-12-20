@@ -17,6 +17,10 @@ import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -131,6 +135,9 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     private var lastGifQuery = ""
     private lateinit var recentEmoji: StateFlow<List<String>>
     private lateinit var favoriteEmoji: StateFlow<List<String>>
+
+    /** Counts each time the keyboard comes on screen, so the emoji panel's Recent row refreshes then. */
+    private val timesShown = mutableIntStateOf(0)
 
     // ------------------------------------------------------------------ lifecycle for Compose
 
@@ -650,7 +657,21 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
                 back = backToKeys(clipboardActions::close),
             )
             Panel.EMOJI -> {
-                val recents by recentEmoji.collectAsState()
+                val live by recentEmoji.collectAsState()
+                // Recent stays as it was from the first emoji you tap until the panel or keyboard
+                // is opened again: reordering it live moved every emoji under your finger, so
+                // tapping ❤️ twice sent ❤️ and then whatever had slid into its place.
+                val shown = timesShown.intValue
+                var frozen by remember(shown) { mutableStateOf<List<String>?>(null) }
+                val recents = frozen ?: live
+                val actions = remember(shown) {
+                    object : EmojiPanelActions by emojiActions {
+                        override fun insert(text: String) {
+                            if (frozen == null) frozen = recentEmoji.value
+                            emojiActions.insert(text)
+                        }
+                    }
+                }
                 val favorites by favoriteEmoji.collectAsState()
                 val stickers by stickerStore.stickers.collectAsState()
                 val data = EmojiPanelData(
@@ -666,9 +687,9 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
                 // While the keys type a search, the panel steps aside for a search bar with live
                 // results above the keys (KeyboardContainer's search section).
                 if (state.search == Panel.EMOJI) {
-                    EmojiSearchBar(data, state.searchQuery, colors, emojiActions)
+                    EmojiSearchBar(data, state.searchQuery, colors, actions)
                 } else {
-                    EmojiPanel(data = data, query = state.panelQuery, colors = colors, actions = emojiActions, back = backToKeys(emojiActions::close))
+                    EmojiPanel(data = data, query = state.panelQuery, colors = colors, actions = actions, back = backToKeys(emojiActions::close))
                 }
             }
             Panel.VOICE -> {
@@ -779,6 +800,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
 
     override fun onWindowShown() {
         super.onWindowShown()
+        timesShown.intValue++
         PerfProbe.listener?.onKeyboardShown(window.window)
     }
 
