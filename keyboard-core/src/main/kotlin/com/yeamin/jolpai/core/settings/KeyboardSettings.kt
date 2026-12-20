@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 data class KeyboardSettings(
-    val autoCapitalize: Boolean = true,
+    val autoCapitalize: Boolean = false,
     val doubleSpacePeriod: Boolean = true,
     /**
      * জাতীয় and প্রভাত: fix vowel signs automatically (`্` + `া` → `আ`, a kar with nothing before
@@ -61,6 +61,8 @@ data class KeyboardSettings(
     val enterHoldEmoji: Boolean = false,
     /** Hold Enter, then slide, to select text from the cursor (by character sideways, by line up and down). Off by default. */
     val enterHoldSelect: Boolean = false,
+    /** How long Enter is held (ms) before its hold shortcut runs. */
+    val enterHoldMs: Int = com.yeamin.jolpai.core.gesture.EnterHold.DEFAULT_HOLD_MS.toInt(),
     /** How long a key is held (ms) before its hidden characters (corner hint, long-press menu) appear. */
     val longPressMs: Int = DEFAULT_LONG_PRESS_MS,
     /** Predictive touch targets: likely next letters get slightly larger invisible touch areas. */
@@ -313,7 +315,7 @@ class KeyboardSettingsRepository @Inject constructor(
     val settings: Flow<KeyboardSettings> = dataStore.data
         .map { p ->
             KeyboardSettings(
-                autoCapitalize = p[AUTO_CAPITALIZE] ?: true,
+                autoCapitalize = p[AUTO_CAPITALIZE] ?: false,
                 doubleSpacePeriod = p[DOUBLE_SPACE_PERIOD] ?: true,
                 banglaAutoVowels = p[BANGLA_AUTO_VOWELS] ?: false,
                 rememberLastLayout = p[REMEMBER_LAST_LAYOUT] ?: true,
@@ -335,6 +337,8 @@ class KeyboardSettingsRepository @Inject constructor(
                 trackpadVertical = p[TRACKPAD_VERTICAL] ?: true,
                 enterHoldEmoji = p[ENTER_HOLD_EMOJI] ?: false,
                 enterHoldSelect = p[ENTER_HOLD_SELECT] ?: false,
+                enterHoldMs = (p[ENTER_HOLD_MS] ?: com.yeamin.jolpai.core.gesture.EnterHold.DEFAULT_HOLD_MS.toInt())
+                    .coerceIn(com.yeamin.jolpai.core.gesture.EnterHold.HOLD_MS_RANGE),
                 longPressMs = (p[LONG_PRESS] ?: DEFAULT_LONG_PRESS_MS).coerceIn(LONG_PRESS_RANGE),
                 predictiveTouch = p[PREDICTIVE_TOUCH] ?: true,
                 touchCalibration = p[TOUCH_CALIBRATION] ?: true,
@@ -412,6 +416,7 @@ class KeyboardSettingsRepository @Inject constructor(
     suspend fun setTrackpadVertical(value: Boolean) = dataStore.edit { it[TRACKPAD_VERTICAL] = value }
     suspend fun setEnterHoldEmoji(value: Boolean) = dataStore.edit { it[ENTER_HOLD_EMOJI] = value }
     suspend fun setEnterHoldSelect(value: Boolean) = dataStore.edit { it[ENTER_HOLD_SELECT] = value }
+    suspend fun setEnterHoldMs(value: Int) = dataStore.edit { it[ENTER_HOLD_MS] = value }
     suspend fun setLongPressMs(value: Int) = dataStore.edit { it[LONG_PRESS] = value.coerceIn(LONG_PRESS_RANGE) }
     suspend fun setPredictiveTouch(value: Boolean) = dataStore.edit { it[PREDICTIVE_TOUCH] = value }
     suspend fun setTouchCalibration(value: Boolean) = dataStore.edit { it[TOUCH_CALIBRATION] = value }
@@ -569,6 +574,7 @@ class KeyboardSettingsRepository @Inject constructor(
         val TRACKPAD_VERTICAL = booleanPreferencesKey("trackpad_vertical")
         val ENTER_HOLD_EMOJI = booleanPreferencesKey("enter_hold_emoji")
         val ENTER_HOLD_SELECT = booleanPreferencesKey("enter_hold_select")
+        val ENTER_HOLD_MS = intPreferencesKey("enter_hold_ms")
         val LONG_PRESS = intPreferencesKey("long_press_ms")
         val PREDICTIVE_TOUCH = booleanPreferencesKey("predictive_touch")
         val TOUCH_CALIBRATION = booleanPreferencesKey("touch_calibration")
@@ -619,7 +625,7 @@ class KeyboardSettingsRepository @Inject constructor(
         val BACKUP_KEYS: Set<String> = listOf(
             AUTO_CAPITALIZE, DOUBLE_SPACE_PERIOD, BANGLA_AUTO_VOWELS, REMEMBER_LAST_LAYOUT, DEFAULT_LAYOUT, LAST_LAYOUT, ENABLED_LAYOUTS,
             SHOW_SUGGESTIONS, AUTO_CORRECT, NEXT_WORD, LEARNING, BLOCK_OFFENSIVE, CLIPBOARD_HISTORY, CLIPBOARD_IMAGES,
-            CLIPBOARD_RETENTION, CURSOR_SWIPE, TRACKPAD_VERTICAL, ENTER_HOLD_EMOJI, ENTER_HOLD_SELECT, LONG_PRESS, PREDICTIVE_TOUCH, TOUCH_CALIBRATION, GESTURES, TOOLBAR, TOOLBAR_SEEN, PANEL_PLACEMENT, KEY_LOOK, EMOJI_TONE, EMOJI_SUGGESTIONS, SMART_PREDICTIONS, ENGLISH_MODEL, BANGLA_MODEL, BANGLISH_MODEL, BANGLISH_SUGGESTIONS, VOICE_LANGUAGE, THEME_ID,
+            CLIPBOARD_RETENTION, CURSOR_SWIPE, TRACKPAD_VERTICAL, ENTER_HOLD_EMOJI, ENTER_HOLD_SELECT, ENTER_HOLD_MS, LONG_PRESS, PREDICTIVE_TOUCH, TOUCH_CALIBRATION, GESTURES, TOOLBAR, TOOLBAR_SEEN, PANEL_PLACEMENT, KEY_LOOK, EMOJI_TONE, EMOJI_SUGGESTIONS, SMART_PREDICTIONS, ENGLISH_MODEL, BANGLA_MODEL, BANGLISH_MODEL, BANGLISH_SUGGESTIONS, VOICE_LANGUAGE, THEME_ID,
             HEIGHT_PORTRAIT, HEIGHT_LANDSCAPE, NUMBER_ROW, ONE_HANDED, FLOATING, FLOAT_X, FLOAT_Y, HAPTICS, KEY_SOUND, SOUND_VOLUME,
             KEY_FONT, BANGLA_KEY_FONT, SOUND_PACK, SPLIT_KEYS, FESTIVAL_THEMES, GIF_SEARCH, CONTACT_NAMES, SUGGEST_COPIED,
         ).map { it.name }.toSet()

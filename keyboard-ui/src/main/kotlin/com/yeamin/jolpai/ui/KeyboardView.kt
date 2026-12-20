@@ -17,7 +17,6 @@ import androidx.customview.widget.ExploreByTouchHelper
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
-import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -149,11 +148,12 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         textAlign = Paint.Align.CENTER
         if (palette.boldLabels) typeface = Typeface.DEFAULT_BOLD
     }
+    // The small corner symbols (a @, s #, 1 ১ …): big, solid and medium weight enough to read at a
+    // glance on any theme, halfway between the hint and label colours.
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.RIGHT
-        color = palette.hint
-        alpha = 210
-        textSize = sp(9.5f) * palette.labelScale
+        color = ColorUtils.blendARGB(palette.hint, palette.text, 0.5f)
+        textSize = sp(11.5f) * palette.labelScale
     }
     // Colour roles for icons: 0 = label, 1 = on the accent colour, 2 = accent.
     private val icons = KeyIconCache(context, intArrayOf(palette.text, palette.onAccent, palette.accent))
@@ -177,8 +177,8 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         medium = fonts?.second?.let { if (bold) KeyFonts.bold(it) else it } ?: defaultMedium
         banglaRegular = bangla?.first?.let { if (bold) KeyFonts.bold(it) else it } ?: defaultRegular
         banglaMedium = bangla?.second?.let { if (bold) KeyFonts.bold(it) else it } ?: defaultMedium
-        hintTypeface = fonts?.first ?: Typeface.DEFAULT
-        banglaHintTypeface = bangla?.first ?: Typeface.DEFAULT
+        hintTypeface = fonts?.second ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        banglaHintTypeface = bangla?.second ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
         invalidate()
     }
 
@@ -241,14 +241,19 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
     /** Long-press Enter options; null when off (and in password fields). */
     var enterHold: EnterHold? = null
 
-    /** Enter held this long counts as a hold: at least [ENTER_HOLD_MIN_MS], so a slow tap still sends. */
-    private val enterHoldMs: Long get() = maxOf(longPressMs, ENTER_HOLD_MIN_MS)
+    /** Enter held this long counts as a hold (Custom gestures → Enter hold time); never under [ENTER_HOLD_MIN_MS], so a tap still sends. */
+    private val enterHoldMs: Long get() = maxOf(enterHold?.holdMs ?: ENTER_HOLD_MIN_MS, ENTER_HOLD_MIN_MS)
 
     private fun onEnterHold(p: Pointer) {
         val g = p.enterGesture ?: return
         if (!pointers.containsValue(p) || p.consumed) return
-        feedback?.longPress(this) ?: performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        g.onHold(p.lastX, p.lastY).forEach(::emit)
+        val actions = g.onHold(p.lastX, p.lastY)
+        if (actions.any { it is KeyAction.ShowPanel || it is KeyAction.Shortcut }) {
+            feedback?.panelOpen(this) ?: performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        } else {
+            feedback?.longPress(this) ?: performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        }
+        actions.forEach(::emit)
         invalidate()
     }
 
@@ -428,6 +433,7 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
             val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
             // A number row adds a fifth row; keep the keyboard's total height about the same.
             val rowsFactor = if (layout.rows.size > 4) 4f / layout.rows.size * 1.12f else 1f
+            // dp already follow the screen width (UniformScale), so rows keep their shape on every phone.
             return (if (landscape) 44 else 56) * density * heightScale * rowsFactor.coerceAtMost(1f)
         }
 
@@ -608,8 +614,8 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
 
         cell.hint?.let { hint ->
             hintPaint.typeface = if (cell.hintBangla) banglaHintTypeface else hintTypeface
-            if (DisplayLabel.isSign(hint)) DisplayLabel.drawSignTopRight(canvas, hint, r.right - 4 * density, r.top + 5 * density, hintPaint)
-            else canvas.drawText(hint, r.right - 4 * density, r.top + 3 * density + hintPaint.textSize, hintPaint)
+            if (DisplayLabel.isSign(hint)) DisplayLabel.drawSignTopRight(canvas, hint, r.right - 5 * density, r.top + 5 * density, hintPaint)
+            else canvas.drawText(hint, r.right - 5 * density, r.top + 2 * density - hintPaint.ascent() * 0.92f, hintPaint)
         }
     }
 
@@ -646,7 +652,15 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         return false
     }
 
-    private fun sp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
+    /**
+     * Text size on keys. Keys are fixed-size boxes, so a larger phone font size doesn't grow the
+     * labels (as on Gboard): letters and their corner symbols ran into each other. A smaller one
+     * still shrinks them a little.
+     */
+    private fun sp(value: Float): Float {
+        val fontScale = resources.configuration.fontScale.coerceIn(0.85f, MAX_KEY_FONT_SCALE)
+        return value * resources.displayMetrics.density * fontScale
+    }
 
     // ------------------------------------------------------------------ touch
 
@@ -917,7 +931,9 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
             // Held Enter: emoji on release, or the end of a slide (the selection stays). No new line.
             popup?.hidePreview()
             invalidate()
-            enter.onRelease().forEach(::emit)
+            val actions = enter.onRelease()
+            if (actions.any { it is KeyAction.ShowPanel || it is KeyAction.Shortcut }) feedback?.panelOpen(this)
+            actions.forEach(::emit)
             return
         }
         val cell = p.cell
@@ -1014,7 +1030,8 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         const val REPEAT_START_MS = 400L
         const val REPEAT_INTERVAL_MS = 50L
         const val TRACKPAD_MS = 400L
-        const val ENTER_HOLD_MIN_MS = 400L
+        const val MAX_KEY_FONT_SCALE = 1f
+        const val ENTER_HOLD_MIN_MS = 150L
 
         /** Android's haptic for a moving text cursor: a crisp light tick (CLOCK_TICK is barely felt on Pixels). */
         val STEP_HAPTIC = if (android.os.Build.VERSION.SDK_INT >= 27) HapticFeedbackConstants.TEXT_HANDLE_MOVE else HapticFeedbackConstants.CLOCK_TICK

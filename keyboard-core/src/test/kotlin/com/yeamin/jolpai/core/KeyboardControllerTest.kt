@@ -35,23 +35,34 @@ class KeyboardControllerTest {
 
     private val shift get() = controller.state.value.shift
 
+    @Test fun `no automatic capitals by default`() {
+        assertEquals(ShiftState.OFF, shift)
+        assertEquals("q", controller.state.value.layout.rows[0].keys[0].label)
+        type("hi. ")
+        assertEquals(ShiftState.OFF, shift)
+    }
+
     @Test fun `auto capitalises at the start of a field`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = true))
         assertEquals(ShiftState.ON, shift)
         assertEquals("Q", controller.state.value.layout.rows[0].keys[0].label)
     }
 
     @Test fun `auto shift turns off after the first letter`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = true))
         type("h")
         assertEquals(ShiftState.OFF, shift)
         assertEquals("q", controller.state.value.layout.rows[0].keys[0].label)
     }
 
     @Test fun `auto capitalises after a sentence ends`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = true))
         type("hi. ")
         assertEquals(ShiftState.ON, shift)
     }
 
     @Test fun `auto capitalise can be turned off`() {
+        controller.updateSettings(KeyboardSettings(autoCapitalize = true))
         controller.updateSettings(KeyboardSettings(autoCapitalize = false))
         assertEquals(ShiftState.OFF, shift)
     }

@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -99,8 +100,23 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { repository.setTrackpadVertical(v) }
     }
 
+    /**
+     * "Hold Enter" on or off. Kept in step with the Enter key's row in Custom gestures, which
+     * says what the hold opens: switching it here switches that row too.
+     */
     fun setEnterHoldEmoji(v: Boolean) {
-        viewModelScope.launch { repository.setEnterHoldEmoji(v) }
+        viewModelScope.launch {
+            repository.setEnterHoldEmoji(v)
+            val config = repository.settings.first().gestures
+            val z = com.yeamin.jolpai.core.gesture.GestureZone.ENTER
+            val t = com.yeamin.jolpai.core.gesture.GestureType.LONG_PRESS
+            val b = config.binding(z, t)
+            if (b != null && b.enabled != v) repository.setGestures(config.with(b.copy(enabled = v)))
+        }
+    }
+
+    fun setEnterHoldMs(v: Int) {
+        viewModelScope.launch { repository.setEnterHoldMs(v) }
     }
 
     fun setEnterHoldSelect(v: Boolean) {

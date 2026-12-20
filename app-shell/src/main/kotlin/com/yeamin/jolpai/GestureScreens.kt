@@ -143,6 +143,18 @@ fun GestureScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> U
     var confirmRestore by rememberSaveable { mutableStateOf(false) }
     fun save(c: GestureConfig) = vm.setGestures(c)
 
+    // Holding Enter is listed with the other gestures. Until it has been edited here it follows the
+    // "Hold Enter" switch in Typing settings and opens emoji.
+    val enterHold = config.binding(GestureZone.ENTER, GestureType.LONG_PRESS)
+        ?: GestureBinding(GestureZone.ENTER, GestureType.LONG_PRESS, GestureAction.EMOJI, enabled = settings.enterHoldEmoji)
+    val shown = config.bindings.filterNot { it.zone == GestureZone.ENTER } + enterHold
+
+    /** Saves a change to the Enter hold, keeping the Typing settings switch in step. */
+    fun saveEnter(b: GestureBinding, base: GestureConfig = config) {
+        save(base.with(b))
+        if (b.enabled != settings.enterHoldEmoji) vm.setEnterHoldEmoji(b.enabled)
+    }
+
     SettingsScaffold(
         tr("Custom gestures", "নিজের মতো জেসচার"),
         onBack,
@@ -184,13 +196,19 @@ fun GestureScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> U
                     tr("Hold time", "কতক্ষণ চেপে ধরতে হবে"),
                     config.longPressMs.toFloat(), 250f..900f, 12, "${num(config.longPressMs)} ms", config.enabled,
                 ) { save(config.copy(longPressMs = (it / 50).toInt() * 50)) }
+                GestureSlider(
+                    tr("Enter hold time", "এন্টার কতক্ষণ চেপে ধরতে হবে"),
+                    settings.enterHoldMs.toFloat(), 150f..600f, 10, "${num(settings.enterHoldMs)} ms", true,
+                ) { vm.setEnterHoldMs((it / 50).toInt() * 50) }
             }
         }
 
         SettingsGroup(tr("Gestures", "জেসচার")) {
-            val sorted = config.bindings.sortedWith(compareBy({ it.zone.ordinal }, { it.type.ordinal }))
+            val sorted = shown.sortedWith(compareBy({ it.zone.ordinal }, { it.type.ordinal }))
             sorted.forEach { b ->
-                GestureRow(b, config, builtIns, onToggle = { on -> save(config.with(b.copy(enabled = on))) }) { editing = b }
+                GestureRow(b, config, builtIns, onToggle = { on ->
+                    if (b.zone == GestureZone.ENTER) saveEnter(b.copy(enabled = on)) else save(config.with(b.copy(enabled = on)))
+                }) { editing = b }
             }
             SettingsItem(tr("Add a gesture", "জেসচার যোগ করুন"), tr("Pick a key, a gesture and an action", "কী, জেসচার আর কাজ বেছে নিন"), UiR.drawable.ms_add, showChevron = false) {
                 val free = GestureZone.entries.flatMap { z -> GestureConflicts.allowedTypes(z).map { z to it } }
@@ -209,14 +227,14 @@ fun GestureScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> U
     editing?.let { original ->
         GestureEditor(
             initial = original,
-            isNew = config.binding(original.zone, original.type) != original,
+            isNew = config.binding(original.zone, original.type) != original && original != enterHold,
             config = config,
             builtIns = builtIns,
             onDismiss = { editing = null },
             onDelete = { save(config.without(original.zone, original.type)); editing = null },
         ) { updated ->
             val base = if (updated.zone != original.zone || updated.type != original.type) config.without(original.zone, original.type) else config
-            save(base.with(updated))
+            if (updated.zone == GestureZone.ENTER) saveEnter(updated, base) else save(base.with(updated))
             editing = null
         }
     }

@@ -256,6 +256,7 @@ val GestureZone.uiTitle: String
         GestureZone.SHIFT -> tr("Shift", "শিফট")
         GestureZone.BACKSPACE -> tr("Backspace", "ব্যাকস্পেস")
         GestureZone.TOOLBAR -> tr("Top bar", "ওপরের বার")
+        GestureZone.ENTER -> tr("Enter key", "এন্টার কী")
     }
 
 val GestureType.uiTitle: String

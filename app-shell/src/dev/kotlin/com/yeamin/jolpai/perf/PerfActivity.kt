@@ -16,6 +16,11 @@ import com.yeamin.jolpai.JolpaiTheme
 
 /** Jolpai Dev's performance dashboard. */
 class PerfActivity : ComponentActivity() {
+    // Same proportions on every phone (see UniformScale).
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.yeamin.jolpai.ui.UniformScale.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

@@ -1818,7 +1818,8 @@ class KeyboardController(
         trackpadVertical = settings.trackpadVertical,
         longPressMs = settings.longPressMs.toLong(),
         gestures = GestureDispatcher(settings.gestures, BuiltIns(settings.cursorSwipe, settings.doubleSpacePeriod)).takeIf { settings.gestures.enabled && !editorField.isPassword },
-        enterHold = EnterHold.of(settings.enterHoldEmoji, settings.enterHoldSelect).takeIf { !editorField.isPassword && !typingInBox },
+        enterHold = EnterHold.fromSettings(settings.gestures, settings.enterHoldEmoji, settings.enterHoldSelect, settings.enterHoldMs.toLong(), activeLayout)
+            .takeIf { !editorField.isPassword && !typingInBox },
         emojiTab = emojiTab.takeIf { panel == Panel.EMOJI },
         nextChars = nextChars,
         touchCalibration = settings.touchCalibration && !editorField.isSensitive,

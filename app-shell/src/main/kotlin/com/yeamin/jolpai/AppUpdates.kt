@@ -38,6 +38,19 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.16.12", "21 Dec 2026",
+            listOf(
+                "The same look on every phone: keys, panels and settings follow the screen's width, so narrow phones no longer get tall, thin keys",
+                "Choose what holding Enter does in Custom gestures, and how long to hold (shorter by default), with a new pop sound and vibration",
+                "Emoji: 9 per row and 5 rows on screen, a small search button instead of the search bar, no top bar over the panel, smoother scrolling",
+                "Clipboard: one slim top row with a proper search icon and Recent · Pinned · Snippets at the right, smoother scrolling",
+                "Long suggestions show in full and the suggestion bar scrolls sideways",
+                "Clearer corner symbols on English keys",
+                "English no longer starts with a capital letter by default (Typing & gestures → Automatic capitals)",
+                "Less empty space under the keys with button navigation; the keyboard resizes right after a fold or Display size change; large phone fonts no longer crowd the keys",
+            ),
+        ),
+        ChangelogRelease(
             "0.16.11", "20 Dec 2026",
             listOf(
                 "Tapping the same emoji again types it again: Recent no longer reorders under your finger while the panel is open",

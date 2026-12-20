@@ -15,6 +15,11 @@ import androidx.core.content.edit
  * starts listening (see [JolpaiImeService]).
  */
 class MicPermissionActivity : Activity() {
+    // Same proportions on every phone (see UniformScale).
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.yeamin.jolpai.ui.UniformScale.wrap(newBase))
+    }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

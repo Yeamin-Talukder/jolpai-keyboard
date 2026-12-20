@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -142,9 +143,10 @@ private class EmojiSection(val key: String, val icon: String, val title: String,
  * user's stickers and kaomoji, shown above the keys (the keys stay usable: pressing one closes
  * the panel and types).
  *
- * Layout, like the big keyboards: a search bar with backspace on top; the content; and a bottom
- * bar with the four kinds (Emoji, GIF, Stickers, Kaomoji) as big buttons, so GIFs are one tap
- * away. When the panel covers the keys, [back] starts that bar. Emoji scroll as one list with a category row above it: tapping a category jumps to it,
+ * Layout: the content, with a small search button at the start of the category (or GIF topic)
+ * row instead of a search bar, so the emoji get the room; and a bottom bar with the four kinds
+ * (Emoji, GIF, Stickers, Kaomoji) as big buttons, then backspace. When the panel covers the
+ * keys, [back] starts that bar. Emoji scroll as one list with a category row above it: tapping a category jumps to it,
  * and the row follows as you scroll. GIFs have quick topic chips (Trending, Recent, Haha,
  * Love …) so most GIFs need no typing. Emoji spring when tapped; long-press opens a floating
  * bar with skin tones and favourite.
@@ -178,35 +180,7 @@ fun EmojiPanel(
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp).padding(top = 6.dp)) {
-        // Search bar + backspace (no search for kaomoji and stickers).
-        Row(Modifier.fillMaxWidth().height(38.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (mode == Mode.EMOJI || mode == Mode.GIFS) {
-                SearchPill(
-                    hint = when {
-                        mode == Mode.EMOJI -> "Search emoji · ইমোজি খুঁজুন"
-                        data.gifSource == "KLIPY" -> "Search KLIPY"
-                        else -> "Search GIFs"
-                    },
-                    query = query,
-                    colors = colors,
-                    modifier = Modifier.weight(1f),
-                    onClick = { actions.startSearch() },
-                    onClear = { actions.clearSearch() },
-                )
-            } else {
-                Text(
-                    mode.label,
-                    color = colors.text,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f).padding(start = 8.dp),
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            RoundButton(R.drawable.ms_backspace, "Delete", colors) { actions.backspace() }
-        }
-
-        Box(Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             when (mode) {
                 Mode.EMOJI -> EmojiPages(data, query, colors, actions) { menuFor = it }
                 Mode.GIFS -> GifGrid(data.gifSource, query, colors, actions) { notice = it }
@@ -277,6 +251,8 @@ fun EmojiPanel(
                     }
                 }
             }
+            Spacer(Modifier.width(6.dp))
+            RoundButton(R.drawable.ms_backspace, "Delete", colors) { actions.backspace() }
         }
     }
 }
@@ -327,13 +303,17 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
         val found = remember(query, data.skinTone) {
             emoji.search(query).filter { data.canDraw(it.value) }.map { it.withTone(data.skinTone) }
         }
-        if (found.isEmpty()) {
-            Empty("No emoji found for “$query”.", colors)
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                SectionTitle("Results for “$query”", colors)
-                LazyVerticalGrid(columns = GridCells.Adaptive(44.dp), modifier = Modifier.fillMaxSize()) {
-                    items(found) { e -> EmojiCell(e, colors.accent, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) }) }
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+                SearchToggle(query, colors, onClick = { actions.startSearch() }, onClear = { actions.clearSearch() })
+            }
+            if (found.isEmpty()) {
+                Empty("No emoji found for “$query”.", colors)
+            } else {
+                EmojiGridSize { size ->
+                    LazyVerticalGrid(columns = GridCells.Fixed(EMOJI_COLUMNS), modifier = Modifier.fillMaxSize()) {
+                        items(found, contentType = { "emoji" }) { e -> EmojiCell(e, size, colors.accent, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) }) }
+                    }
                 }
             }
         }
@@ -345,13 +325,15 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
             EmojiSection(g.name, g.icon, g.title, emoji.group(g).filter { data.canDraw(it.value) }.map { it.withTone(data.skinTone) })
         }
     }
-    val sections = buildList {
-        if (data.recents.isNotEmpty()) add(EmojiSection("recent", "🕘", "Recent", data.recents))
-        if (data.favorites.isNotEmpty()) add(EmojiSection("favorites", "⭐", "Favourites", data.favorites))
-        addAll(groups.filter { it.emoji.isNotEmpty() })
+    val sections = remember(groups, data.recents, data.favorites) {
+        buildList {
+            if (data.recents.isNotEmpty()) add(EmojiSection("recent", "🕘", "Recent", data.recents))
+            if (data.favorites.isNotEmpty()) add(EmojiSection("favorites", "⭐", "Favourites", data.favorites))
+            addAll(groups.filter { it.emoji.isNotEmpty() })
+        }
     }
     // Where each section's title sits in the list (a title, then its emoji).
-    val starts = remember(sections.map { it.key to it.emoji.size }) {
+    val starts = remember(sections) {
         var index = 0
         sections.map { s -> index.also { index += 1 + s.emoji.size } }
     }
@@ -368,27 +350,28 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
     val anyOwn = remember(sections) { sections.any { s -> s.emoji.any { EmojiFont.needsOwn(context, it) } } }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(36.dp)
-                .horizontalScroll(categories),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            sections.forEachIndexed { i, s ->
-                CategoryTab(s.icon, i == current, colors) { scope.launch { grid.animateScrollToItem(starts[i]) } }
+        Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+            SearchToggle(query, colors, onClick = { actions.startSearch() }, onClear = { actions.clearSearch() })
+            Row(
+                Modifier.weight(1f).horizontalScroll(categories),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                sections.forEachIndexed { i, s ->
+                    CategoryTab(s.icon, i == current, colors) { scope.launch { grid.animateScrollToItem(starts[i]) } }
+                }
             }
         }
+        EmojiGridSize { size ->
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(44.dp),
+            columns = GridCells.Fixed(EMOJI_COLUMNS),
             state = grid,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 4.dp),
         ) {
             sections.forEach { s ->
-                item(key = "title/${s.key}", span = { GridItemSpan(maxLineSpan) }) { SectionTitle(s.title, colors) }
-                items(s.emoji) { e ->
-                    EmojiCell(e, colors.accent, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) })
+                item(key = "title/${s.key}", span = { GridItemSpan(maxLineSpan) }, contentType = "title") { SectionTitle(s.title, colors) }
+                items(s.emoji, contentType = { "emoji" }) { e ->
+                    EmojiCell(e, size, colors.accent, onClick = { actions.insert(e) }, onLongClick = { onLongPress(emoji.find(e)) })
                 }
             }
             if (anyOwn) {
@@ -412,6 +395,29 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
                 }
             }
         }
+        }
+    }
+}
+
+/** Emoji per row, like Ridmik: 9 across, rows tall enough that about 5 fill the panel. */
+private const val EMOJI_COLUMNS = 9
+private const val EMOJI_ROWS = 5
+
+/** How big each emoji cell and its picture are, worked out from the room the grid has. */
+private class EmojiSize(val rowHeight: androidx.compose.ui.unit.Dp, val style: androidx.compose.ui.text.TextStyle)
+
+@Composable
+private fun EmojiGridSize(content: @Composable (EmojiSize) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        val cellWidth = maxWidth / EMOJI_COLUMNS
+        // A section title takes a little of the first screen, so divide by a bit more than 5.
+        val rowHeight = (maxHeight / (EMOJI_ROWS + 0.4f)).coerceIn(34.dp, 58.dp)
+        val picture = minOf(cellWidth, rowHeight) * 0.7f
+        val size = remember(rowHeight, picture, density) {
+            EmojiSize(rowHeight, androidx.compose.ui.text.TextStyle(fontSize = with(density) { picture.toSp() }, textAlign = TextAlign.Center))
+        }
+        content(size)
     }
 }
 
@@ -428,31 +434,32 @@ private fun SectionTitle(title: String, colors: PanelColors) {
     )
 }
 
-/** One emoji: springs down a little while pressed. */
+/** The search bar's single row of results: 48 dp cells, as before. */
+private val SearchRowSize = EmojiSize(48.dp, androidx.compose.ui.text.TextStyle(fontSize = 26.sp, textAlign = TextAlign.Center))
+
+/** Shared press feedback for the emoji cells (see [PressScale]). */
+private val EmojiPress = com.yeamin.jolpai.clipboard.PressScale(0.78f)
+
+/** One emoji: springs down a little while pressed. Kept light: the grid scrolls through thousands. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun EmojiCell(e: String, dot: Color, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun EmojiCell(e: String, size: EmojiSize, dot: Color, onClick: () -> Unit, onLongClick: () -> Unit) {
     val context = LocalContext.current
     val own = EmojiFont.needsOwn(context, e)
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.78f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium), label = "emoji")
     Box(
         Modifier
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp))
-            .combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onLongClick),
+            .fillMaxWidth()
+            .height(size.rowHeight)
+            .combinedClickable(interactionSource = null, indication = EmojiPress, onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        androidx.compose.foundation.text.BasicText(
             e,
-            fontSize = 26.sp,
-            fontFamily = if (own) EmojiFont.family(context) else null,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+            style = if (own) size.style.copy(fontFamily = EmojiFont.family(context)) else size.style,
+            maxLines = 1,
         )
         // A dot: this phone has no picture of its own for the emoji (see the note under the list).
-        if (own) Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(6.dp).clip(CircleShape).background(dot))
+        if (own) Box(Modifier.align(Alignment.BottomEnd).padding(3.dp).size(5.dp).clip(CircleShape).background(dot))
     }
 }
 
@@ -485,6 +492,39 @@ private fun CategoryTab(label: String, selected: Boolean, colors: PanelColors, o
             color = if (selected) colors.onAccent else colors.text,
             modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
         )
+    }
+}
+
+/**
+ * A small search button at the start of a row, in place of a full-width search bar (more room
+ * for emoji). Tapping it types the search with the keys; once there is a search, it shows the
+ * words and an ✕ that clears them.
+ */
+@Composable
+internal fun SearchToggle(query: String, colors: PanelColors, onClick: () -> Unit, onClear: () -> Unit) {
+    val searching = query.isNotBlank()
+    Row(
+        Modifier
+            .padding(end = 4.dp)
+            .height(32.dp)
+            .then(if (searching) Modifier.widthIn(max = 170.dp) else Modifier.width(32.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (searching) colors.accent else colors.surface)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = if (searching) "Search: $query" else "Search" },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val tint = if (searching) colors.onAccent else colors.text
+        if (searching) Spacer(Modifier.width(8.dp))
+        Icon(painterResource(R.drawable.ms_search), null, tint = tint, modifier = Modifier.size(18.dp))
+        if (searching) {
+            Spacer(Modifier.width(4.dp))
+            Text(query, color = tint, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Box(Modifier.size(28.dp).clip(CircleShape).clickable(onClick = onClear), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ms_close), "Clear search", tint = tint, modifier = Modifier.size(16.dp))
+            }
+        }
     }
 }
 
@@ -672,8 +712,10 @@ private fun GifGrid(source: String?, query: String, colors: PanelColors, actions
     LaunchedEffect(typed, topic) { grid.scrollToItem(0) }
 
     Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+        SearchToggle(typed, colors, onClick = { actions.startSearch() }, onClear = { actions.clearSearch() })
         Row(
-            Modifier.fillMaxWidth().height(36.dp).horizontalScroll(rememberScrollState()),
+            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -688,6 +730,7 @@ private fun GifGrid(source: String?, query: String, colors: PanelColors, actions
                     topic = value
                 }
             }
+        }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -886,7 +929,7 @@ fun EmojiSearchBar(data: EmojiPanelData, query: String, colors: PanelColors, act
                     found.isEmpty() -> SearchHint("No emoji for “$typed” yet. Keep typing or try another word.", colors)
                     else -> androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         items(found.size) { i ->
-                            Box(Modifier.size(48.dp)) { EmojiCell(found[i], colors.accent, onClick = { actions.insert(found[i]) }, onLongClick = {}) }
+                            Box(Modifier.size(48.dp)) { EmojiCell(found[i], SearchRowSize, colors.accent, onClick = { actions.insert(found[i]) }, onLongClick = {}) }
                         }
                     }
                 }

@@ -52,6 +52,58 @@ class KeyFeedback(context: Context, private val settings: () -> KeyboardSettings
 
     fun longPress(view: View) = haptic(view, HapticFeedbackConstants.LONG_PRESS, 10)
 
+    /**
+     * Holding Enter opened the emoji panel: a "pop" you can feel and hear, unlike a key press.
+     * Vibration: a light tick, then a firmer click 35 ms later (Android 11+ phones that support
+     * these effects; others get a heavy click or a short pulse). Sound: a short rising tone,
+     * whatever the sound pack. Both follow the user's vibration and sound settings.
+     */
+    fun panelOpen(view: View) {
+        popHaptic(view)
+        popSound()
+    }
+
+    private fun popHaptic(view: View) {
+        val level = settings().haptics
+        if (level == HapticLevel.OFF) return
+        if (level == HapticLevel.SYSTEM && !systemTouchFeedbackOn()) return
+        val v = vibrator?.takeIf { it.hasVibrator() }
+        val strength = when (level) {
+            HapticLevel.LIGHT -> 0.45f
+            HapticLevel.MEDIUM -> 0.7f
+            HapticLevel.STRONG -> 1f
+            else -> 0.75f
+        }
+        if (v != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK, VibrationEffect.Composition.PRIMITIVE_CLICK)
+        ) {
+            val effect = VibrationEffect.startComposition()
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.5f * strength)
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, strength, 35)
+                .compose()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                v.vibrate(effect, android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH))
+            } else {
+                v.vibrate(effect)
+            }
+            return
+        }
+        if (v != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+            return
+        }
+        haptic(view, HapticFeedbackConstants.LONG_PRESS, 14)
+    }
+
+    private fun popSound() {
+        val s = settings()
+        if (!s.keySound || s.soundVolume <= 0f) return
+        val a = audio ?: return
+        if (a.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        if (notifications != null && notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL) return
+        packs.playPop(s.soundVolume)
+    }
+
     private fun haptic(view: View, systemConstant: Int, extraMillis: Long) {
         val level = settings().haptics
         when (level) {
@@ -117,5 +169,6 @@ class KeyFeedback(context: Context, private val settings: () -> KeyboardSettings
     fun prepareSounds() {
         val s = settings()
         if (s.keySound && s.soundPack != SoundPack.SYSTEM) packs.prepare(s.soundPack)
+        if (s.keySound && s.enterHoldEmoji) packs.preparePop()
     }
 }

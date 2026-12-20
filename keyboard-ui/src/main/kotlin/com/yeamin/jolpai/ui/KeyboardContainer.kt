@@ -838,7 +838,9 @@ class KeyboardContainer(
 
         // Keep keys clear of the gesture/navigation bar when the window is drawn edge to edge, plus a
         // little room so the bottom row isn't crowded against the system's hide and switch buttons.
-        val bottomGap = (10 * density).toInt()
+        // With the 2- or 3-button bar (◁ ○ ▢) the system already keeps the keyboard above its own
+        // opaque bar, so only a sliver is needed; 10 dp left a band of empty keyboard there.
+        val bottomGap = ((if (buttonNavigation()) 4 else 10) * density).toInt()
         // A rebuilt keyboard (e.g. after a theme change) starts with the last known bottom space,
         // so it doesn't show squeezed until the system next sends insets.
         if (!options.floating) column.setPadding(0, 0, 0, if (lastBottomPadding >= 0) lastBottomPadding else bottomGap)
@@ -894,6 +896,14 @@ class KeyboardContainer(
         ViewCompat.requestApplyInsets(this)
     }
 
+    /** True when the phone uses the 2- or 3-button navigation bar instead of gestures. */
+    private fun buttonNavigation(): Boolean {
+        val id = resources.getIdentifier("config_navBarInteractionMode", "integer", "android")
+        val mode = if (id != 0) resources.getInteger(id) else
+            android.provider.Settings.Secure.getInt(context.contentResolver, "navigation_mode", 0)
+        return mode != 2 // 0: three buttons, 1: two buttons, 2: gestures
+    }
+
     /** Gap below the window used for the last bottom padding (-1 until insets arrive). */
     private var lastGapBelow = -1
 
@@ -934,10 +944,15 @@ class KeyboardContainer(
      */
     @SuppressLint("DiscouragedApi", "InternalInsetResource") // platform dimen with no public API
     private fun imeNavBarHeight(): Int {
-        val id = resources.getIdentifier("navigation_bar_frame_height", "dimen", "android")
-        val h = if (id != 0) resources.getDimensionPixelSize(id) else 0
+        // The bar is the system's, drawn at the phone's real density, so it is measured with the
+        // system's resources, not Jolpai's scaled ones (UniformScale), or it came out too short
+        // on narrow phones and too tall on wide ones.
+        val system = android.content.res.Resources.getSystem()
+        val realDensity = system.displayMetrics.density
+        val id = system.getIdentifier("navigation_bar_frame_height", "dimen", "android")
+        val h = if (id != 0) system.getDimensionPixelSize(id) else 0
         // 40 dp when the platform doesn't say: room for the system's ⌄ and 🌐 buttons.
-        return (if (h > 0) h else (40 * density).toInt()).coerceAtMost((56 * density).toInt())
+        return (if (h > 0) h else (40 * realDensity).toInt()).coerceAtMost((56 * realDensity).toInt())
     }
 
     /**
@@ -1061,8 +1076,34 @@ class KeyboardContainer(
         // user chose that (Toolbar settings); editing and voice always cover the keys.
         val upper = state.panelsAbove && (state.panel == Panel.EMOJI || state.panel == Panel.CLIPBOARD)
         val showPanel = state.panel != Panel.NONE && !upper
-        panelView.visibility = if (showPanel) View.VISIBLE else View.GONE
+        if (showPanel && panelView.visibility != View.VISIBLE) {
+            // Slides up a little and fades in, instead of popping in.
+            panelView.animate().cancel()
+            panelView.alpha = 0f
+            panelView.translationY = 14 * density
+            panelView.visibility = View.VISIBLE
+            panelView.animate().alpha(1f).translationY(0f).setDuration(170)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        } else if (!showPanel) {
+            panelView.animate().cancel()
+            panelView.alpha = 1f
+            panelView.translationY = 0f
+            panelView.visibility = View.GONE
+        }
         keyboardView.visibility = if (showPanel) View.INVISIBLE else View.VISIBLE
+        // Emoji and clipboard covering the keys take the toolbar's room too (more emoji, more
+        // clips): the toolbar goes, and the keys area grows by its height, so the keyboard keeps
+        // its size. The panel's own bottom bar has the way back to the keys.
+        val coverBar = showPanel && (state.panel == Panel.EMOJI || state.panel == Panel.CLIPBOARD)
+        val barHeight = (44 * density).toInt()
+        topBar.visibility = if (coverBar) View.GONE else View.VISIBLE
+        (keyboardView.layoutParams as? MarginLayoutParams)?.let { lp ->
+            val want = if (coverBar) barHeight else 0
+            if (lp.topMargin != want) {
+                lp.topMargin = want
+                keyboardView.layoutParams = lp
+            }
+        }
         if (upper) {
             upperPanel.value = state.panel
             showUpper()
@@ -1186,11 +1227,12 @@ class KeyboardContainer(
 
     private fun buildStrip(items: List<StripItem>) {
         stripRow.removeAllViews()
-        val fill = items.size <= 3
         stripScroll.scrollTo(0, 0)
         items.forEachIndexed { i, item ->
             if (i > 0) stripRow.addView(divider(), LinearLayout.LayoutParams(dividerWidth, (18 * density).toInt()))
             val cell = toolbarText(item.label, 16f).apply {
+                // Whole words, never "…": a long word widens its cell and the row scrolls sideways.
+                ellipsize = null
                 setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
                 minWidth = (56 * density).toInt()
                 if (item.emphasized) typeface = Typeface.DEFAULT_BOLD
@@ -1203,16 +1245,10 @@ class KeyboardContainer(
                     ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat.ACTION_LONG_CLICK, "Remove this suggestion", null)
                 }
             }
-            val lp = if (fill) {
-                LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
-            } else {
-                LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT)
-            }
-            stripRow.addView(cell, lp)
-        }
-        // A filled row needs the scroll view's full width to share.
-        stripRow.layoutParams = stripRow.layoutParams.apply {
-            width = if (fill) LayoutParams.MATCH_PARENT else LayoutParams.WRAP_CONTENT
+            // Each cell is as wide as its word; when they all fit, the scroll view stretches the
+            // row to its width (fillViewport) and the weights share out the spare room, so a few
+            // suggestions still fill the bar. When they don't fit, the row scrolls sideways.
+            stripRow.addView(cell, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, 1f))
         }
     }
 

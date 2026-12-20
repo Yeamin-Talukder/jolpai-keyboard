@@ -206,6 +206,14 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
      */
     private fun canDraw(emoji: String): Boolean = EmojiFont.canShow(this, emoji)
 
+    // The keyboard, its panels and popups keep the same proportions on every phone (see UniformScale).
+    // The service lives through folds, rotations and Display size changes, so the scaled resources
+    // follow the system's current ones instead of being fixed once at start.
+    private val scaledResources = UniformScale.Follower()
+
+    override fun getResources(): android.content.res.Resources =
+        scaledResources.resourcesFor(super.getResources()) { createConfigurationContext(it) }
+
     override fun onCreate() = traced("Jolpai.imeCreate") { createService() }
 
     private fun createService() {
@@ -290,6 +298,8 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             suggestionResources.loadAll { scope.launch { controller.onSuggestionDataLoaded() } }
             emojiData = traced("Jolpai.loadEmoji") { EmojiData.load() }
             buildEmojiPredictor()
+            // So the first opening of the emoji panel doesn't stop to check each emoji's picture.
+            emojiData?.let { d -> traced("Jolpai.prewarmEmoji") { EmojiFont.prewarm(this@JolpaiImeService, d.all.map { it.value }) } }
             endAsyncTrace("Jolpai.loadDictionaries", 0)
             scope.launch { controller.onSuggestionDataLoaded() }
         }

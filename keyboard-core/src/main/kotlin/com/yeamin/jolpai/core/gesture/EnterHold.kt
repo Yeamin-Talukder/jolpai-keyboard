@@ -21,11 +21,46 @@ import kotlin.math.hypot
  * The keyboard passes null instead of an [EnterHold] in password fields (like the custom gesture
  * shortcuts) and while typing into a panel's search box or the translate box.
  */
-data class EnterHold(val emoji: Boolean, val select: Boolean) {
+data class EnterHold(
+    val emoji: Boolean,
+    val select: Boolean,
+    /** What holding Enter still runs ([emoji] on): the emoji panel unless the user picked another shortcut. */
+    val holdAction: KeyAction = KeyAction.ShowPanel(Panel.EMOJI),
+    /** How long Enter must be held, in ms (Custom gestures → Enter hold time). */
+    val holdMs: Long = DEFAULT_HOLD_MS,
+) {
     val enabled: Boolean get() = emoji || select
 
     companion object {
-        fun of(emoji: Boolean, select: Boolean): EnterHold? = EnterHold(emoji, select).takeIf { it.enabled }
+        const val DEFAULT_HOLD_MS = 250L
+        val HOLD_MS_RANGE = 150..600
+
+        fun of(
+            emoji: Boolean,
+            select: Boolean,
+            holdAction: KeyAction = KeyAction.ShowPanel(Panel.EMOJI),
+            holdMs: Long = DEFAULT_HOLD_MS,
+        ): EnterHold? = EnterHold(emoji, select, holdAction, holdMs).takeIf { it.enabled }
+
+        /**
+         * What holding Enter does, from the settings: the Enter key's gesture binding (Custom
+         * gestures) when there is one, else the older "Hold Enter for emoji" switch.
+         */
+        fun fromSettings(
+            config: GestureConfig,
+            emojiSwitch: Boolean,
+            select: Boolean,
+            holdMs: Long,
+            layout: com.yeamin.jolpai.core.model.LayoutId,
+        ): EnterHold? {
+            val b = config.binding(GestureZone.ENTER, GestureType.LONG_PRESS)
+            val on = if (b == null) emojiSwitch else b.enabled && b.action.available && (b.action != GestureAction.INSERT_TEXT || b.text.isNotEmpty())
+            val action = when {
+                b == null || b.action == GestureAction.EMOJI -> KeyAction.ShowPanel(Panel.EMOJI)
+                else -> KeyAction.Shortcut(b.action, b.text)
+            }
+            return of(on, select, action, holdMs.coerceIn(HOLD_MS_RANGE.first.toLong(), HOLD_MS_RANGE.last.toLong()))
+        }
     }
 }
 
@@ -79,7 +114,7 @@ class EnterHoldGesture(
             }
             options.emoji -> {
                 phase = Phase.DONE
-                listOf(KeyAction.ShowPanel(Panel.EMOJI))
+                listOf(options.holdAction)
             }
             else -> emptyList()
         }
@@ -106,7 +141,7 @@ class EnterHoldGesture(
     /** The finger lifted. Returns what to emit; a normal tap ([heldPastTap] false) is left to the view. */
     fun onRelease(): List<KeyAction> {
         val result = when (phase) {
-            Phase.ARMED -> if (options.emoji) listOf(KeyAction.ShowPanel(Panel.EMOJI)) else emptyList()
+            Phase.ARMED -> if (options.emoji) listOf(options.holdAction) else emptyList()
             Phase.SELECTING -> listOf(KeyAction.EndSelectSlide)
             else -> emptyList()
         }

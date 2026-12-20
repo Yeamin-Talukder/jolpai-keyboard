@@ -55,6 +55,22 @@ object EmojiFont {
         return own.getOrPut(emoji) { PaintCompat.hasGlyph(ownPaint, emoji) }
     }
 
+    /**
+     * Checks every emoji in [all] ahead of time, off the main thread, so the emoji panel opens
+     * without first asking the font about thousands of emoji. Uses its own Paints (a Paint is
+     * not safe to share between threads); the answers go into the same caches.
+     */
+    fun prewarm(context: Context, all: List<String>) {
+        val sysPaint = Paint()
+        var ownPaint: Paint? = null
+        for (e in all) {
+            if (system.getOrPut(e) { PaintCompat.hasGlyph(sysPaint, e) }) continue
+            val face = typeface(context) ?: continue
+            val p = ownPaint ?: Paint().apply { typeface = face }.also { ownPaint = it }
+            own.getOrPut(e) { PaintCompat.hasGlyph(p, e) }
+        }
+    }
+
     /** True if [emoji] can be shown at all: by the phone, or by the bundled font. */
     fun canShow(context: Context, emoji: String): Boolean = systemCanDraw(emoji) || ownCanDraw(context, emoji)
 

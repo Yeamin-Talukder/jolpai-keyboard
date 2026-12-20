@@ -26,12 +26,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +54,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,8 +106,9 @@ private enum class Tab(val label: String) { RECENT("Recent"), PINNED("Pinned"), 
 /**
  * Clipboard history, shown above the keys (pressing a key closes it and types).
  *
- * Layout: a search bar and a Recent · Pinned · Snippets switch whose highlight slides, a row of
- * filter chips (links, codes, phone numbers, folders …, Clear, Manage), and clip cards in two
+ * Layout: one row with a small search button, a Recent · Pinned · Snippets switch whose
+ * highlight slides and the filter chips (links, codes, phone numbers, folders …, Clear, Manage),
+ * then clip cards in two
  * columns that fit their text. Each card shows what kind of clip it is and when it was copied.
  * Tap to paste (the card sinks a little); long-press for pin, copy, folder, save as snippet and
  * delete.
@@ -146,26 +153,7 @@ fun ClipboardPanel(
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp).padding(top = 6.dp)) {
-        // Search + Recent / Pinned / Snippets.
-        Row(Modifier.fillMaxWidth().height(38.dp), verticalAlignment = Alignment.CenterVertically) {
-            Search(
-                query = query,
-                hint = if (tab == Tab.SNIPPETS) "Search snippets" else "Search clipboard",
-                colors = colors,
-                modifier = Modifier.weight(1f),
-                onClick = { actions.startSearch() },
-                onClear = { actions.clearSearch() },
-            )
-            Spacer(Modifier.width(8.dp))
-            Segmented(tab, colors) { t ->
-                tab = t
-                folder = null
-                category = null
-                menuFor = null
-            }
-        }
-
-        // Filters and tools: under the search bar, or at the bottom beside [back].
+        // Filters and tools: in the top row, or at the bottom beside [back].
         val filters: @Composable () -> Unit = {
             if (tab == Tab.SNIPPETS) {
                 val present = SnippetCategory.entries.filter { k -> snippets.any { it.kind == k } }
@@ -192,12 +180,28 @@ fun ClipboardPanel(
             }
             Chip("Manage", false, colors) { actions.openManager() }
         }
-        if (back == null) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) { filters() }
+        // One row: a search button, the filters (which move to the bottom row beside [back] when
+        // the panel covers the keys), then Recent / Pinned / Snippets at the right end.
+        Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+            SearchButton(query, colors, onClick = { actions.startSearch() }, onClear = { actions.clearSearch() })
+            Spacer(Modifier.width(6.dp))
+            if (back == null) {
+                Row(
+                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { filters() }
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            Spacer(Modifier.width(6.dp))
+            // Recent / Pinned / Snippets at the right end.
+            Segmented(tab, colors) { t ->
+                tab = t
+                folder = null
+                category = null
+                menuFor = null
+            }
         }
 
         val status = notice ?: if (query.isNotBlank()) "Results for “$query”" else null
@@ -242,7 +246,7 @@ fun ClipboardPanel(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 contentPadding = PaddingValues(bottom = 6.dp),
             ) {
-                items(shown, key = { it.id }) { clip ->
+                items(shown, key = { it.id }, contentType = { if (it.isImage) "image" else "text" }) { clip ->
                     ClipCard(
                         clip = clip,
                         kind = kinds[clip.id],
@@ -287,6 +291,10 @@ fun ClipboardPanel(
     }
 }
 
+private val CardShape = RoundedCornerShape(16.dp)
+private val ClipPress = PressScale(0.96f)
+private const val PREVIEW_CHARS = 280
+
 /** A clip: what kind it is and when it was copied, then the text (or picture). Sinks a little when pressed. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -305,17 +313,14 @@ private fun ClipCard(
     onSnippet: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "clip")
-    val border by animateColorAsState(if (menuOpen) colors.accent else colors.hint.copy(alpha = 0.18f), label = "clipBorder")
+    val border = if (menuOpen) colors.accent else colors.hint.copy(alpha = 0.18f)
+    // Only the first lines show: a long copied text is cut before layout, not after.
+    val preview = remember(clip.text) { clip.text.orEmpty().trim().let { if (it.length > PREVIEW_CHARS) it.take(PREVIEW_CHARS) else it } }
     Column(
         Modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.surface)
-            .border(1.dp, border, RoundedCornerShape(16.dp))
-            .combinedClickable(interactionSource = source, indication = ripple(), onClick = onPaste, onLongClick = onMenu)
+            .background(colors.surface, CardShape)
+            .border(1.dp, border, CardShape)
+            .combinedClickable(interactionSource = null, indication = ClipPress, onClick = onPaste, onLongClick = onMenu)
             .heightIn(min = 60.dp)
             .padding(10.dp),
     ) {
@@ -342,7 +347,7 @@ private fun ClipCard(
                 Image(it, contentDescription = "Copied picture", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(10.dp)))
             } ?: Text("🖼 Picture", color = colors.hint)
         } else {
-            Text(clip.text.orEmpty().trim(), color = colors.text, fontSize = 14.sp, maxLines = 4, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
+            Text(preview, color = colors.text, fontSize = 14.sp, maxLines = 4, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
         }
         clip.folder?.let { Text("📁 $it", color = colors.hint, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)) }
     }
@@ -405,31 +410,33 @@ private fun SnippetList(snippets: List<SnippetEntity>, colors: PanelColors, onPi
     }
 }
 
-/** A search field look-alike: tapping it types the search with the keys. */
+/**
+ * A small search button in place of a full-width search bar: tapping it types the search with
+ * the keys. Once there is a search, it shows the words and an ✕ that clears them.
+ */
 @Composable
-private fun Search(query: String, hint: String, colors: PanelColors, modifier: Modifier, onClick: () -> Unit, onClear: () -> Unit) {
+private fun SearchButton(query: String, colors: PanelColors, onClick: () -> Unit, onClear: () -> Unit) {
+    val searching = query.isNotBlank()
     Row(
-        modifier
+        Modifier
             .fillMaxHeight()
-            .clip(RoundedCornerShape(19.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.hint.copy(alpha = 0.25f), RoundedCornerShape(19.dp))
+            .then(if (searching) Modifier.widthIn(max = 160.dp) else Modifier.width(34.dp))
+            .clip(RoundedCornerShape(17.dp))
+            .background(if (searching) colors.accent else colors.surface)
             .clickable(onClick = onClick)
-            .padding(start = 12.dp, end = 6.dp),
+            .semantics { contentDescription = if (searching) "Search: $query" else "Search clipboard" },
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("🔍", fontSize = 13.sp)
-        Spacer(Modifier.width(8.dp))
-        Text(
-            query.ifBlank { hint },
-            color = if (query.isBlank()) colors.hint else colors.text,
-            fontSize = 14.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (query.isNotBlank()) {
-            Text("✕", color = colors.hint, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClear).padding(6.dp))
+        val tint = if (searching) colors.onAccent else colors.text
+        if (searching) Spacer(Modifier.width(8.dp))
+        Icon(painterResource(R.drawable.clip_search), null, tint = tint, modifier = Modifier.size(19.dp))
+        if (searching) {
+            Spacer(Modifier.width(4.dp))
+            Text(query, color = tint, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Box(Modifier.size(30.dp).clip(RoundedCornerShape(15.dp)).clickable(onClick = onClear), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.clip_close), "Clear search", tint = tint, modifier = Modifier.size(16.dp))
+            }
         }
     }
 }

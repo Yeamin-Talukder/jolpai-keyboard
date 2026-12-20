@@ -75,6 +75,11 @@ class MainActivity : ComponentActivity() {
     /** Screen requested by the keyboard (e.g. "Manage" in the clipboard panel). */
     private val requestedScreen = mutableStateOf<Destination?>(null)
 
+    // Same proportions on every phone (see UniformScale).
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.yeamin.jolpai.ui.UniformScale.wrap(newBase))
+    }
+
     @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         // The app is always dark (Jolpai olive), so the system bars always get light icons.

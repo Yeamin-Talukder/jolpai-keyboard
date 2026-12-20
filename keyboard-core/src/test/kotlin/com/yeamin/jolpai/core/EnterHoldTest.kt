@@ -6,6 +6,12 @@ import com.yeamin.jolpai.core.field.EnterAction
 import com.yeamin.jolpai.core.field.FieldInfo
 import com.yeamin.jolpai.core.gesture.EnterHold
 import com.yeamin.jolpai.core.gesture.EnterHoldGesture
+import com.yeamin.jolpai.core.gesture.GestureAction
+import com.yeamin.jolpai.core.gesture.GestureBinding
+import com.yeamin.jolpai.core.gesture.GestureConfig
+import com.yeamin.jolpai.core.gesture.GestureConflicts
+import com.yeamin.jolpai.core.gesture.GestureType
+import com.yeamin.jolpai.core.gesture.GestureZone
 import com.yeamin.jolpai.core.gesture.SlideSelection
 import com.yeamin.jolpai.core.model.KeyAction
 import com.yeamin.jolpai.core.model.Panel
@@ -271,5 +277,30 @@ class PanelPlacementTest {
         }
         assertEquals(com.yeamin.jolpai.core.settings.PanelPlacement.ABOVE, com.yeamin.jolpai.core.settings.PanelPlacement.fromStorageKey(null))
         assertEquals(com.yeamin.jolpai.core.settings.PanelPlacement.ABOVE, com.yeamin.jolpai.core.settings.PanelPlacement.fromStorageKey("sideways"))
+    }
+
+    @Test fun `hold Enter follows its gesture binding, else the emoji switch`() {
+        val none = GestureConfig(bindings = emptyList())
+        val l = com.yeamin.jolpai.core.model.LayoutId.ENGLISH
+        // No binding yet: the Typing settings switch decides, and it opens emoji.
+        assertNull(EnterHold.fromSettings(none, emojiSwitch = false, select = false, holdMs = 250, layout = l))
+        assertEquals(KeyAction.ShowPanel(Panel.EMOJI), EnterHold.fromSettings(none, true, false, 250, l)!!.holdAction)
+        // A binding picks the shortcut and wins over the switch.
+        val clip = none.with(GestureBinding(GestureZone.ENTER, GestureType.LONG_PRESS, GestureAction.CLIPBOARD))
+        val hold = EnterHold.fromSettings(clip, emojiSwitch = false, select = false, holdMs = 200, layout = l)!!
+        assertEquals(KeyAction.Shortcut(GestureAction.CLIPBOARD, ""), hold.holdAction)
+        assertEquals(200L, hold.holdMs)
+        val off = none.with(GestureBinding(GestureZone.ENTER, GestureType.LONG_PRESS, GestureAction.CLIPBOARD, enabled = false))
+        assertNull(EnterHold.fromSettings(off, emojiSwitch = true, select = false, holdMs = 250, layout = l))
+        // The hold time stays in range.
+        assertEquals(150L, EnterHold.fromSettings(none, true, false, 10, l)!!.holdMs)
+        // Only a hold on Enter.
+        assertEquals(listOf(GestureType.LONG_PRESS), GestureConflicts.allowedTypes(GestureZone.ENTER))
+    }
+
+    @Test fun `hold Enter runs the chosen shortcut`() {
+        val action = KeyAction.Shortcut(com.yeamin.jolpai.core.gesture.GestureAction.VOICE, "")
+        val gesture = EnterHoldGesture(EnterHold(emoji = true, select = false, holdAction = action), charStep = 10f, lineStep = 20f, slop = 5f)
+        assertEquals(listOf(action), gesture.onHold(0f, 0f))
     }
 }

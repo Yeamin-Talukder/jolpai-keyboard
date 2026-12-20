@@ -32,6 +32,9 @@ enum class GestureZone(val id: String, val title: String) {
     SHIFT("shift", "Shift"),
     BACKSPACE("backspace", "Backspace"),
     TOOLBAR("toolbar", "Top bar"),
+
+    /** Only a hold, and only through [EnterHold]: a tap on Enter always types Enter. */
+    ENTER("enter", "Enter key"),
     ;
 
     companion object {
@@ -258,6 +261,7 @@ object GestureConflicts {
     /** Gestures that make sense on each zone (the toolbar sits above the app: no swipe up). */
     fun allowedTypes(zone: GestureZone): List<GestureType> = when (zone) {
         GestureZone.TOOLBAR -> listOf(GestureType.SWIPE_LEFT, GestureType.SWIPE_RIGHT, GestureType.SWIPE_DOWN)
+        GestureZone.ENTER -> listOf(GestureType.LONG_PRESS)
         else -> GestureType.entries
     }
 
@@ -281,6 +285,7 @@ object GestureConflicts {
             "Replaces moving the cursor in that direction"
         zone == GestureZone.COMMA && type == GestureType.LONG_PRESS -> "Replaces the comma's punctuation menu"
         zone == GestureZone.PERIOD && type == GestureType.LONG_PRESS -> "Replaces the full stop's punctuation menu"
+        zone == GestureZone.ENTER -> "A tap on Enter still types a new line, sends or searches"
         zone == GestureZone.TOOLBAR -> "Slide along the top bar until the pill fills, then let go; slide back to cancel. Not over suggestions that scroll"
         type == GestureType.DOUBLE_TAP -> "A single tap on this key waits a moment to see if a second tap follows"
         else -> null

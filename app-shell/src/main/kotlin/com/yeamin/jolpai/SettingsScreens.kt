@@ -233,7 +233,10 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
                 if (settings.enterHoldSelect) {
                     tr("Hold Enter and let go without sliding to open emoji.", "এন্টার চেপে ধরে না সরিয়ে ছেড়ে দিলে ইমোজি খুলবে।")
                 } else {
-                    tr("Hold Enter to open emoji. A tap works as usual.", "ইমোজি খুলতে এন্টার চেপে ধরুন। সাধারণ চাপ আগের মতোই কাজ করবে।")
+                    tr(
+                        "Hold Enter to open emoji. A tap works as usual. Choose another shortcut or the hold time in Custom gestures.",
+                        "ইমোজি খুলতে এন্টার চেপে ধরুন। সাধারণ চাপ আগের মতোই কাজ করবে। অন্য শর্টকাট বা কতক্ষণ ধরবেন, নিজের মতো জেসচারে বদলান।",
+                    )
                 },
                 settings.enterHoldEmoji,
                 vm::setEnterHoldEmoji,

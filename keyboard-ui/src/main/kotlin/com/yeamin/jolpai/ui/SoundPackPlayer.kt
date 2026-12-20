@@ -64,6 +64,38 @@ class SoundPackPlayer(context: Context) {
 
     fun release() = pool.release()
 
+    private var popId: Int? = null
+
+    /** Makes and loads the panel-opening pop (shared by every pack). */
+    fun preparePop() {
+        if (popId != null) return
+        val file = File(dir, "panel-pop-v1.wav")
+        if (!file.exists()) writeWav(file, synthesizePop())
+        popId = pool.load(file.path, 1)
+    }
+
+    /** Plays the pop at [volume] (0–1); the first call loads it, so it sounds from the next one. */
+    fun playPop(volume: Float) {
+        preparePop()
+        val id = popId ?: return
+        if (id !in ready) return
+        val v = (volume * 1.1f).coerceIn(0f, 1f)
+        pool.play(id, v, v, 2, 0, 1f)
+    }
+
+    /** A soft, round pop: a tone gliding up from 420 to 980 Hz with a touch of its octave, 90 ms. */
+    private fun synthesizePop(): FloatArray {
+        val seconds = 0.09f
+        var phase = 0.0
+        return render(seconds) { t, _ ->
+            val f = 420 + 560 * (t / seconds)
+            phase += 2 * PI * f / RATE
+            val body = sin(phase).toFloat()
+            val octave = sin(2 * phase).toFloat() * 0.18f
+            (body + octave) * env(t, 0.028f) * attack(t, 0.004f) * 0.75f
+        }
+    }
+
     // ------------------------------------------------------------------ synthesis
 
     private fun synthesize(pack: SoundPack, kind: Kind): FloatArray {
