@@ -68,8 +68,8 @@ class LayoutFactory(
         val accents = id == LayoutId.ENGLISH
         fun letter(c: Char, digit: Char? = null): Key {
             val label = if (shifted) c.uppercase() else c.toString()
-            // Ridmik shows a symbol in the corner of the lower letters; holding types it.
-            val symbol = if (look == com.yeamin.jolpai.core.settings.KeyLook.RIDMIK) RIDMIK_SYMBOL_HINTS[c] else null
+            // Ridmik shows a symbol in the corner of the lower letters; holding types it. Gboard doesn't.
+            val symbol = if (look != com.yeamin.jolpai.core.settings.KeyLook.GBOARD) RIDMIK_SYMBOL_HINTS[c] else null
             val extras = buildList {
                 if (digit != null) add(digit.toString())
                 if (symbol != null) add(symbol)
@@ -152,6 +152,7 @@ class LayoutFactory(
 
     private fun symbols(id: LayoutId, field: FieldInfo, enter: Key): KeyboardLayout {
         val bangla = id.isFixedBangla
+        val ridmikSymbols = look != com.yeamin.jolpai.core.settings.KeyLook.GBOARD
         val back = if (bangla) "কখগ" else "ABC"
         val rows = if (bangla) {
             // Ridmik's ?১২৩ page: Bangla digits (English digit on long-press), then symbols.
@@ -163,6 +164,19 @@ class LayoutFactory(
                 listOf("@", "#", "৳", "%", "&", "*", "-", "+", "(", ")").map { hintedSymbol(it) },
                 listOf(pageKey("ALT", KeyboardPage.SYMBOLS_MORE)) +
                     listOf("!", "\"", "'", ":", ";", "/", "?").map { hintedSymbol(it) } + deleteKey(),
+            )
+        } else if (ridmikSymbols) {
+            // Ridmik's English ?123 page: each digit has its Bangla digit in the corner, and the
+            // symbols that have a twin (৳ $, * ★, - _, ( <, ) >, : ঃ) show it there; hold to type it.
+            listOf(
+                DIGITS.mapIndexed { i, d ->
+                    val bangla = BANGLA_DIGITS[i].toString()
+                    val choices = (listOf(bangla) + SYMBOL_EXTRAS[d.toString()].orEmpty()).distinct()
+                    Key(d.toString(), KeyAction.Text(d.toString()), hint = bangla, popup = choices.map { PopupItem(it, KeyAction.Text(it)) })
+                },
+                listOf("@", "#", "৳", "%", "&", "*", "-", "+", "(", ")").map { hintedSymbol(it, ENGLISH_SYMBOL_HINTS) },
+                listOf(pageKey("=\\<", KeyboardPage.SYMBOLS_MORE)) +
+                    listOf("!", "\"", "'", ":", ";", "/", "?").map { hintedSymbol(it, ENGLISH_SYMBOL_HINTS) } + deleteKey(),
             )
         } else {
             listOf(
@@ -197,6 +211,18 @@ class LayoutFactory(
                 ),
             )
             return KeyboardLayout(rows.map { KeyRow(it) } + bottom)
+        }
+        if (look != com.yeamin.jolpai.core.settings.KeyLook.GBOARD) {
+            // Ridmik's English second page: ৎ (hold for ঁ), a zero-width non-joiner key that also
+            // holds র‍্য, Tab, and the corner twins π Π, ^ →, ° •, = ≠.
+            val ridmikRows = listOf(
+                listOf("~", "`", "|", "ৎ", "√", "π", "÷", "×", "{", "}").map { hintedSymbol(it, ENGLISH_SYMBOL_HINTS) },
+                listOf(Key("⇥", KeyAction.Text("\t"))) +
+                    listOf("£", "$", "%", "^", "°", "_", "=", "[", "]").map { hintedSymbol(it, ENGLISH_SYMBOL_HINTS) },
+                listOf(pageKey("?123", KeyboardPage.SYMBOLS), joinerKey()) +
+                    listOf("®", "©", "™", "\\", "<", ">").map { hintedSymbol(it, ENGLISH_SYMBOL_HINTS) } + deleteKey(),
+            )
+            return KeyboardLayout(ridmikRows.map { KeyRow(it) } + bottomRow(id, field, enter, back, KeyboardPage.LETTERS))
         }
         val rows = listOf(
             listOf("~", "`", "|", "•", "√", "π", "÷", "×", "¶", "∆").map { textKey(it) },
@@ -321,9 +347,18 @@ class LayoutFactory(
     private fun emojiKey(): Key =
         Key("😊", KeyAction.ShowPanel(Panel.EMOJI), style = KeyStyle.FUNCTION, icon = KeyIcon.EMOJI)
 
+    /**
+     * Ridmik's ◂┆▸ key: types a zero-width non-joiner (keeps two letters from joining); hold it
+     * for র‍্য (র, ZWJ, ্য, as in র‍্যাব) or a zero-width joiner.
+     */
+    private fun joinerKey(): Key = Key(
+        "◂┆▸", KeyAction.Text("\u200C"), hint = "র‍্য",
+        popup = listOf(PopupItem("র‍্য", KeyAction.Text("র‍্য")), PopupItem("ZWJ", KeyAction.Text("\u200D"))),
+    )
+
     /** A symbol with Ridmik's corner hint (if it has one) as its first long-press choice. */
-    private fun hintedSymbol(text: String): Key {
-        val hint = NationalKeyMap.SYMBOL_HINTS[text]
+    private fun hintedSymbol(text: String, hints: Map<String, String> = NationalKeyMap.SYMBOL_HINTS): Key {
+        val hint = hints[text]
         val choices = (listOfNotNull(hint) + SYMBOL_EXTRAS[text].orEmpty()).distinct()
         return Key(text, KeyAction.Text(text), hint = hint, popup = choices.map { PopupItem(it, KeyAction.Text(it)) })
     }
@@ -367,6 +402,11 @@ class LayoutFactory(
             'a' to "@", 's' to "#", 'd' to "&", 'f' to "*", 'g' to "-", 'h' to "!", 'j' to "?", 'k' to "(", 'l' to ")",
             'z' to "\"", 'b' to "'", 'n' to ":", 'm' to "/",
         )
+        /** The corner twins on Ridmik's English symbol pages (long-press types them first). */
+        val ENGLISH_SYMBOL_HINTS: Map<String, String> = mapOf(
+            "৳" to "$", "*" to "★", "-" to "_", "(" to "<", ")" to ">", ":" to "ঃ",
+            "ৎ" to "ঁ", "π" to "Π", "^" to "→", "°" to "•", "=" to "≠",
+        )
         val DIGITS = "1234567890".toList()
         const val DIGIT_WIDTH = 1.5f
         val BANGLA_DIGITS = "১২৩৪৫৬৭৮৯০".toList()
@@ -384,6 +424,7 @@ class LayoutFactory(
             'z' to listOf("ž", "ź", "ż"),
         )
 
+        /** Long-press groups: characters of the same kind, after the key's corner hint. */
         val SYMBOL_EXTRAS: Map<String, List<String>> = mapOf(
             "1" to listOf("¹", "½", "⅓", "¼", "⅛"),
             "2" to listOf("²", "⅔"),
@@ -392,19 +433,40 @@ class LayoutFactory(
             "0" to listOf("ⁿ", "∅"),
             "$" to listOf("৳", "€", "£", "¥", "₹", "¢"),
             "৳" to listOf("$", "€", "£", "¥", "₹"),
+            "£" to listOf("$", "€", "¥", "₹", "¢", "৳"),
             "-" to listOf("_", "–", "—", "·"),
-            "+" to listOf("±"),
-            "(" to listOf("<", "[", "{"),
-            ")" to listOf(">", "]", "}"),
-            "!" to listOf("¡"),
-            "?" to listOf("¿"),
+            "_" to listOf("–", "—", "‐"),
+            "+" to listOf("±", "∓"),
+            "(" to listOf("<", "[", "{", "⟨"),
+            ")" to listOf(">", "]", "}", "⟩"),
+            "[" to listOf("(", "{", "<"),
+            "]" to listOf(")", "}", ">"),
+            "{" to listOf("(", "[", "<"),
+            "}" to listOf(")", "]", ">"),
+            "<" to listOf("≤", "«", "‹", "⟨"),
+            ">" to listOf("≥", "»", "›", "⟩"),
+            "!" to listOf("¡", "‼"),
+            "?" to listOf("¿", "‽"),
             "'" to listOf("‘", "’", "‚"),
             "\"" to listOf("“", "”", "„", "«", "»"),
-            "%" to listOf("‰"),
-            "=" to listOf("≠", "≈", "∞"),
-            "*" to listOf("†", "‡", "★"),
-            "#" to listOf("№"),
+            "%" to listOf("‰", "‱"),
+            "=" to listOf("≠", "≈", "≡", "∞"),
+            "*" to listOf("★", "☆", "†", "‡", "•"),
+            "#" to listOf("№", "♯"),
             "&" to listOf("§"),
+            "/" to listOf("\\", "÷", "|"),
+            "~" to listOf("≈", "∼"),
+            "`" to listOf("´", "¨", "ˆ", "˜"),
+            "|" to listOf("¦", "‖"),
+            "√" to listOf("∛", "∜"),
+            "π" to listOf("∏", "∑"),
+            "÷" to listOf("/", "∕"),
+            "×" to listOf("·", "⋅", "∗"),
+            "^" to listOf("←", "↑", "↓", "↔"),
+            "°" to listOf("·", "′", "″", "℃", "℉"),
+            "™" to listOf("℠"),
+            "ৎ" to listOf("ং", "ঃ"),
+            ":" to listOf("∶"),
         )
     }
 }

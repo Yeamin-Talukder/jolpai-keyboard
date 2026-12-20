@@ -38,6 +38,14 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.16.10", "20 Dec 2026",
+            listOf(
+                "English symbol pages like Ridmik's: Bangla digits in the corner of the digits, corner twins such as ৳ $, * ★ and ( <, and a second page with ৎ, ◂┆▸ and π",
+                "Hold a symbol for a group of like characters: currencies, quotes, brackets, arrows, comparisons",
+                "The corner symbols on the English letters (a @, s #, … m /) now show in the Jolpai look too",
+            ),
+        ),
+        ChangelogRelease(
             "0.16.9", "19 Dec 2026",
             listOf(
                 "Newer emoji on older phones: an emoji your Android is too old to show now appears in the panel and the suggestion bar, with a small dot",

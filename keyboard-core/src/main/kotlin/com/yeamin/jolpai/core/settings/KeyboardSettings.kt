@@ -163,11 +163,11 @@ enum class PanelPlacement(val storageKey: String, val label: String, val summary
  * How the bottom row, the space bar and the letter hints look, copied from the keyboards
  * people switch from (checked against Ridmik and Gboard on a Pixel 7 Pro, 2026-11-21).
  *
- * - [JOLPAI]: `?123 😊 , space . ↵`; the language button is in the top bar.
+ * - [JOLPAI]: `?123 😊 , space . ↵`; the language button is in the top bar. English letters show
+ *   Ridmik's symbol hints (a @, s #, … m /) and the ?123 pages are Ridmik's.
  * - [RIDMIK]: the same keys, but the space bar shows `◂ English ▸` and sliding along it
- *   changes the language (holding it still moves the cursor); English letters show Ridmik's
- *   symbol hints (a @, s #, … m /).
- * - [GBOARD]: `?123 , 😊 space . ↵` (comma before emoji).
+ *   changes the language (holding it still moves the cursor).
+ * - [GBOARD]: `?123 , 😊 space . ↵` (comma before emoji), no hints on the letters, Gboard's ?123 pages.
  */
 enum class KeyLook(val storageKey: String) {
     JOLPAI("jolpai"),

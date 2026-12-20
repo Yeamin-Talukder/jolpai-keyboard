@@ -44,17 +44,22 @@ class KeyLookTest {
         assertEquals("English", bottom(KeyLook.JOLPAI).first { it.action == KeyAction.Space }.label)
     }
 
-    @Test fun `ridmik letters show symbol hints and holding types them`() {
-        val a = key(KeyLook.RIDMIK, "a")
-        assertEquals("@", a.hint)
-        assertEquals("@", a.popup.first().label)
-        assertEquals("/", key(KeyLook.RIDMIK, "m").hint)
-        assertNull(key(KeyLook.JOLPAI, "a").hint)
+    @Test fun `ridmik and jolpai letters show symbol hints and holding types them`() {
+        for (look in listOf(KeyLook.RIDMIK, KeyLook.JOLPAI)) {
+            val a = key(look, "a")
+            assertEquals("@", a.hint)
+            assertEquals("@", a.popup.first().label)
+            assertEquals("/", key(look, "m").hint)
+            // x, c and v have no hint: holding them cuts, copies and pastes.
+            assertNull(key(look, "x").hint)
+        }
+        assertNull(key(KeyLook.GBOARD, "a").hint)
         // The top row keeps its digits.
         assertEquals("1", key(KeyLook.RIDMIK, "q").hint)
     }
 
     @Test fun `ridmik look keeps the copy and paste shortcuts on x c v`() {
         assertTrue(key(KeyLook.RIDMIK, "c").longPress != null)
+        assertTrue(key(KeyLook.JOLPAI, "c").longPress != null)
     }
 }
