@@ -1,0 +1,18 @@
+# Jolpai Keyboard (জলপাই কিবোর্ড)
+
+> Jolpai is a free, open-source, AI-powered Bangla (Bengali) keyboard. On Android it offers Avro phonetic, National (জাতীয়) and Probhat (প্রভাত) layouts, English, Banglish, its own on-device Bangla, Banglish and English AI models, offline spelling check and translation, built-in GIFs and 195 themes. Jolpai for Mac is a Bangla input method for macOS with Avro phonetic and a Bijoy-style layout, using the same Bangla AI. Windows and Linux versions are planned. No ads, no account, no tracking; typing stays on the device.
+
+## Pages
+
+- [Jolpai Keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/): features, demo, download (Android 8.0+)
+- [Jolpai for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/): Bangla keyboard for macOS 12+, Avro phonetic and Bijoy-style, install guide
+- [Jolpai for Windows and Linux](https://yeamin-talukder.github.io/jolpai-keyboard/pc/): planned desktop versions (coming soon)
+- [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/): comparison guide
+- [Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/)
+- [About Jolpai Bangla Keyboard](https://yeamin-talukder.github.io/jolpai-keyboard/bangla-keyboard/)
+- [Privacy policy](https://yeamin-talukder.github.io/jolpai-keyboard/privacy.html)
+
+## Source
+
+- [GitHub repository](https://github.com/Yeamin-Talukder/jolpai-keyboard): Apache License 2.0
+- [Releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases): Android APKs and the Mac .dmg
