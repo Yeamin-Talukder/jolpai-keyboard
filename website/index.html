@@ -983,6 +983,31 @@
   .hero-news:hover .arr { transform: translateX(3px); }
   @media (min-width: 981px) { .hero-news { margin-bottom: min(22px, 2.4vh); } }
   @media (max-width: 720px) { .hero-news { font-size: 13.5px; border-radius: 18px; } }
+  /* Jolpai for Mac announcement: a light runs round the border, the laptop pulses, a shine passes now and then */
+  @property --mac-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .hero-mac { position: relative; isolation: isolate; overflow: hidden; padding-left: 4px; color: var(--text); font-weight: 500;
+    border-color: rgba(181, 201, 74, .35); background: linear-gradient(90deg, rgba(181, 201, 74, .16), rgba(181, 201, 74, .05));
+    box-shadow: 0 0 0 0 rgba(181, 201, 74, .0), 0 10px 30px -14px rgba(181, 201, 74, .55);
+    animation: mac-in .7s cubic-bezier(.34, 1.56, .64, 1) .25s both, mac-glow 3.2s ease-in-out 1.2s infinite; }
+  .hero-mac::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from var(--mac-ang), transparent 0 62%, rgba(181, 201, 74, .2) 70%, #e2f28a 82%, #b5c94a 88%, transparent 96%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: mac-spin 3.6s linear infinite; }
+  .hero-mac::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-110%);
+    background: linear-gradient(100deg, transparent 35%, rgba(226, 242, 138, .22) 50%, transparent 65%); animation: mac-shine 5s ease-in-out 1.6s infinite; }
+  .hero-mac:hover, .hero-mac:focus-visible { color: var(--text); background: linear-gradient(90deg, rgba(181, 201, 74, .24), rgba(181, 201, 74, .08)); }
+  .hero-mac .mac-ico { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--olive); color: #18200b; }
+  .hero-mac .mac-ico::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 rgba(181, 201, 74, .6); animation: mac-ping 2.2s ease-out 1s infinite; }
+  .hero-mac .tag { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  .hero-mac .arr { color: var(--olive); }
+  @keyframes mac-in { from { opacity: 0; transform: translateY(-8px) scale(.92); } }
+  @keyframes mac-spin { to { --mac-ang: 360deg; } }
+  @keyframes mac-ping { 70%, 100% { box-shadow: 0 0 0 9px rgba(181, 201, 74, 0); } }
+  @keyframes mac-shine { 0%, 55% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
+  @keyframes mac-glow { 50% { box-shadow: 0 0 0 4px rgba(181, 201, 74, .08), 0 12px 36px -12px rgba(181, 201, 74, .75); } }
+  @media (prefers-reduced-motion: reduce) { .hero-mac, .hero-mac::before, .hero-mac::after, .hero-mac .mac-ico::after { animation: none !important; } .hero-mac::after { display: none; } }
+  .release-note .mac-link { color: var(--olive); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .release-note .mac-link:hover { text-decoration: underline; }
   .hero::before {
     inset: -30% auto auto 50%; width: 1100px; height: 700px; transform: translateX(-50%);
     background: radial-gradient(closest-side, rgba(163, 184, 74, .16), transparent 72%);
@@ -1273,7 +1298,7 @@
   <section class="hero" aria-labelledby="title">
     <div class="wrap hero-grid">
       <div>
-        <a class="hero-news" href="#new16"><span class="tag">New in 0.16</span><span class="txt"><span class="long">The same look on every phone, roomier emoji and clipboard, glass themes</span><span class="short">Fits every phone, roomier emoji</span></span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        <a class="hero-news hero-mac" href="mac/"><span class="mac-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.6"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><span class="tag">New</span><span class="txt"><span class="long">Jolpai for Mac is here: Avro and Bijoy-style in every Mac app</span><span class="short">Jolpai for Mac is here</span></span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
         <p class="eyebrow">Free · AI-powered · Open source</p>
         <h1 id="title">AI-Powered Bangla Keyboard for Android
           <span class="h1-bn" lang="bn">জলপাই — বাংলা ও ইংরেজি কিবোর্ড</span>
@@ -1313,7 +1338,7 @@
             </div>
           </div>
         </div>
-        <p class="release-note"><span class="js-version">Version 0.16.12</span><span class="js-dl" hidden></span> · Android 8.0+ · Free forever</p>
+        <p class="release-note"><span class="js-version">Version 0.16.12</span><span class="js-dl" hidden></span> · Android 8.0+ · Free forever · <a class="mac-link" href="mac/">Also on Mac →</a></p>
         <ul class="chips" aria-label="Highlights">
           <li>অভ্র Avro phonetic</li><li>জাতীয় layout</li><li>প্রভাত layout</li><li>On-device AI</li><li>Banglish</li><li>Built-in GIFs</li><li>Gestures</li><li>Settings in বাংলা</li><li>Works offline</li><li>No ads · No tracking</li><li>Material You</li>
         </ul>
