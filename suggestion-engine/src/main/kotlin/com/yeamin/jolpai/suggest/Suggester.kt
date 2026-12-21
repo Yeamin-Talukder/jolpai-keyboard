@@ -1,5 +1,8 @@
 package com.yeamin.jolpai.suggest
 
+import kotlin.concurrent.Volatile
+import com.yeamin.jolpai.platform.withLock
+import com.yeamin.jolpai.platform.EngineLock
 import kotlin.math.ln
 
 /** Suggestions for the word being typed. */
@@ -83,6 +86,8 @@ class Suggester(
 
     /** Names from the phone's contacts; empty unless the user turned contact names on. */
     @Volatile var contacts: ContactNames = ContactNames.EMPTY
+
+    private val lock = EngineLock()
 
     /** Offline spelling, punctuation and grammar checking (the ✓ Check tool). */
     val checker = TextChecker(english, bangla, history, costs, lm, romanBangla, isName = { contacts.contains(it) })
@@ -169,7 +174,7 @@ class Suggester(
             val mine = HashMap<String, String>()
             history.wordsMatching(Language.ENGLISH, BANGLISH_COMPLETIONS * 2) { w ->
                 BanglishFold.fold(w).startsWith(key) && dict.lookup(w).let { it == null || it.frequency < RomanBangla.RARE_ENGLISH }
-            }.forEach { (w, _) -> mine.putIfAbsent(BanglishFold.fold(w), w) }
+            }.forEach { (w, _) -> mine.getOrPut(BanglishFold.fold(w)) { w } }
             banglishFound.forEach { e ->
                 val shown = mine[BanglishFold.fold(e.spelling)] ?: bw.bestSpelling(e) { history.count(Language.ENGLISH, it) }
                 add(shown, blendBanglish(e, pBanglish) - penalty + 25f * ln(1f + history.count(Language.ENGLISH, shown)))
@@ -440,7 +445,7 @@ class Suggester(
         val forms = HashMap<String, String>()
         fun add(word: String, score: Float) {
             val k = BanglaNextWords.normalize(word)
-            forms.putIfAbsent(k, word)
+            forms.getOrPut(k) { word }
             scores[k] = (scores[k] ?: 0f) + score
         }
         learned.forEach { (w, s) -> add(w, LEARNED_WEIGHT * ln(1f + s)) } // first: keep the user's spelling
@@ -503,10 +508,10 @@ class Suggester(
     /** The Banglish model's word for [word]: the model's spelling of the word that sounds the same (bhalo → valo). */
     private fun banglishToken(m: NextWordModel, word: String): String {
         val l = word.lowercase()
-        val map = synchronized(this) {
+        val map = lock.withLock {
             if (spellingModel !== m) {
                 val byFold = HashMap<String, String>(m.words.size * 2)
-                for (i in NextWordModel.FIRST_WORD until m.words.size) byFold.putIfAbsent(BanglishFold.fold(m.words[i]).ifEmpty { m.words[i] }, m.words[i])
+                for (i in NextWordModel.FIRST_WORD until m.words.size) byFold.getOrPut(BanglishFold.fold(m.words[i]).ifEmpty { m.words[i] }) { m.words[i] }
                 spellingByFold = byFold
                 spellingModel = m
             }
@@ -571,7 +576,7 @@ class Suggester(
         val forms = LinkedHashMap<String, String>()
         fun put(spelling: String, score: Float) {
             val k = BanglishFold.fold(spelling).ifEmpty { spelling }
-            forms.putIfAbsent(k, spelling) // learned words come first: the user's spelling stays
+            forms.getOrPut(k) { spelling } // learned words come first: the user's spelling stays
             if (score > (scores[k] ?: Float.NEGATIVE_INFINITY)) scores[k] = score
         }
         learned.forEach { (w, s) -> put(w, (g?.logProb?.invoke(w) ?: LEARNED_FLOOR) + PAIR_BOOST * ln(1f + s)) }

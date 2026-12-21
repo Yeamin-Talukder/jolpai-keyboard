@@ -1,0 +1,42 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
+import org.jetbrains.kotlin.gradle.tasks.FatFrameworkTask
+
+// The engine of Jolpai for Mac: the Android keyboard's Bangla engines behind a small API,
+// built as JolpaiKit.framework for the Swift app in desktop/macos. The JVM target is only for
+// the tests, which run on the same code.
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+}
+
+kotlin {
+    jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+    listOf(macosArm64(), macosX64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "JolpaiKit"
+            isStatic = true
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":suggestion-engine"))
+        }
+        jvmTest.dependencies { implementation(libs.junit) }
+    }
+}
+
+// One framework for Apple silicon and Intel Macs: build/fat-framework/release/JolpaiKit.framework
+tasks.register<FatFrameworkTask>("macosFatFramework") {
+    group = "build"
+    description = "Builds JolpaiKit.framework for both Apple silicon and Intel Macs."
+    baseName = "JolpaiKit"
+    destinationDirProperty.set(layout.buildDirectory.dir("fat-framework/release"))
+    from(
+        kotlin.macosArm64().binaries.getFramework(NativeBuildType.RELEASE),
+        kotlin.macosX64().binaries.getFramework(NativeBuildType.RELEASE),
+    )
+}
+
+// CI runs `./gradlew test`; on a multiplatform module the JVM tests are `jvmTest`.
+if (tasks.findByName("test") == null) tasks.register("test") { dependsOn("jvmTest") }

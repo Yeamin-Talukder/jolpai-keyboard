@@ -1,6 +1,7 @@
 package com.yeamin.jolpai.suggest
 
-import java.util.BitSet
+import kotlin.math.pow
+import com.yeamin.jolpai.platform.BitFlags
 
 /** A dictionary word with its frequency (0–255, from the AOSP list). */
 data class DictWord(val word: String, val frequency: Int)
@@ -19,7 +20,7 @@ class EnglishDictionary private constructor(
     /** The dictionary spelling when it differs from the lower-cased key, else null. */
     private val forms: Array<String?>,
     private val frequencies: ByteArray,
-    private val offensive: BitSet,
+    private val offensive: BitFlags,
     /** Common misspellings and contractions from the AOSP list, e.g. "alot" → "a lot". */
     val shortcuts: Map<String, String>,
 ) {
@@ -54,7 +55,7 @@ class EnglishDictionary private constructor(
         var whole = 0f
         for (i in SortedWords.rangeStart(range) until SortedWords.rangeEnd(range)) {
             if (offensive[i]) continue
-            val w = Math.pow(2.0, frequencyAt(i) / 16.0).toFloat()
+            val w = 2.0.pow(frequencyAt(i) / 16.0).toFloat()
             if (keys.lengthAt(i) == p.length) {
                 whole += w
             } else {
@@ -170,7 +171,7 @@ class EnglishDictionary private constructor(
                     if (rowMin[r] > limit && rowMin[r - 1] > limit) { pruneAt = r; break }
                 }
                 if (pruneAt >= 0) {
-                    val blocked = String(chars, 0, pruneAt)
+                    val blocked = chars.concatToString(0, pruneAt)
                     i = SortedWords.rangeEnd(keys.prefixRange(blocked, i, to))
                     continue
                 }
@@ -229,7 +230,7 @@ class EnglishDictionary private constructor(
             val keys = SortedWords.of(entries.map { it.key })
             val forms = Array(entries.size) { i -> entries[i].form.takeIf { it != entries[i].key } }
             val freqs = ByteArray(entries.size) { i -> entries[i].freq.coerceIn(0, 255).toByte() }
-            val offensive = BitSet(entries.size).apply { entries.forEachIndexed { i, e -> if (e.offensive) set(i) } }
+            val offensive = BitFlags(entries.size).apply { entries.forEachIndexed { i, e -> if (e.offensive) set(i) } }
             val shortcuts = shortcutLines.associate { line ->
                 val (typed, replacement) = line.split('\t', limit = 2)
                 typed.lowercase() to replacement

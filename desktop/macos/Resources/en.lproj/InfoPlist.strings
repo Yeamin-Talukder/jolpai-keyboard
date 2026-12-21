@@ -1,0 +1,6 @@
+/* Names shown in the macOS input menu and in Keyboard settings. */
+"CFBundleName" = "Jolpai";
+"CFBundleDisplayName" = "Jolpai";
+"com.yeamin.jolpai.inputmethod.Jolpai" = "Jolpai";
+"com.yeamin.jolpai.inputmethod.Jolpai.Avro" = "Jolpai Avro";
+"com.yeamin.jolpai.inputmethod.Jolpai.Bijoy" = "Jolpai Bijoy-style";

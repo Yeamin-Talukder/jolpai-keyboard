@@ -17,7 +17,7 @@ import java.io.File
 class BanglaModelEvalTest {
     private val dir = System.getenv("LM_BN_DIR")?.let(::File)
     private val model by lazy {
-        System.getenv("LM_BN_MODEL")?.let { NextWordModel.read(File(it).inputStream()) } ?: NextWordModel.loadBangla()
+        System.getenv("LM_BN_MODEL")?.let { NextWordModel.read(File(it).readBytes()) } ?: NextWordModel.loadBangla()
     }
     private val dict by lazy { BanglaDictionary.load() }
     private val avro by lazy { AvroSuggester.load(PhoneticEngine(AvroGrammar.load()), AvroDictionarySearch.load(dict), dict::frequency) }

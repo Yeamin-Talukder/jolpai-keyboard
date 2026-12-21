@@ -1,5 +1,10 @@
 package com.yeamin.jolpai.suggest
 
+import kotlin.math.roundToInt
+import com.yeamin.jolpai.platform.withLock
+import com.yeamin.jolpai.platform.EngineLock
+import com.yeamin.jolpai.platform.LruCache
+
 /** Which typing system a prediction is for. */
 enum class TypingScript { ENGLISH, AVRO, NATIONAL }
 
@@ -18,7 +23,7 @@ class NextChars(val script: TypingScript, val prefix: String, private val probab
     val isEmpty: Boolean get() = probabilities.isEmpty()
 
     override fun toString(): String =
-        probabilities.entries.sortedByDescending { it.value }.take(5).joinToString { "${it.key}=${"%.2f".format(it.value)}" }
+        probabilities.entries.sortedByDescending { it.value }.take(5).joinToString { "${it.key}=${(it.value * 100).roundToInt() / 100.0}" }
 }
 
 /**
@@ -43,16 +48,14 @@ class NextCharPredictor(
     private val history: UserHistory,
     private val lm: LanguageModel? = null,
 ) {
-    private val cache = object : LinkedHashMap<String, NextChars>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, NextChars>?) = size > 128
-    }
+    private val cache = LruCache<String, NextChars>(128)
 
-    @Synchronized
-    private fun cached(key: String): NextChars? = cache[key]
+    private val cacheLock = EngineLock()
 
-    @Synchronized
+    private fun cached(key: String): NextChars? = cacheLock.withLock { cache[key] }
+
     private fun store(key: String, value: NextChars) {
-        if (!value.isEmpty) cache[key] = value // not cached while dictionaries are still loading
+        if (!value.isEmpty) cacheLock.withLock { cache[key] = value } // not cached while dictionaries are still loading
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.yeamin.jolpai.suggest
 
+import com.yeamin.jolpai.platform.LruCache
 import com.yeamin.jolpai.bangla.phonetic.PhoneticEngine
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -65,9 +66,7 @@ class AvroSuggester(
     /** Points per step of the frequency list (0–255; 12 steps per doubling of a word's count). */
     internal var frequencyPoints = FREQUENCY_POINTS
 
-    private val cache = object : LinkedHashMap<String, List<Ranked>>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Ranked>>?) = size > 256
-    }
+    private val cache = LruCache<String, List<Ranked>>(256)
 
     /**
      * @param selections the user's previous pick for a Roman word, if any.

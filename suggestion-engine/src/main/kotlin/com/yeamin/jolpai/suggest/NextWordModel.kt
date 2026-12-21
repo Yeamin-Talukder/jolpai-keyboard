@@ -1,8 +1,7 @@
 package com.yeamin.jolpai.suggest
 
-import java.io.InputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import com.yeamin.jolpai.platform.LittleEndianReader
+import com.yeamin.jolpai.platform.readResourceBytes
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.tanh
@@ -107,24 +106,23 @@ class NextWordModel private constructor(
         fun loadBanglish(): NextWordModel? = load("/lm/banglish.nwp.bin")
 
         fun load(resource: String): NextWordModel? =
-            NextWordModel::class.java.getResourceAsStream(resource)?.use { runCatching { read(it) }.getOrNull() }
+            readResourceBytes(resource)?.let { runCatching { read(it) }.getOrNull() }
 
-        /** Reads a model file; throws if it is not a valid int8 `SWKBNWP1` file. */
-        fun read(input: InputStream): NextWordModel {
-            val bytes = input.readBytes()
-            val b = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            require(String(bytes, 0, 8, Charsets.US_ASCII) == MAGIC) { "not a next-word model" }
-            b.position(8)
-            val version = b.int
-            val dtype = b.int
-            val vocab = b.int
-            val dim = b.int
-            val hidden = b.int
-            val wordBytes = b.int
-            b.float // blend weight (for the upstream n-gram blend; not used here)
-            b.float // blend offset
+        /** Reads a model file's bytes; throws if it is not a valid int8 `SWKBNWP1` file. */
+        fun read(bytes: ByteArray): NextWordModel {
+            val b = LittleEndianReader(bytes)
+            require(bytes.size >= 40 && bytes.decodeToString(0, 8) == MAGIC) { "not a next-word model" }
+            b.position = 8
+            val version = b.int()
+            val dtype = b.int()
+            val vocab = b.int()
+            val dim = b.int()
+            val hidden = b.int()
+            val wordBytes = b.int()
+            b.float() // blend weight (for the upstream n-gram blend; not used here)
+            b.float() // blend offset
             require(version == 1 && dtype == 1) { "unsupported model version $version / type $dtype" }
-            val list = String(bytes, 40, wordBytes, Charsets.UTF_8).split('\n')
+            val list = bytes.decodeToString(40, 40 + wordBytes).split('\n')
             require(list.size == vocab - FIRST_WORD) { "word list has ${list.size} words, expected ${vocab - FIRST_WORD}" }
             var at = 40 + pad16(wordBytes)
 
@@ -132,15 +130,15 @@ class NextWordModel private constructor(
                 val q = bytes.copyOfRange(at, at + rows * cols)
                 at += pad16(rows * cols)
                 val s = FloatArray(rows)
-                b.position(at)
-                for (r in 0 until rows) s[r] = b.float
+                b.position = at
+                for (r in 0 until rows) s[r] = b.float()
                 at += rows * 4
                 return QMatrix(rows, cols, q, s)
             }
 
             fun floats(n: Int): FloatArray {
-                b.position(at)
-                val out = FloatArray(n) { b.float }
+                b.position = at
+                val out = FloatArray(n) { b.float() }
                 at += n * 4
                 return out
             }

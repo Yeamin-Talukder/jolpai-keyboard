@@ -21,7 +21,7 @@ class BanglaNextWordEvalTest {
         val triples = text("/bn/bangla-trigrams.tsv")
 
         // LM_BN_MODEL (a .nwp.bin file) or the bundled model, for the "+ model" rows.
-        val model = System.getenv("LM_BN_MODEL")?.let { NextWordModel.read(File(it).inputStream()) } ?: NextWordModel.loadBangla()
+        val model = System.getenv("LM_BN_MODEL")?.let { NextWordModel.read(File(it).readBytes()) } ?: NextWordModel.loadBangla()
 
         fun run(name: String, list: BanglaNextWords?, learn: Boolean, useModel: Boolean = false) {
             dict.nextWords = list

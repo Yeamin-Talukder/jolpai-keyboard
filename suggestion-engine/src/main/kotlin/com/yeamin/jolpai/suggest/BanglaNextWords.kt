@@ -1,5 +1,7 @@
 package com.yeamin.jolpai.suggest
 
+import com.yeamin.jolpai.platform.readResourceBytes
+
 /**
  * Ranked Bangla next words, counted from freely licensed Bangla text (see bn/NOTICE.txt and
  * tools/prepare-bangla-nextwords.pl): for a previous word (bn/bangla-nextwords.tsv) or the two
@@ -52,7 +54,7 @@ class BanglaNextWords private constructor(private val pairs: Lines, private val 
         }
 
         fun find(context: String, limit: Int): List<Pair<String, Int>> {
-            val key = context.toByteArray(Charsets.UTF_8)
+            val key = context.encodeToByteArray()
             var lo = 0
             var hi = starts.size - 1
             while (lo <= hi) {
@@ -69,7 +71,7 @@ class BanglaNextWords private constructor(private val pairs: Lines, private val 
 
         private fun parse(from: Int, to: Int, limit: Int): List<Pair<String, Int>> {
             val out = ArrayList<Pair<String, Int>>(limit)
-            for (item in String(bytes, from, to - from, Charsets.UTF_8).split(' ')) {
+            for (item in bytes.decodeToString(from, to).split(' ')) {
                 if (out.size >= limit) break
                 val colon = item.lastIndexOf(':')
                 if (colon <= 0) continue
@@ -118,10 +120,9 @@ class BanglaNextWords private constructor(private val pairs: Lines, private val 
 
         /** From in-memory text (tests). */
         fun of(pairs: String, triples: String? = null): BanglaNextWords =
-            BanglaNextWords(Lines(pairs.toByteArray(Charsets.UTF_8)), triples?.let { Lines(it.toByteArray(Charsets.UTF_8)) })
+            BanglaNextWords(Lines(pairs.encodeToByteArray()), triples?.let { Lines(it.encodeToByteArray()) })
 
-        private fun resource(path: String): ByteArray? =
-            BanglaNextWords::class.java.getResourceAsStream(path)?.use { it.readBytes() }
+        private fun resource(path: String): ByteArray? = readResourceBytes(path)
 
         /** As the lists were built: precomposed য় ড় ঢ়, ো / ৌ as one letter ([BanglaSpelling.normalize]), no zero-width joiners. */
         fun normalize(word: String): String {

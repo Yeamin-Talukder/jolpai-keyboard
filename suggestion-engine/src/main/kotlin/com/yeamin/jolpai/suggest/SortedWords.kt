@@ -14,7 +14,7 @@ class SortedWords private constructor(
 ) {
     val size: Int get() = starts.size - 1
 
-    fun wordAt(i: Int): String = String(chars, starts[i], starts[i + 1] - starts[i])
+    fun wordAt(i: Int): String = chars.concatToString(starts[i], starts[i + 1])
 
     fun lengthAt(i: Int): Int = starts[i + 1] - starts[i]
 
@@ -106,13 +106,8 @@ class SortedWords private constructor(
     }
 }
 
-/** Reads a UTF-8 text resource bundled with this module, line by line. */
-internal fun readResourceLines(path: String): List<String> {
-    val stream = SortedWords::class.java.getResourceAsStream(path) ?: error("Missing resource $path")
-    return stream.bufferedReader(Charsets.UTF_8).use { r -> r.readLines().filter { it.isNotEmpty() } }
-}
+/** Reads a UTF-8 text resource bundled with the engines, line by line (empty lines dropped). */
+internal fun readResourceLines(path: String): List<String> = com.yeamin.jolpai.platform.readResourceLines(path)
 
-internal fun readResourceText(path: String): String {
-    val stream = SortedWords::class.java.getResourceAsStream(path) ?: error("Missing resource $path")
-    return stream.use { it.readBytes().decodeToString() }
-}
+/** Reads a UTF-8 text resource bundled with the engines. */
+internal fun readResourceText(path: String): String = com.yeamin.jolpai.platform.readResourceText(path)

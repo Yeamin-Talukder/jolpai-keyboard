@@ -1,5 +1,8 @@
 package com.yeamin.jolpai.suggest
 
+import com.yeamin.jolpai.platform.withLock
+import com.yeamin.jolpai.platform.LruCache
+import com.yeamin.jolpai.platform.EngineLock
 import kotlin.math.exp
 
 /**
@@ -12,8 +15,8 @@ import kotlin.math.exp
  */
 class LanguageModel(private val model: () -> NextWordModel?) {
 
-    private val states = lru<NextWordModel.State>(STATE_CACHE)
-    private val predictions = lru<Prediction>(PREDICTION_CACHE)
+    private val states = LruCache<String, NextWordModel.State>(STATE_CACHE)
+    private val predictions = LruCache<String, Prediction>(PREDICTION_CACHE)
 
     /** The loaded model, if any. */
     val loaded: NextWordModel? get() = model()
@@ -26,18 +29,20 @@ class LanguageModel(private val model: () -> NextWordModel?) {
         cached(key, m)?.let { return it }
         // One computation at a time: suggestions and touch prediction often ask about the same
         // sentence at once, and the second caller then finds the first one's answer.
-        synchronized(computeLock) {
+        computeLock.withLock {
             cached(key, m)?.let { return it }
             val p = Prediction(m, m.logProbs(stateFor(m, words)))
-            synchronized(predictions) { predictions[key] = p }
+            predictionsLock.withLock { predictions[key] = p }
             return p
         }
     }
 
-    private val computeLock = Any()
+    private val computeLock = EngineLock()
+    private val predictionsLock = EngineLock()
+    private val statesLock = EngineLock()
 
     private fun cached(key: String, m: NextWordModel): Prediction? =
-        synchronized(predictions) { predictions[key] }?.takeIf { it.model === m }
+        predictionsLock.withLock { predictions[key] }?.takeIf { it.model === m }
 
     /**
      * Log-probability of [continuation] (one or more words) following [context]: the sum of
@@ -61,7 +66,7 @@ class LanguageModel(private val model: () -> NextWordModel?) {
         var n = words.size
         var state: NextWordModel.State? = null
         while (n >= 0) {
-            state = synchronized(states) { states[words.subList(0, n).joinToString(" ")] }
+            state = statesLock.withLock { states[words.subList(0, n).joinToString(" ")] }
             if (state != null) break
             n--
         }
@@ -74,7 +79,7 @@ class LanguageModel(private val model: () -> NextWordModel?) {
         return s
     }
 
-    private fun put(key: String, s: NextWordModel.State) = synchronized(states) { states[key] = s }
+    private fun put(key: String, s: NextWordModel.State) = statesLock.withLock { states[key] = s }
 
     companion object {
         /** The model reads at most this many words of a sentence (as its keyboard does). */
@@ -89,9 +94,6 @@ class LanguageModel(private val model: () -> NextWordModel?) {
         internal fun normalise(context: List<String>): List<String> =
             context.takeLast(MAX_CONTEXT).map { it.lowercase().replace('’', '\'') }
 
-        private fun <T> lru(size: Int) = object : LinkedHashMap<String, T>(size, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, T>?) = this.size > size
-        }
     }
 }
 
