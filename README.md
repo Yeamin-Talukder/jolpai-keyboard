@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই কিবোর্ড): free AI-powered Bangla keyboard for Android and macOS, with its own Bangla, Banglish and English AI models, Avro phonetic, National (Jatiya), Probhat and Bijoy-style layouts, Banglish typing, built-in GIFs and gestures. Windows and Linux coming soon" width="100%">
+<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই — এআই বাংলা কিবোর্ড): free, AI-powered, open-source keyboard with its own English, Bangla and Banglish AI models. Phone (Android): Avro, জাতীয়, প্রভাত, English and Banglish layouts. Computer (macOS; Windows and Linux soon): Avro and Bijoy-style. Modern UI, 195 themes, gestures, huge customization, no ads, private and secure" width="100%">
 
 # Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android and Mac
 
@@ -10,7 +10,8 @@ an offline spelling and grammar check, offline English↔Bangla translation, voi
 and 195 themes, with settings in English or বাংলা. No ads, no tracking, and nothing you type leaves your phone.**
 
 **Now also on macOS:** [Jolpai for Mac](#-jolpai-for-mac) types Bangla in every Mac app with Avro phonetic and a Bijoy-style layout,
-using the same Bangla engine and AI model. Windows and Linux are coming soon.
+using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for Mac** (macOS 12+, Apple silicon and Intel).
+[Windows and Linux are coming soon](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
 
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 [![Views](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard.svg?label=views&color=6E8A2C)](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard/)
@@ -51,7 +52,7 @@ macOS 12 or newer · Apple silicon and Intel · test release · [Mac page](https
 
 ---
 
-**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
+**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Bangla keyboard for Windows PC and Linux (coming soon)](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
 · Learn touch typing: [Jolpai Typing](https://yeamin-talukder.github.io/jolpai-typing/) (Bijoy lessons, Bangla typing test, English practice)
 
 ### Where Jolpai runs
@@ -60,8 +61,8 @@ macOS 12 or newer · Apple silicon and Intel · test release · [Mac page](https
 |---|---|---|---|
 | 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | [APK](#-download--install) |
 | 🍎 **macOS** 12+ | 🆕 Test release (0.1.0) | Avro, Bijoy-style | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) |
-| 🪟 **Windows** | ⏳ Coming soon | | |
-| 🐧 **Linux** | ⏳ Coming soon | | |
+| 🪟 **Windows** (PC, laptop) | ⏳ Coming soon | Avro, Bijoy-style (planned) | [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) |
+| 🐧 **Linux** (IBus/Fcitx) | ⏳ Coming soon | Avro, Bijoy-style (planned) | [Linux page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) |
 
 ## What is Jolpai Keyboard?
 
@@ -71,16 +72,19 @@ with Avro** (`ami` → আমি), use the fixed **National (জাতীয়)
 keyboard, or switch to **English QWERTY**, with on-device AI predictions for Bangla, Banglish and English,
 all in one keyboard that works in every app: WhatsApp, Messenger, Facebook, Gmail, Chrome and more.
 
+On computers, **[Jolpai for Mac](#-jolpai-for-mac)** brings the same Avro phonetic engine and Bangla AI to macOS, plus a
+Bijoy-style layout in Unicode, and versions for **Windows PC and Linux** are planned.
+
 It aims for Gboard-level speed and features while keeping your data on your device:
 **no account, no ads, no analytics, and no cloud.** Suggestions, learning, clipboard history and even
 English↔Bangla translation run **offline**.
 
-> **Also known as:** Jolpai Bangla Keyboard · Jalpai Keyboard · জলপাই বাংলা কিবোর্ড · Jolpai Avro Keyboard
+> **Also known as:** Jolpai Bangla Keyboard · Jalpai Keyboard · জলপাই বাংলা কিবোর্ড · Jolpai Avro Keyboard · Jolpai for Mac · Jolpai for PC
 > (package `com.yeamin.jolpai`; the project was first called *Lipi Keyboard*, package `com.yeamin.lipi` up to v0.8.0).
 
 ## 💻 Jolpai for Mac
 
-**Jolpai for Mac** is a Bangla input method for macOS. It adds two keyboards to the input menu in the menu bar
+**Jolpai for Mac** is a free Bangla (Bengali) keyboard and input method for macOS: Avro phonetic and Bijoy-style typing on MacBook, iMac and Mac mini. It adds two keyboards to the input menu in the menu bar
 and types Unicode Bangla in every app: Notes, Pages, Word, browsers, chat apps and the rest.
 
 - **Jolpai Avro:** phonetic typing (`ami banglay likhi` → আমি বাংলায় লিখি). The word is underlined as you type, with
@@ -588,7 +592,7 @@ dictionary candidates and learning of your choices. It works fully offline.
 
 **Does it have the National (জাতীয়) / Jatiya layout? What about Probhat or Bijoy?**
 Yes, the Bangladesh National layout is built in, arranged like Ridmik Keyboard. The Probhat (প্রভাত)
-layout is built in too (turn it on in Languages & layouts). The Bijoy layout is not included.
+layout is built in too (turn it on in Languages & layouts). The Bijoy layout is not included on Android; [Jolpai for Mac](#-jolpai-for-mac) has a Bijoy-style layout.
 
 **Is Jolpai Keyboard safe? Does it collect what I type?**
 No. It has no account, analytics, ads or crash-reporting SDK, and stores learned words and clipboard
@@ -619,6 +623,20 @@ Jolpai combines Avro phonetic, the National layout and English in one open-sourc
 everything on your device, with an offline Bangla and English writing check, offline translation, a
 full clipboard manager and 195 themes.
 
+**Is there a Bangla keyboard for Mac?**
+Yes. [Jolpai for Mac](#-jolpai-for-mac) is a free Bangla input method for macOS 12 or newer, on Apple silicon and Intel.
+It types Unicode Bangla in every Mac app with **Avro phonetic** (`ami` → আমি), ranked by the same on-device Bangla AI
+as the Android keyboard, and a **Bijoy-style** layout. [Download the .dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) or read the [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
+
+**Can I type Bangla phonetically on a Mac with Avro?**
+Yes. Pick **Jolpai Avro** in the input menu and type as it sounds: `ami banglay likhi` → আমি বাংলায় লিখি. Choices appear under
+the word; Space takes the first one. It works offline and remembers your picks.
+
+**Is Jolpai available for Windows PC or Linux?**
+Not yet. [Jolpai for Windows and Linux](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) is planned, with the same Avro
+phonetic and Bijoy-style keyboards and Bangla AI as the Mac version. The shared desktop engine is in [`desktop/`](desktop/README.md).
+Watch this repository's releases (Watch → Custom → Releases) to hear when it is out.
+
 **I use Ridmik Keyboard. Will Jolpai feel familiar?**
 Yes. The জাতীয় layout is arranged like Ridmik's. জাতীয় types exactly like Ridmik
 (checked key by key on a phone), and a **Classic** style works like Ridmik: slide the space bar to
@@ -632,7 +650,7 @@ keyboard"). There is a Gboard-like **Simple** style too.
 এতে আছে **অভ্র ফোনেটিক** (`ami` → আমি), **জাতীয় কিবোর্ড লেআউট**, ইংরেজি QWERTY, স্মার্ট সাজেশন,
 **অফলাইন বানান ও ব্যাকরণ চেক**, **অফলাইন ইংরেজি↔বাংলা অনুবাদ**, ভয়েস টাইপিং, ক্লিপবোর্ড ম্যানেজার এবং ১৯৫টি থিম।
 
-💻 **ম্যাকেও জলপাই:** [জলপাই ফর ম্যাক](#-jolpai-for-mac) দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন, **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে, একই বাংলা এআই দিয়ে। [ডাউনলোড (.dmg)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) · উইন্ডোজ আর লিনাক্স শিগগিরই আসছে।
+💻 **ম্যাকেও জলপাই:** [জলপাই ফর ম্যাক](#-jolpai-for-mac) দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন, **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে, একই বাংলা এআই দিয়ে। [ডাউনলোড (.dmg)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) · [উইন্ডোজ আর লিনাক্স](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) শিগগিরই আসছে: কম্পিউটারেও অভ্র ফোনেটিকে বাংলা লেখা যাবে।
 
 - 🔒 **প্রাইভেসি আগে:** কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। আপনি যা লেখেন তা আপনার ফোনেই থাকে, এনক্রিপ্টেড অবস্থায়।
 - ⚡ **দ্রুত:** প্রতিটি কী-চাপ এক ফ্রেমেরও কম সময়ে লেখা হয়।
