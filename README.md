@@ -41,6 +41,8 @@ Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin
 
 ---
 
+**💻 On a Mac?** [Jolpai for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/): Avro and Bijoy-style Bangla typing in every Mac app, with the same Bangla AI. [Download the .dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/mac-v0.1.0) (test release, macOS 12+).
+
 **Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
 
 ## What is Jolpai Keyboard?
