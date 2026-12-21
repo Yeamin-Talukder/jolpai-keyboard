@@ -50,9 +50,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           repo=$(gh api repos/${{ github.repository }} --jq '{stars: .stargazers_count, forks: .forks_count}')
-          rel=$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | {tag_name, draft, prerelease, published_at, html_url, assets: [.assets[] | {name, size, digest, download_count, browser_download_url}]}]')
+          # Every release, so the saved download total matches GitHub's.
+          rel=$(gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" --jq '.[] | {tag_name, draft, prerelease, published_at, html_url, assets: [.assets[] | {name, size, digest, download_count, browser_download_url}]}' | jq -s '.')
           jq -n --argjson repo "$repo" --argjson rel "$rel" '$repo + {releases: $rel}' > _site/github-stats.json
-          jq '{stars, forks, releases: (.releases | length)}' _site/github-stats.json
+          jq '{stars, forks, releases: (.releases | length), downloads: ([.releases[].assets[].download_count] | add)}' _site/github-stats.json
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
