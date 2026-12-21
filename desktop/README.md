@@ -102,9 +102,15 @@ swift desktop/macos/scripts/make-icons.swift website/images/logo.svg desktop/mac
 
 ### Sharing the app
 
-Zip `desktop/macos/build/Jolpai.app` and share it; people double-click it to install. Without
-an Apple Developer ID signature (`SIGN_IDENTITY` in build.sh) and notarization, they have to
-right-click → Open the first time, as above.
+```
+desktop/macos/make-dmg.sh
+```
+
+builds the app and packs it into `desktop/macos/dist/Jolpai-<version>.dmg`, with Jolpai.app and a
+short "How to install" note. People open the .dmg and double-click Jolpai.app to install. The app
+is not signed with an Apple Developer ID, so the first time macOS blocks it: they open
+System Settings → Privacy & Security and click **Open Anyway**. Signing with a Developer ID
+(`SIGN_IDENTITY` in build.sh) and notarizing would remove that step.
 
 ## Windows and Linux
 
