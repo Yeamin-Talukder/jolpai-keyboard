@@ -125,7 +125,7 @@ class BanglishWords private constructor(
             val spellingOrder = rows.indices.sortedBy { spellings[it] }
             val byBangla = HashMap<String, Int>(rows.size)
             rows.indices.sortedByDescending { rows[it].frequency }.forEach { i ->
-                rows[i].bangla?.let { byBangla.putIfAbsent(BanglaNextWords.normalize(it), i) }
+                rows[i].bangla?.let { byBangla.getOrPut(BanglaNextWords.normalize(it)) { i } }
             }
             return BanglishWords(
                 spellings,

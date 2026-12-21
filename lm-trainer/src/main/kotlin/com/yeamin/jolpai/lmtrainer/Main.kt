@@ -64,7 +64,7 @@ fun main(args: Array<String>) {
         // top MODEL.nwp.bin "words so far" ...: next-word guesses read by the app's own reader
         // (to check a file exported by scripts/train_torch.py against its `top` command).
         "top" -> {
-            val model = dir.inputStream().use { NextWordModel.read(it) }
+            val model = NextWordModel.read(dir.readBytes())
             // @FILE: one text per line (Windows mangles Bangla command-line arguments).
             val texts = args.drop(2).flatMap { if (it.startsWith("@")) File(it.drop(1)).readLines().filter(String::isNotBlank) else listOf(it) }
             for (text in texts) {
@@ -193,7 +193,7 @@ class Training(private val dir: File, dim: Int, hidden: Int) {
 
     fun export(out: File) {
         model.export(out, vocabWords)
-        val m = NextWordModel.read(out.inputStream())
+        val m = NextWordModel.read(out.readBytes())
         val lm = LanguageModel { m }
         val sample = vocabWords.take(3)
         println("exported ${out.name} (${out.length()} bytes): ${m.vocabSize} tokens; after '${sample[0]}': " +

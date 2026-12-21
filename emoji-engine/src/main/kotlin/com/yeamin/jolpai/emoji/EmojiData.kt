@@ -1,5 +1,10 @@
 package com.yeamin.jolpai.emoji
 
+import com.yeamin.jolpai.platform.readResourceLines
+import com.yeamin.jolpai.platform.codePointAt
+import com.yeamin.jolpai.platform.charCount
+import com.yeamin.jolpai.platform.appendCodePointCompat
+
 /** The emoji picker's categories, in Unicode's order. */
 enum class EmojiGroup(val unicodeName: String, val icon: String, val title: String) {
     SMILEYS("Smileys & Emotion", "😀", "Smileys"),
@@ -85,8 +90,8 @@ class EmojiData private constructor(
             var i = 0
             while (i < s.length) {
                 val cp = s.codePointAt(i)
-                if (cp !in TONE_RANGE) appendCodePoint(cp)
-                i += Character.charCount(cp)
+                if (cp !in TONE_RANGE) appendCodePointCompat(cp)
+                i += charCount(cp)
             }
         }
 
@@ -136,10 +141,7 @@ class EmojiData private constructor(
             return EmojiData(all, byValue, index, banglaNames, englishKeywords)
         }
 
-        private fun readLines(path: String): List<String> {
-            val stream = EmojiData::class.java.getResourceAsStream(path) ?: error("Missing resource $path")
-            return stream.bufferedReader(Charsets.UTF_8).use { r -> r.readLines().filter { it.isNotEmpty() } }
-        }
+        private fun readLines(path: String): List<String> = readResourceLines(path)
     }
 }
 

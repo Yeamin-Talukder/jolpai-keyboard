@@ -51,7 +51,7 @@ class LstmTest {
         assertTrue("loss $before → $after", after < before / 4)
         val f = File.createTempFile("tiny", ".nwp.bin")
         m.export(f, listOf("a", "b", "c", "d", "e", "f"))
-        val model = NextWordModel.read(f.inputStream())
+        val model = NextWordModel.read(f.readBytes())
         val lm = LanguageModel { model }
         assertEquals("b", lm.predict(listOf("a"))!!.top(1).single().first)
         assertEquals("e", lm.predict(listOf("d"))!!.top(1).single().first)

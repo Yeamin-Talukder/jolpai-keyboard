@@ -28,7 +28,7 @@ import com.yeamin.jolpai.core.gesture.EnterHold
 import com.yeamin.jolpai.core.gesture.SlideSelection
 import com.yeamin.jolpai.core.gesture.GestureDispatcher
 import com.yeamin.jolpai.suggest.TypingScript
-import com.yeamin.jolpai.core.suggest.WordContext
+import com.yeamin.jolpai.suggest.WordContext
 import com.yeamin.jolpai.core.editor.EditorCommand
 import com.yeamin.jolpai.core.editor.InMemoryEditor
 import com.yeamin.jolpai.core.model.ToolbarItem

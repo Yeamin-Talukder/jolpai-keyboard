@@ -698,7 +698,7 @@ object BanglaSpelling {
             val full = SIGN_TO_VOWEL[c]
             when {
                 full != null && prev == c -> changed = true // the same sign twice: a double tap (আমিি → আমি)
-                full != null && prev == HASANTA -> { vowels.setCharAt(vowels.length - 1, full); changed = true }
+                full != null && prev == HASANTA -> { vowels[vowels.length - 1] = full; changed = true }
                 full != null && (prev == null || prev in '\u0985'..'\u0994' || prev in VOWEL_SIGNS) -> { vowels.append(full); changed = true }
                 else -> vowels.append(c)
             }
@@ -831,7 +831,7 @@ object BanglaSpelling {
         for (i in 0 until word.length - 1) {
             val chars = word.toCharArray()
             val t = chars[i]; chars[i] = chars[i + 1]; chars[i + 1] = t
-            String(chars).takeIf(ok)?.let { yield(it) }
+            chars.concatToString().takeIf(ok)?.let { yield(it) }
         }
         yieldAll(BanglaLookalikes.doubleSwaps(word).filter(ok))
     }
@@ -870,7 +870,7 @@ object BanglaLookalikes {
                 val chars = word.toCharArray()
                 chars[p] = a
                 chars[q] = b
-                yield(String(chars))
+                yield(chars.concatToString())
             }
         }
     }

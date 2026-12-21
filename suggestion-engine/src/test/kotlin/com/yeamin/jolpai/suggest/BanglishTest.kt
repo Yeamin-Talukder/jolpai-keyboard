@@ -188,7 +188,7 @@ class BanglishSuggestionTest {
      */
     @Test fun `held out banglish sentences with the models`() {
         val bangla = NextWordModel.loadBangla()
-        val banglishModel = System.getenv("BANGLISH_MODEL")?.let { NextWordModel.read(File(it).inputStream()) } ?: NextWordModel.loadBanglish()
+        val banglishModel = System.getenv("BANGLISH_MODEL")?.let { NextWordModel.read(File(it).readBytes()) } ?: NextWordModel.loadBanglish()
         val sets = buildList {
             System.getenv("BANGLISH_TEST")?.let(::File)?.takeIf { it.exists() }?.let { f ->
                 add("BanglaTLit test" to f.readLines().drop(1).mapNotNull { line ->

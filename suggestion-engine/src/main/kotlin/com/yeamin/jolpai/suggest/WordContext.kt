@@ -1,4 +1,4 @@
-package com.yeamin.jolpai.core.suggest
+package com.yeamin.jolpai.suggest
 
 import com.yeamin.jolpai.bangla.BanglaChars
 

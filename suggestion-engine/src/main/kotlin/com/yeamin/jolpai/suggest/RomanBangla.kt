@@ -1,5 +1,9 @@
 package com.yeamin.jolpai.suggest
 
+import com.yeamin.jolpai.platform.withLock
+import com.yeamin.jolpai.platform.LruCache
+import com.yeamin.jolpai.platform.EngineLock
+
 /**
  * Recognises Bangla written in English letters ("ami tomake onek bhalobashi", "kemon acho"),
  * which is how much everyday chat in Bangladesh is typed. Without this, the English checker
@@ -21,9 +25,8 @@ class RomanBangla(
     /** Banglish spellings people use (kmn, tmr, valo), which also count when Avro reads them as nothing. */
     private val banglish: () -> BanglishWords? = { null },
 ) {
-    private val cache = object : LinkedHashMap<String, Int>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Int>?) = size > 512
-    }
+    private val cache = LruCache<String, Int>(512)
+    private val cacheLock = EngineLock()
 
     /** True once the dictionaries it needs are loaded. */
     val ready: Boolean get() = english() != null && bangla() != null && avro() != null
@@ -35,11 +38,11 @@ class RomanBangla(
     fun banglaFrequency(word: String): Int {
         val key = word.lowercase()
         if (key.length < 2 || !key.all { it in 'a'..'z' }) return -1
-        synchronized(cache) { cache[key] }?.let { return it }
+        cacheLock.withLock { cache[key] }?.let { return it }
         val search = avro() ?: return -1
         val dict = bangla() ?: return -1
         val f = search.matches(key).maxOfOrNull { dict.frequency(it) } ?: -1
-        synchronized(cache) { cache[key] = f }
+        cacheLock.withLock { cache[key] = f }
         return f
     }
 

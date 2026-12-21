@@ -1,5 +1,6 @@
 package com.yeamin.jolpai.bangla.phonetic
 
+import com.yeamin.jolpai.platform.readResourceBytes
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -16,10 +17,8 @@ object AvroGrammar {
 
     /** Parses the bundled grammar. Takes a few milliseconds; call it off the main thread. */
     fun load(): PhoneticGrammar {
-        val stream = AvroGrammar::class.java.getResourceAsStream(RESOURCE)
-            ?: error("Avro grammar $RESOURCE is missing from the build")
-        val text = stream.use { it.readBytes().decodeToString() }
-        return parse(text)
+        val bytes = readResourceBytes(RESOURCE) ?: error("Avro grammar $RESOURCE is missing from the build")
+        return parse(bytes.decodeToString())
     }
 
     /** Parses grammar JSON in the Avro / rupantor format. */

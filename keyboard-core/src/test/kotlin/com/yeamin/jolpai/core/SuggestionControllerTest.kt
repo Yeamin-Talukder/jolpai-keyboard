@@ -8,7 +8,7 @@ import com.yeamin.jolpai.core.model.KeyAction
 import com.yeamin.jolpai.core.model.LayoutId
 import com.yeamin.jolpai.core.model.Panel
 import com.yeamin.jolpai.core.settings.KeyboardSettings
-import com.yeamin.jolpai.core.suggest.WordContext
+import com.yeamin.jolpai.suggest.WordContext
 import com.yeamin.jolpai.suggest.ContactNames
 import com.yeamin.jolpai.suggest.AvroDictionarySearch
 import com.yeamin.jolpai.suggest.AvroSuggester

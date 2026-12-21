@@ -1,23 +1,25 @@
 package com.yeamin.jolpai.suggest
 
-import java.util.TreeMap
-
 /**
  * The single words of the names in the phone's contacts, so they can be suggested and are never
  * "corrected". Held in memory only: nothing here is written to disk or learned.
  */
 class ContactNames(displayNames: Iterable<String>) {
     /** Lower-cased, normalised word → the form to type. */
-    private val words = TreeMap<String, String>()
+    private val words = HashMap<String, String>()
+
+    /** The keys of [words] in alphabetical order, for [completions]. */
+    private val sorted: Array<String>
 
     init {
         for (name in displayNames) {
             if (words.size >= MAX_WORDS) break
             for (token in name.split(SEPARATORS)) {
                 if (token.length !in 2..MAX_LENGTH || token.any { it.isDigit() }) continue
-                words.putIfAbsent(key(token), form(token))
+                words.getOrPut(key(token)) { form(token) }
             }
         }
+        sorted = words.keys.toTypedArray().apply { sort() }
     }
 
     val size: Int get() = words.size
@@ -31,7 +33,14 @@ class ContactNames(displayNames: Iterable<String>) {
     fun completions(prefix: String, limit: Int): List<String> {
         val k = key(prefix)
         if (k.isEmpty()) return emptyList()
-        return words.tailMap(k, false).entries.asSequence().takeWhile { it.key.startsWith(k) }.take(limit).map { it.value }.toList()
+        // The first key after k (keys equal to k are not completions).
+        var lo = 0
+        var hi = sorted.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (sorted[mid] <= k) lo = mid + 1 else hi = mid
+        }
+        return (lo until sorted.size).asSequence().map { sorted[it] }.takeWhile { it.startsWith(k) }.take(limit).map { words.getValue(it) }.toList()
     }
 
     companion object {

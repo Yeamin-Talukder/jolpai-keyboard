@@ -1,5 +1,8 @@
 package com.yeamin.jolpai.suggest
 
+import com.yeamin.jolpai.platform.codePointAt
+import com.yeamin.jolpai.platform.charCount
+import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
@@ -54,7 +57,7 @@ class EmojiPredictor(
         keywordTokens.forEachIndexed { i, t ->
             model.vector(t, v)
             normalise(v)
-            System.arraycopy(v, 0, keywordVectors, i * dim, dim)
+            v.copyInto(keywordVectors, i * dim, 0, dim)
         }
     }
 
@@ -73,7 +76,7 @@ class EmojiPredictor(
         content.forEachIndexed { i, w ->
             val t = model.token(w)
             val age = content.size - 1 - i
-            val weight = Math.pow(RECENCY.toDouble(), age.toDouble()).toFloat()
+            val weight = RECENCY.toDouble().pow(age.toDouble()).toFloat()
             model.vector(t, v)
             normalise(v)
             perWord.fill(0f)
@@ -134,7 +137,7 @@ class EmojiPredictor(
             val out = HashSet<String>()
             var i = 0
             while (i < s.length) {
-                val n = Character.charCount(s.codePointAt(i))
+                val n = charCount(s.codePointAt(i))
                 out += s.substring(i, i + n)
                 i += n
             }

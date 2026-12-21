@@ -1,5 +1,8 @@
 package com.yeamin.jolpai.suggest
 
+import com.yeamin.jolpai.platform.EngineLock
+import com.yeamin.jolpai.platform.currentTimeMillis
+import com.yeamin.jolpai.platform.withLock
 import kotlin.math.pow
 
 enum class Language(val storageKey: String) {
@@ -92,7 +95,7 @@ interface HistoryStore {
  */
 class UserHistory(
     private val store: HistoryStore? = null,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = ::currentTimeMillis,
 ) {
     private class Entry(var form: String, var count: Int, var lastUsed: Long, var weight: Float)
 
@@ -104,192 +107,203 @@ class UserHistory(
     private val selections = HashMap<String, String>()
     private val personal = HashMap<Language, HashMap<String, String>>()
 
-    @Synchronized
+    /** Guards everything above (was `@Synchronized` on each method). */
+    private val lock = EngineLock()
+
     fun load(snapshot: HistorySnapshot) {
-        words.clear(); bigrams.clear(); trigrams.clear(); selections.clear(); personal.clear()
-        val now = clock()
-        snapshot.words.forEach { w ->
-            words.getOrPut(w.language) { HashMap() }[key(w.word)] = Entry(w.word, w.count, w.lastUsed, w.weight.orCount(w.count))
+        lock.withLock {
+            words.clear(); bigrams.clear(); trigrams.clear(); selections.clear(); personal.clear()
+            val now = clock()
+            snapshot.words.forEach { w ->
+                words.getOrPut(w.language) { HashMap() }[key(w.word)] = Entry(w.word, w.count, w.lastUsed, w.weight.orCount(w.count))
+            }
+            snapshot.bigrams.forEach { b ->
+                // Pairs saved before fading existed have no time: count them as used now.
+                bigrams.getOrPut(b.language) { HashMap() }.getOrPut(key(b.previous)) { HashMap() }[key(b.word)] =
+                    Entry(b.word, b.count, if (b.lastUsed > 0) b.lastUsed else now, b.weight.orCount(b.count))
+            }
+            snapshot.trigrams.forEach { t ->
+                trigrams.getOrPut(t.language) { HashMap() }.getOrPut(pairKey(t.previous2, t.previous)) { HashMap() }[key(t.word)] =
+                    Entry(t.word, t.count, if (t.lastUsed > 0) t.lastUsed else now, t.weight.orCount(t.count))
+            }
+            selections.putAll(snapshot.selections)
+            snapshot.personal.forEach { p -> personal.getOrPut(p.language) { HashMap() }[key(p.word)] = p.word }
         }
-        snapshot.bigrams.forEach { b ->
-            // Pairs saved before fading existed have no time: count them as used now.
-            bigrams.getOrPut(b.language) { HashMap() }.getOrPut(key(b.previous)) { HashMap() }[key(b.word)] =
-                Entry(b.word, b.count, if (b.lastUsed > 0) b.lastUsed else now, b.weight.orCount(b.count))
-        }
-        snapshot.trigrams.forEach { t ->
-            trigrams.getOrPut(t.language) { HashMap() }.getOrPut(pairKey(t.previous2, t.previous)) { HashMap() }[key(t.word)] =
-                Entry(t.word, t.count, if (t.lastUsed > 0) t.lastUsed else now, t.weight.orCount(t.count))
-        }
-        selections.putAll(snapshot.selections)
-        snapshot.personal.forEach { p -> personal.getOrPut(p.language) { HashMap() }[key(p.word)] = p.word }
     }
 
-    @Synchronized
-    fun count(language: Language, word: String): Int = words[language]?.get(key(word))?.count ?: 0
+    fun count(language: Language, word: String): Int = lock.withLock { words[language]?.get(key(word))?.count ?: 0 }
 
-    @Synchronized
-    fun isPersonal(language: Language, word: String): Boolean = personal[language]?.containsKey(key(word)) == true
+    fun isPersonal(language: Language, word: String): Boolean = lock.withLock { personal[language]?.containsKey(key(word)) == true }
 
     /** True for personal-dictionary words and words the user has typed at least [minCount] times. */
-    @Synchronized
-    fun isKnown(language: Language, word: String, minCount: Int = 2): Boolean =
+    fun isKnown(language: Language, word: String, minCount: Int = 2): Boolean = lock.withLock {
         isPersonal(language, word) || count(language, word) >= minCount
+    }
 
     /** Learned and personal words starting with [prefix] (case-insensitive), most used recently first. */
-    @Synchronized
     fun wordsWithPrefix(language: Language, prefix: String, limit: Int): List<String> {
-        val p = key(prefix)
-        val now = clock()
-        val top = TopN<String>(limit)
-        personal[language]?.forEach { (k, form) -> if (k.startsWith(p) && k != p) top.offer(form, Float.MAX_VALUE / 2) }
-        words[language]?.forEach { (k, e) -> if (k.startsWith(p) && k != p) top.offer(e.form, faded(e, now)) }
-        return top.result().distinct()
+        lock.withLock {
+            val p = key(prefix)
+            val now = clock()
+            val top = TopN<String>(limit)
+            personal[language]?.forEach { (k, form) -> if (k.startsWith(p) && k != p) top.offer(form, Float.MAX_VALUE / 2) }
+            words[language]?.forEach { (k, e) -> if (k.startsWith(p) && k != p) top.offer(e.form, faded(e, now)) }
+            return top.result().distinct()
+        }
     }
 
     /**
      * Learned words (as typed) that pass [test], with how much they are used (faded by age),
      * most used first. Banglish uses it to find the user's spelling of a word by sound.
      */
-    @Synchronized
     fun wordsMatching(language: Language, limit: Int, test: (String) -> Boolean): List<Pair<String, Float>> {
-        val now = clock()
-        val top = TopN<Pair<String, Float>>(limit)
-        words[language]?.values?.forEach { e -> if (test(e.form)) faded(e, now).let { w -> top.offer(e.form to w, w) } }
-        return top.result()
+        lock.withLock {
+            val now = clock()
+            val top = TopN<Pair<String, Float>>(limit)
+            words[language]?.values?.forEach { e -> if (test(e.form)) faded(e, now).let { w -> top.offer(e.form to w, w) } }
+            return top.result()
+        }
     }
 
     /** How often the user has typed [word] right after [previous] (0 if never). */
-    @Synchronized
-    fun bigramCount(language: Language, previous: String, word: String): Int =
+    fun bigramCount(language: Language, previous: String, word: String): Int = lock.withLock {
         bigrams[language]?.get(key(previous))?.get(key(word))?.count ?: 0
+    }
 
     /** How strongly [word] follows [previous] in the user's recent typing (faded; 0 if never). */
-    @Synchronized
-    fun pairWeight(language: Language, previous: String, word: String): Float =
+    fun pairWeight(language: Language, previous: String, word: String): Float = lock.withLock {
         bigrams[language]?.get(key(previous))?.get(key(word))?.let { faded(it, clock()) } ?: 0f
+    }
 
     /** Words the user has typed after [previous], strongest (frequent and recent) first. */
-    @Synchronized
-    fun nextWords(language: Language, previous: String, limit: Int): List<String> =
+    fun nextWords(language: Language, previous: String, limit: Int): List<String> = lock.withLock {
         nextWordScores(language, null, previous, limit).map { it.first }
+    }
 
     /**
      * Next words from the user's own typing with a score: three-word sequences after
      * [previous2] [previous] count [TRIGRAM_BOOST] times as much as pairs after [previous].
      * Best first; empty when nothing was learned after [previous].
      */
-    @Synchronized
     fun nextWordScores(language: Language, previous2: String?, previous: String?, limit: Int): List<Pair<String, Float>> {
-        if (previous.isNullOrBlank()) return emptyList()
-        val now = clock()
-        val scores = HashMap<String, Float>()
-        val forms = HashMap<String, String>()
-        bigrams[language]?.get(key(previous))?.forEach { (k, e) ->
-            scores[k] = faded(e, now)
-            forms[k] = e.form
-        }
-        if (!previous2.isNullOrBlank()) {
-            trigrams[language]?.get(pairKey(previous2, previous))?.forEach { (k, e) ->
-                scores[k] = (scores[k] ?: 0f) + TRIGRAM_BOOST * faded(e, now)
+        lock.withLock {
+            if (previous.isNullOrBlank()) return emptyList()
+            val now = clock()
+            val scores = HashMap<String, Float>()
+            val forms = HashMap<String, String>()
+            bigrams[language]?.get(key(previous))?.forEach { (k, e) ->
+                scores[k] = faded(e, now)
                 forms[k] = e.form
             }
+            if (!previous2.isNullOrBlank()) {
+                trigrams[language]?.get(pairKey(previous2, previous))?.forEach { (k, e) ->
+                    scores[k] = (scores[k] ?: 0f) + TRIGRAM_BOOST * faded(e, now)
+                    forms[k] = e.form
+                }
+            }
+            val top = TopN<String>(limit)
+            scores.forEach { (k, s) -> if (s >= MIN_WEIGHT) top.offer(k, s) }
+            return top.result().map { k -> forms.getValue(k) to scores.getValue(k) }
         }
-        val top = TopN<String>(limit)
-        scores.forEach { (k, s) -> if (s >= MIN_WEIGHT) top.offer(k, s) }
-        return top.result().map { k -> forms.getValue(k) to scores.getValue(k) }
     }
 
-    @Synchronized
-    fun selection(roman: String): String? = selections[roman]
+    fun selection(roman: String): String? = lock.withLock { selections[roman] }
 
     /** Roman spellings the user picked Avro words for that start with [prefix] (exact case). */
-    @Synchronized
-    fun selectionsWithPrefix(prefix: String, limit: Int): List<String> =
+    fun selectionsWithPrefix(prefix: String, limit: Int): List<String> = lock.withLock {
         selections.keys.asSequence().filter { it.length > prefix.length && it.startsWith(prefix) }.take(limit).toList()
+    }
 
     /**
      * Records that [word] was typed, after [previous] if given (null at a sentence start), and
      * after [previous2] [previous] when the word before that is known too.
      */
-    @Synchronized
     fun recordWord(language: Language, word0: String, previous: String?, previous2: String? = null) {
-        if (word0.isBlank()) return
-        val word = if (language == Language.BANGLA) BanglaSpelling.normalize(word0) else word0
-        val now = clock()
-        val map = words.getOrPut(language) { HashMap() }
-        val e = map.getOrPut(key(word)) { Entry(word, 0, now, 0f) }
-        bump(e, word, now)
-        store?.saveWord(LearnedWord(language, word, e.count, now, e.weight))
-        if (map.size > MAX_WORDS) prune(language, map)
+        lock.withLock {
+            if (word0.isBlank()) return
+            val word = if (language == Language.BANGLA) BanglaSpelling.normalize(word0) else word0
+            val now = clock()
+            val map = words.getOrPut(language) { HashMap() }
+            val e = map.getOrPut(key(word)) { Entry(word, 0, now, 0f) }
+            bump(e, word, now)
+            store?.saveWord(LearnedWord(language, word, e.count, now, e.weight))
+            if (map.size > MAX_WORDS) prune(language, map)
 
-        if (previous.isNullOrBlank()) return
-        val followers = bigrams.getOrPut(language) { HashMap() }.getOrPut(key(previous)) { HashMap() }
-        val b = followers.getOrPut(key(word)) { Entry(word, 0, now, 0f) }
-        bump(b, word, now)
-        store?.saveBigram(LearnedBigram(language, key(previous), word, b.count, now, b.weight))
-        if (bigrams.getValue(language).sumSize() > MAX_BIGRAMS) prunePairs(language)
+            if (previous.isNullOrBlank()) return
+            val followers = bigrams.getOrPut(language) { HashMap() }.getOrPut(key(previous)) { HashMap() }
+            val b = followers.getOrPut(key(word)) { Entry(word, 0, now, 0f) }
+            bump(b, word, now)
+            store?.saveBigram(LearnedBigram(language, key(previous), word, b.count, now, b.weight))
+            if (bigrams.getValue(language).sumSize() > MAX_BIGRAMS) prunePairs(language)
 
-        if (previous2.isNullOrBlank()) return
-        val context = pairKey(previous2, previous)
-        val after = trigrams.getOrPut(language) { HashMap() }.getOrPut(context) { HashMap() }
-        val t = after.getOrPut(key(word)) { Entry(word, 0, now, 0f) }
-        bump(t, word, now)
-        store?.saveTrigram(LearnedTrigram(language, key(previous2), key(previous), word, t.count, now, t.weight))
-        if (trigrams.getValue(language).sumSize() > MAX_TRIGRAMS) pruneTrigrams(language)
+            if (previous2.isNullOrBlank()) return
+            val context = pairKey(previous2, previous)
+            val after = trigrams.getOrPut(language) { HashMap() }.getOrPut(context) { HashMap() }
+            val t = after.getOrPut(key(word)) { Entry(word, 0, now, 0f) }
+            bump(t, word, now)
+            store?.saveTrigram(LearnedTrigram(language, key(previous2), key(previous), word, t.count, now, t.weight))
+            if (trigrams.getValue(language).sumSize() > MAX_TRIGRAMS) pruneTrigrams(language)
+        }
     }
 
-    @Synchronized
     fun recordSelection(roman: String, bangla: String) {
-        if (roman.isEmpty() || selections[roman] == bangla) return
-        selections[roman] = bangla
-        store?.saveSelection(roman, bangla)
+        lock.withLock {
+            if (roman.isEmpty() || selections[roman] == bangla) return
+            selections[roman] = bangla
+            store?.saveSelection(roman, bangla)
+        }
     }
 
-    @Synchronized
     fun addPersonal(language: Language, word: String) {
-        val w = word.trim().let { if (language == Language.BANGLA) BanglaSpelling.normalize(it) else it }
-        if (w.isEmpty()) return
-        personal.getOrPut(language) { HashMap() }[key(w)] = w
-        store?.savePersonal(PersonalWord(language, w), present = true)
+        lock.withLock {
+            val w = word.trim().let { if (language == Language.BANGLA) BanglaSpelling.normalize(it) else it }
+            if (w.isEmpty()) return
+            personal.getOrPut(language) { HashMap() }[key(w)] = w
+            store?.savePersonal(PersonalWord(language, w), present = true)
+        }
     }
 
-    @Synchronized
     fun removePersonal(language: Language, word: String) {
-        personal[language]?.remove(key(word))
-        store?.savePersonal(PersonalWord(language, word), present = false)
+        lock.withLock {
+            personal[language]?.remove(key(word))
+            store?.savePersonal(PersonalWord(language, word), present = false)
+        }
     }
 
     /** True when there is something of the user's own about [word] that can be removed. */
-    @Synchronized
     fun isLearned(language: Language, word: String): Boolean {
-        val k = key(word)
-        return personal[language]?.containsKey(k) == true ||
-            words[language]?.containsKey(k) == true ||
-            bigrams[language]?.values?.any { it.containsKey(k) } == true ||
-            selections.values.any { key(it) == k }
+        lock.withLock {
+            val k = key(word)
+            return personal[language]?.containsKey(k) == true ||
+                words[language]?.containsKey(k) == true ||
+                bigrams[language]?.values?.any { it.containsKey(k) } == true ||
+                selections.values.any { key(it) == k }
+        }
     }
 
     /** Forgets a learned word (e.g. the user removed it from suggestions). */
-    @Synchronized
     fun forget(language: Language, word: String) {
-        val k = key(word)
-        words[language]?.remove(k)
-        bigrams[language]?.values?.forEach { it.remove(k) }
-        trigrams[language]?.values?.forEach { it.remove(k) }
-        store?.deleteLearned(language, k)
-        // An Avro pick of the word would put it straight back into the text.
-        val picks = selections.filterValues { key(it) == k }.keys.toList()
-        for (roman in picks) {
-            selections.remove(roman)
-            store?.deleteSelection(roman)
+        lock.withLock {
+            val k = key(word)
+            words[language]?.remove(k)
+            bigrams[language]?.values?.forEach { it.remove(k) }
+            trigrams[language]?.values?.forEach { it.remove(k) }
+            store?.deleteLearned(language, k)
+            // An Avro pick of the word would put it straight back into the text.
+            val picks = selections.filterValues { key(it) == k }.keys.toList()
+            for (roman in picks) {
+                selections.remove(roman)
+                store?.deleteSelection(roman)
+            }
         }
     }
 
     /** Forgets everything learned from typing. The personal dictionary is kept. */
-    @Synchronized
     fun clearLearned() {
-        words.clear(); bigrams.clear(); trigrams.clear(); selections.clear()
-        store?.clearLearned()
+        lock.withLock {
+            words.clear(); bigrams.clear(); trigrams.clear(); selections.clear()
+            store?.clearLearned()
+        }
     }
 
     // ---------------------------------------------------------------- fading
