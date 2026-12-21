@@ -2,6 +2,13 @@
 
 <img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই — এআই বাংলা কিবোর্ড): free, AI-powered, open-source keyboard with its own English, Bangla and Banglish AI models. Phone (Android): Avro, জাতীয়, প্রভাত, English and Banglish layouts. Computer (macOS; Windows and Linux soon): Avro and Bijoy-style. Modern UI, 195 themes, gestures, huge customization, no ads, private and secure" width="100%">
 
+<p align="center">
+<a href="README.md"><img src="https://img.shields.io/badge/Android-B5C94A?style=for-the-badge&logo=android&logoColor=18200b" alt="Android (this page)"></a>
+<a href="docs/mac.md"><img src="https://img.shields.io/badge/Mac-30363d?style=for-the-badge&logo=apple&logoColor=white" alt="Mac"></a>
+<a href="docs/windows.md"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20soon-30363d?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows (coming soon)"></a>
+<a href="docs/linux.md"><img src="https://img.shields.io/badge/Linux%20%C2%B7%20soon-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux (coming soon)"></a>
+</p>
+
 # Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android and Mac
 
 **A free, open-source, AI-powered Bangla (Bengali) keyboard for Android with a clean, modern design: Avro phonetic typing,
@@ -106,7 +113,7 @@ and types Unicode Bangla in every app: Notes, Pages, Word, browsers, chat apps a
 
 It runs the **same Kotlin engine as the Android keyboard**, compiled to native code with Kotlin Multiplatform, with a thin
 Swift layer (InputMethodKit) for macOS. Build it yourself and read how it works in [desktop/README.md](desktop/README.md).
-More on the [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
+Full guide, FAQ and uninstall steps: **[Jolpai for Mac README](docs/mac.md)** · [Mac website](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
 
 ## 🆕 What's new in 0.16.0
 
