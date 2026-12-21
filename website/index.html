@@ -585,7 +585,7 @@
   @media (min-width: 981px) {
     .hero { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); display: flex; align-items: center; padding: clamp(16px, 3.5vh, 56px) 0; }
     .hero > .wrap { width: 100%; }
-    .hero .demo { transform-origin: top center; }
+    .hero .demo { transform-origin: top center; align-self: start; }
     .hero h1 { font-size: clamp(34px, min(5.6vw, 6.6vh), 62px); }
     .hero .h1-bn { font-size: clamp(22px, min(3.4vw, 4.1vh), 38px); margin-top: min(10px, 1.1vh); }
     .hero .lead { font-size: clamp(15.5px, min(1.6vw, 2.15vh), 19px); margin: min(18px, 1.9vh) 0 min(28px, 3vh); }
@@ -1051,7 +1051,32 @@
   @keyframes pf-in { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
   @keyframes pf-live { 70% { box-shadow: 0 0 0 7px rgba(181, 201, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(181, 201, 74, 0); } }
   @keyframes pf-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-  @media (min-width: 981px) { .hero .platforms { margin-top: min(22px, 2.2vh); } }
+  @media (min-width: 981px) {
+    .hero .platforms { margin-top: min(20px, 2vh); }
+    /* one line of chips that glides along (the script below copies them for a seamless loop) */
+    .hero .chips { flex-wrap: nowrap; overflow: hidden; margin-top: min(18px, 1.8vh);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent); }
+    .hero .chips li { flex: none; }
+    .hero-grid > * { min-width: 0; }
+    .hero .chips.glide li { animation: chips-glide var(--glide-dur, 40s) linear infinite; }
+    .hero .chips.glide:hover li { animation-play-state: paused; }
+    @keyframes chips-glide { to { transform: translateX(calc(-1 * var(--glide, 0px))); } }
+  }
+  /* wide text column: the platform tiles in one slim row, logo beside the name */
+  @media (min-width: 981px) {
+    .hero .platforms { max-width: 600px; gap: 8px; }
+    .hero .pf { flex-direction: row; justify-content: center; gap: 9px; padding: 8px 10px; }
+    .hero .pf-txt { align-items: flex-start; }
+    .hero .pf-txt small { margin-top: 1px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero .chips.glide li { animation: none; } .hero .chips { overflow-x: auto; } }
+  /* mid-width desktops: keep Download, GitHub and the QR button on one line */
+  @media (min-width: 981px) and (max-width: 1299px) {
+    .hero .cta { flex-wrap: nowrap; gap: 8px; }
+    .hero .cta .btn { padding-left: 16px; padding-right: 16px; white-space: nowrap; }
+    .hero h1 { font-size: clamp(34px, min(3.8vw, 6.6vh), 62px); }
+  }
   @media (max-width: 720px) { .platforms { max-width: none; gap: 6px; } }
   @media (prefers-reduced-motion: reduce) {
     .pf { opacity: 1; animation: none; }
@@ -2647,6 +2672,26 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btn.focus(); } });
   })();
 
+  // ---------------------------------------------------------------- hero chips: one gliding line (wide screens)
+  (() => {
+    const ul = document.querySelector('.hero .chips');
+    if (!ul || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const originals = [...ul.children];
+    let raf = 0;
+    function setup() {
+      ul.classList.remove('glide');
+      ul.querySelectorAll('[data-copy]').forEach(li => li.remove());
+      if (innerWidth <= 980) return;
+      originals.forEach(li => { const c = li.cloneNode(true); c.dataset.copy = ''; c.setAttribute('aria-hidden', 'true'); ul.appendChild(c); });
+      const shift = ul.children[originals.length].offsetLeft - originals[0].offsetLeft;
+      ul.style.setProperty('--glide', shift + 'px');
+      ul.style.setProperty('--glide-dur', (shift / 32).toFixed(1) + 's');
+      ul.classList.add('glide');
+    }
+    addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(setup); });
+    if (document.fonts) document.fonts.ready.then(setup); else setup();
+  })();
+
   // ---------------------------------------------------------------- hero on one screen
   // Wide screens: scale the phone demo (caption, phone, tabs) down to the window's height, never up,
   // so the whole hero fits without scrolling. The demo's finger divides by the same scale.
@@ -2658,6 +2703,7 @@
     function fit() {
       demo.style.transform = '';
       demo.style.marginBottom = '';
+      demo.style.marginLeft = demo.style.marginRight = '';
       if (innerWidth <= 980) return;
       const cs = getComputedStyle(hero);
       const avail = innerHeight - (top ? top.offsetHeight : 64) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -2666,6 +2712,12 @@
       if (f < 0.995) {
         demo.style.transform = `scale(${f.toFixed(4)})`;
         demo.style.marginBottom = `${(-(1 - f) * h).toFixed(1)}px`;
+        // give the width it no longer uses back to the text column
+        // (only where the demo has a fixed width, beside an auto-sized grid column)
+        if (innerWidth >= 1180) {
+          const side = `${(-(1 - f) * demo.offsetWidth / 2).toFixed(1)}px`;
+          demo.style.marginLeft = demo.style.marginRight = side;
+        }
       }
     }
     const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
