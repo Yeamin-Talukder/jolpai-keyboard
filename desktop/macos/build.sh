@@ -5,7 +5,8 @@
 #   desktop/macos/build.sh --install  build, then copy it to ~/Library/Input Methods
 #
 # Needs Xcode's command line tools and the JDK the Android build uses. The app is signed for
-# this Mac only ("ad-hoc"); handing it to others needs an Apple Developer ID and notarization.
+# this Mac only ("ad-hoc"): others can still install it, after "Open Anyway" in Privacy & Security.
+# make-dmg.sh packs the app into a .dmg to share.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
