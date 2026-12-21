@@ -1,13 +1,16 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই কিবোর্ড): free AI-powered Bangla keyboard for Android with its own Bangla, Banglish and English AI models, Avro phonetic, National (Jatiya) and Probhat layouts, Banglish typing, built-in GIFs and gestures" width="100%">
+<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই কিবোর্ড): free AI-powered Bangla keyboard for Android and macOS, with its own Bangla, Banglish and English AI models, Avro phonetic, National (Jatiya), Probhat and Bijoy-style layouts, Banglish typing, built-in GIFs and gestures. Windows and Linux coming soon" width="100%">
 
-# Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android
+# Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android and Mac
 
 **A free, open-source, AI-powered Bangla (Bengali) keyboard for Android with a clean, modern design: Avro phonetic typing,
 the National (জাতীয়) and প্রভাত (Probhat) layouts, English QWERTY, its own on-device AI models for Bangla, Banglish and English,
 an offline spelling and grammar check, offline English↔Bangla translation, voice typing, built-in GIFs, a clipboard manager
 and 195 themes, with settings in English or বাংলা. No ads, no tracking, and nothing you type leaves your phone.**
+
+**Now also on macOS:** [Jolpai for Mac](#-jolpai-for-mac) types Bangla in every Mac app with Avro phonetic and a Bijoy-style layout,
+using the same Bangla engine and AI model. Windows and Linux are coming soon.
 
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 [![Views](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard.svg?label=views&color=6E8A2C)](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard/)
@@ -16,14 +19,15 @@ and 195 themes, with settings in English or বাংলা. No ads, no tracking
 [![License: Apache-2.0](https://img.shields.io/github/license/Yeamin-Talukder/jolpai-keyboard?color=4E6120)](LICENSE)
 <br>
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)](#requirements)
+[![macOS 12+](https://img.shields.io/badge/macOS-12%2B%20·%20test%200.1.0-B5C94A?logo=apple&logoColor=white)](#-jolpai-for-mac)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
-[![Tests](https://img.shields.io/badge/unit%20tests-550%2B-6E8A2C)](#testing)
+[![Tests](https://img.shields.io/badge/unit%20tests-650%2B-6E8A2C)](#testing)
 [![Build](https://img.shields.io/github/actions/workflow/status/Yeamin-Talukder/jolpai-keyboard/ci.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/actions/workflows/ci.yml)
 [![Last commit](https://img.shields.io/github/last-commit/Yeamin-Talukder/jolpai-keyboard?color=4E6120)](https://github.com/Yeamin-Talukder/jolpai-keyboard/commits/main)
 [![Made in Bangladesh](https://img.shields.io/badge/Made%20in-Bangladesh-006A4E)](#)
 
-**[🌐 Website](https://yeamin-talukder.github.io/jolpai-keyboard/)** · [What's new](#-whats-new-in-0150) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
+**[🌐 Website](https://yeamin-talukder.github.io/jolpai-keyboard/)** · [What's new](#-whats-new-in-0160) · [Mac](#-jolpai-for-mac) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
 
 ### ⬇️ Download Jolpai 0.16.12 (ডাউনলোড)
 
@@ -37,13 +41,27 @@ and 195 themes, with settings in English or বাংলা. No ads, no tracking
 **arm64-v8a**. If Android says *"App not installed"* or *"not compatible"*, use **armeabi-v7a** instead.
 Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/SHA256SUMS.txt) · [how to install](#-download--install)
 
+### 💻 Jolpai for Mac 0.1.0
+
+[![Jolpai for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg)
+
+macOS 12 or newer · Apple silicon and Intel · test release · [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [how to install](#-jolpai-for-mac)
+
 </div>
 
 ---
 
-**💻 On a Mac?** [Jolpai for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/): Avro and Bijoy-style Bangla typing in every Mac app, with the same Bangla AI. [Download the .dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/mac-v0.1.0) (test release, macOS 12+).
+**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
+· Learn touch typing: [Jolpai Typing](https://yeamin-talukder.github.io/jolpai-typing/) (Bijoy lessons, Bangla typing test, English practice)
 
-**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
+### Where Jolpai runs
+
+| Platform | Status | Keyboards | Get it |
+|---|---|---|---|
+| 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | [APK](#-download--install) |
+| 🍎 **macOS** 12+ | 🆕 Test release (0.1.0) | Avro, Bijoy-style | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) |
+| 🪟 **Windows** | ⏳ Coming soon | | |
+| 🐧 **Linux** | ⏳ Coming soon | | |
 
 ## What is Jolpai Keyboard?
 
@@ -59,6 +77,32 @@ English↔Bangla translation run **offline**.
 
 > **Also known as:** Jolpai Bangla Keyboard · Jalpai Keyboard · জলপাই বাংলা কিবোর্ড · Jolpai Avro Keyboard
 > (package `com.yeamin.jolpai`; the project was first called *Lipi Keyboard*, package `com.yeamin.lipi` up to v0.8.0).
+
+## 💻 Jolpai for Mac
+
+**Jolpai for Mac** is a Bangla input method for macOS. It adds two keyboards to the input menu in the menu bar
+and types Unicode Bangla in every app: Notes, Pages, Word, browsers, chat apps and the rest.
+
+- **Jolpai Avro:** phonetic typing (`ami banglay likhi` → আমি বাংলায় লিখি). The word is underlined as you type, with
+  dictionary choices in a list under it, ranked by **Jolpai's own Bangla AI model** reading the sentence. Space types the first
+  choice, the arrow keys or a number pick another, Esc keeps what you typed in English. Your picks are remembered.
+- **Jolpai Bijoy-style:** the classic Bijoy key arrangement, typed the Bijoy way (ি ে ৈ before their letter, reph after it, `g`
+  to join letters), producing Unicode text. Not affiliated with Bijoy or Ananda Computers.
+- **Both at once:** keep both keyboards and switch with Control-Space or 🌐.
+- **Private and offline:** no account, no analytics, no network. Learned words stay on your Mac.
+
+**Install** (about two minutes, no password, no Terminal):
+1. [Download `Jolpai-0.1.0.dmg`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg), open it and double-click **Jolpai.app** inside (no need to drag it to Applications).
+2. Jolpai isn't signed with a paid Apple Developer ID, so the first time macOS says it can't check the app: open
+   **System Settings → Privacy & Security**, click **Open Anyway**, then open Jolpai again.
+3. Click **Install**. Jolpai copies itself into your account's input methods and turns on both keyboards.
+4. **Log out and back in, once** (the installer has a Log Out button): macOS only finds a new keyboard after a logout.
+   If one is still missing: **System Settings → Keyboard → Text Input → Edit… → + → Bangla → Jolpai Avro** or **Jolpai Bijoy-style**.
+5. Pick Jolpai from the input menu in the menu bar (অ for Avro, ক for Bijoy-style) and type in any app.
+
+It runs the **same Kotlin engine as the Android keyboard**, compiled to native code with Kotlin Multiplatform, with a thin
+Swift layer (InputMethodKit) for macOS. Build it yourself and read how it works in [desktop/README.md](desktop/README.md).
+More on the [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
 
 ## 🆕 What's new in 0.16.0
 
@@ -263,7 +307,7 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 
 ## 📥 Download & install
 
-> **Current version: v0.16.12.** All seven development phases are built and 550+ unit tests pass. The app runs
+> **Current version: v0.16.12.** All seven development phases are built and 650+ unit tests pass. The app runs
 > daily on a Pixel 7 Pro (Android 17); testing on more phones is ongoing. See the [roadmap](docs/ROADMAP.md)
 > for exactly what works and what is pending.
 
@@ -291,7 +335,7 @@ On first start, a short welcome walks you through these steps and sets the keybo
 
 ## 🏗️ Architecture
 
-Jolpai is a native Android **`InputMethodService`** written in **Kotlin**, split into 11 Gradle modules.
+Jolpai is a native Android **`InputMethodService`** written in **Kotlin**, split into Gradle modules (15 in all, counting the desktop engine, the benchmark and the model trainer).
 The hardest logic (the Bangla engines and suggestions) is **plain Kotlin with no Android dependency**,
 so it is fast to unit-test on a PC.
 
@@ -361,6 +405,7 @@ Full design notes, platform limits and the privacy model: **[docs/ARCHITECTURE.m
 
 | Module | What it holds |
 |---|---|
+| `engine-platform` | Kotlin Multiplatform: files, locks and the clock for each platform (JVM for Android, native for macOS), so the engines below run on both |
 | `bangla-engine` | Plain Kotlin (no Android). National-layout composer, Avro phonetic engine and its rule table |
 | `suggestion-engine` | Plain Kotlin. English and Bangla word lists and frequencies, completion, autocorrect, the spelling/punctuation/grammar checker, Avro dictionary candidates, learning model, the next-word model reader (`NextWordModel`, `LanguageModel`) and emoji by meaning |
 | `lm-trainer` | PC-only Gradle tool, not in the app: prepares Bangla text and trains/exports next-word models in the format the app reads |
@@ -373,6 +418,9 @@ Full design notes, platform limits and the privacy model: **[docs/ARCHITECTURE.m
 | `keyboard-core` | Keyboard state machine, layouts, field detection, text editing over `InputConnection`, suggestion strip logic, editing commands, calculator, settings |
 | `keyboard-ui` | The keyboard service (`JolpaiImeService`), the Canvas key grid, key popups, suggestion strip, gestures, panels, translation |
 | `app-shell` | The app you open (English or Bangla, `AppLanguage`): setup, the floating try-the-keyboard panel, settings, personal dictionary, clipboard manager, snippets, themes, backup |
+| `desktop/engine` | Kotlin Multiplatform (`:desktop-engine`): `MacEngine`, the small API the desktop apps call, built as the `JolpaiKit` framework; Bijoy-style composer; learned-words file |
+| `desktop/macos` | The macOS input method and app (Swift, InputMethodKit): candidate list, installer, settings; `build.sh` and `make-dmg.sh` |
+| `benchmark` | On-device performance tests and Baseline Profile generation (run by hand) |
 | `tools/` | Perl scripts that regenerate dictionaries, emoji data and icons from upstream sources |
 
 </details>
@@ -406,7 +454,7 @@ adb install -r app-shell/build/outputs/apk/debug/app-shell-arm64-v8a-debug.apk
 ```bash
 ./gradlew test
 ```
-550+ JVM unit tests cover the Avro engine (including a 413-case reference corpus), the National
+650+ JVM unit tests cover the Avro engine (including a 413-case reference corpus), the National
 composer, suggestions and autocorrect, the writing check, translate and check modes, typing stats,
 gestures, themes (including label contrast checks), clipboard, update checks and more. GitHub Actions
 runs them, a release build and lint on every push.
@@ -582,7 +630,9 @@ keyboard"). There is a Gboard-like **Simple** style too.
 
 **জলপাই কিবোর্ড** অ্যান্ড্রয়েডের জন্য একটি ফ্রি, ওপেন-সোর্স ও এআই-চালিত **বাংলা কিবোর্ড**।
 এতে আছে **অভ্র ফোনেটিক** (`ami` → আমি), **জাতীয় কিবোর্ড লেআউট**, ইংরেজি QWERTY, স্মার্ট সাজেশন,
-**অফলাইন বানান ও ব্যাকরণ চেক**, **অফলাইন ইংরেজি↔বাংলা অনুবাদ**, ভয়েস টাইপিং, ক্লিপবোর্ড ম্যানেজার এবং ১৪৩টি থিম।
+**অফলাইন বানান ও ব্যাকরণ চেক**, **অফলাইন ইংরেজি↔বাংলা অনুবাদ**, ভয়েস টাইপিং, ক্লিপবোর্ড ম্যানেজার এবং ১৯৫টি থিম।
+
+💻 **ম্যাকেও জলপাই:** [জলপাই ফর ম্যাক](#-jolpai-for-mac) দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন, **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে, একই বাংলা এআই দিয়ে। [ডাউনলোড (.dmg)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) · উইন্ডোজ আর লিনাক্স শিগগিরই আসছে।
 
 - 🔒 **প্রাইভেসি আগে:** কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। আপনি যা লেখেন তা আপনার ফোনেই থাকে, এনক্রিপ্টেড অবস্থায়।
 - ⚡ **দ্রুত:** প্রতিটি কী-চাপ এক ফ্রেমেরও কম সময়ে লেখা হয়।
@@ -590,8 +640,9 @@ keyboard"). There is a Gboard-like **Simple** style too.
 - ✓ **বানান চেক:** বাংলা ও ইংরেজি লেখার বানান, যতিচিহ্ন ও ব্যাকরণের ভুল দেখায়, এক ট্যাপে ঠিক করা যায়।
 - 📊 **টাইপিং পরিসংখ্যান:** প্রতিদিন কত শব্দ লিখলেন, টাইপিং স্পিড (WPM) ও নির্ভুলতা।
 - 🎨 **Material You:** আপনার ওয়ালপেপারের রঙে কিবোর্ড সাজে, সাথে সফট ডার্ক থিম।
-- 🆕 **নতুন (০.১৫.০):** জলপাইয়ের নিজের বাংলা ও বাংলিশ এআই মডেল (পরের শব্দের সাজেশন আরও ভালো, অভ্র ঠিক শব্দ বেশি বাছে), ইংরেজি কিবোর্ডে বাংলিশ (`valob` → valobashi), পুরো অ্যাপ এখন বাংলায়, কোনো সেটআপ ছাড়াই GIF আর নতুন ইমোজি প্যানেল।
-- **আগে (০.১৪.০):** রিদমিকের মতো ক্লাসিক আর জিবোর্ডের মতো সহজ স্টাইল, হুবহু রিদমিকের মতো জাতীয় লেআউট, ১৪০টির বেশি থিম, ৩০টি কী-ফন্ট (নিজের ফন্টও চলবে), আরও ভালো বানান চেক আর এক ট্যাপে বাগ রিপোর্ট।
+- 🆕 **নতুন (০.১৬):** ৫২টি গ্লাস থিম (মোট ১৯৫টি), ল্যাঙ্গুয়েজ বাটনে সোয়াইপ করে লেআউট বদলানো, জেসচার শেখার পাঠ, বাংলা ও বাংলিশ শব্দেও ইমোজি সাজেশন।
+- **আগে (০.১৫.০):** জলপাইয়ের নিজের বাংলা ও বাংলিশ এআই মডেল (পরের শব্দের সাজেশন আরও ভালো, অভ্র ঠিক শব্দ বেশি বাছে), ইংরেজি কিবোর্ডে বাংলিশ (`valob` → valobashi), পুরো অ্যাপ এখন বাংলায়, কোনো সেটআপ ছাড়াই GIF আর নতুন ইমোজি প্যানেল।
+- **তারও আগে (০.১৪.০):** রিদমিকের মতো ক্লাসিক আর জিবোর্ডের মতো সহজ স্টাইল, হুবহু রিদমিকের মতো জাতীয় লেআউট, ১৪০টির বেশি থিম, ৩০টি কী-ফন্ট (নিজের ফন্টও চলবে), আরও ভালো বানান চেক আর এক ট্যাপে বাগ রিপোর্ট।
 
 ## 🤝 Contributing
 
@@ -601,6 +652,7 @@ If Jolpai is useful to you, **⭐ star the repo** so more Bangla users can find 
 
 ## 📚 Documents
 - [Architecture](docs/ARCHITECTURE.md): modules, typing pipeline, Bangla engines, privacy model, Android limits
+- [Jolpai for desktop](desktop/README.md): the macOS input method, how it shares the Android engine, building the app and the .dmg
 - [Roadmap](docs/ROADMAP.md): phases, feature checklist, what is pending
 - [Privacy policy](docs/PRIVACY.md)
 - [Release notes](docs/release-notes/): what changed in each version
