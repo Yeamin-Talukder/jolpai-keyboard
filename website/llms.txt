@@ -2,6 +2,8 @@
 
 > Jolpai is a free, open-source, AI-powered Bangla (Bengali) keyboard. On Android it offers Avro phonetic, National (জাতীয়) and Probhat (প্রভাত) layouts, English, Banglish, its own on-device Bangla, Banglish and English AI models, offline spelling check and translation, built-in GIFs and 195 themes. Jolpai for Mac is a Bangla input method for macOS with Avro phonetic and a Bijoy-style layout, using the same Bangla AI. Windows and Linux versions are planned. No ads, no account, no tracking; typing stays on the device.
 
+How suggestions work: Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. All of it happens on the device.
+
 ## Pages
 
 - [Jolpai Keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/): features, demo, download (Android 8.0+)

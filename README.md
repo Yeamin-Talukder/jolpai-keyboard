@@ -16,6 +16,8 @@ the National (জাতীয়) and প্রভাত (Probhat) layouts, Engl
 an offline spelling and grammar check, offline English↔Bangla translation, voice typing, built-in GIFs, a clipboard manager
 and 195 themes, with settings in English or বাংলা. No ads, no tracking, and nothing you type leaves your phone.**
 
+> 🧠 **Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word.**
+
 **Now also on macOS:** [Jolpai for Mac](#-jolpai-for-mac) types Bangla in every Mac app with Avro phonetic and a Bijoy-style layout,
 using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for Mac** (macOS 12+, Apple silicon and Intel).
 [Windows and Linux are coming soon](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
@@ -194,6 +196,8 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 | **Bangla digits & punctuation** | Hold a digit for ০–৯; two spaces type `।` in Bangla and `. ` in English. |
 
 ### 🧠 Smart suggestions (on-device)
+**Dictionary + AI + you.** Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. [See it work](https://yeamin-talukder.github.io/jolpai-keyboard/#suggestions).
+
 - Word completion and autocorrect for **English and Bangla**. English autocorrect understands phone slips (a neighbouring key, swapped letters) and spelling-by-sound mistakes (doubled letters, vowels, c/k/s), and only corrects when one fix is clearly best; otherwise it offers the choices.
 - **Next-word prediction** from small **on-device neural models** that read your whole sentence, in **English, Bangla and Banglish**, mixed with what you usually type next. They also rank completions and autocorrect by the sentence: "i want to takl" → talk.
 - **Jolpai's own Bangla model** (5.9 MB), trained for Jolpai on everyday Bangla (chat-style web text, YouTube and online comments, Common Voice, subtitles, Tatoeba, Wikipedia): the right next word is in the top 3 **22.7%** of the time on held-out chat (7.7% with lists alone), and it helps **Avro** pick the word you mean (57.5% → **61.5%** on 9,579 real test words). Works with Avro, জাতীয় and প্রভাত.
@@ -583,6 +587,9 @@ source, so anyone can check what it does with your typing.
 Yes. Jolpai runs small neural models on your phone, in English, Bangla and Banglish: they read your
 sentence to suggest the next word, rank suggestions, fix typos and help Avro pick the right word. The Bangla
 and Banglish models were trained for Jolpai. Nothing is sent to a server.
+
+**How does Jolpai choose which word to suggest?**
+Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. The dictionary knows real words and how common they are, the AI reads your sentence to find the words that fit, and your typing history brings up the words you use. All of it happens on your device.
 
 **Which Bangla keyboard has the best design?**
 Jolpai is built for a clean, modern look: centred Bangla vowel signs without dotted circles, Material You
