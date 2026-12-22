@@ -198,10 +198,18 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 ### 🧠 Smart suggestions (on-device)
 **Dictionary + AI + you.** Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. [See it work](https://yeamin-talukder.github.io/jolpai-keyboard/#suggestions).
 
+| **159,000+** | **3** | **Nearly 3×** | **0** |
+|:---:|:---:|:---:|:---:|
+| Bangla words in the dictionary | on-device AI models: বাংলা, Banglish and English | better Bangla next-word suggestions with AI | servers needed for suggestions |
+
+<sub>The right Bangla word is among the top 3 suggestions 22.7% of the time, up from 7.7% with word lists alone, on held-out chat text.</sub>
+
+
 - Word completion and autocorrect for **English and Bangla**. English autocorrect understands phone slips (a neighbouring key, swapped letters) and spelling-by-sound mistakes (doubled letters, vowels, c/k/s), and only corrects when one fix is clearly best; otherwise it offers the choices.
 - **Next-word prediction** from small **on-device neural models** that read your whole sentence, in **English, Bangla and Banglish**, mixed with what you usually type next. They also rank completions and autocorrect by the sentence: "i want to takl" → talk.
-- **Jolpai's own Bangla model** (5.9 MB), trained for Jolpai on everyday Bangla (chat-style web text, YouTube and online comments, Common Voice, subtitles, Tatoeba, Wikipedia): the right next word is in the top 3 **22.7%** of the time on held-out chat (7.7% with lists alone), and it helps **Avro** pick the word you mean (57.5% → **61.5%** on 9,579 real test words). Works with Avro, জাতীয় and প্রভাত.
-- **Banglish model** (2.8 MB), trained only on real Banglish (BanglaTLit, YouTube comments and more): your next Banglish word in the top 3 **25.5%** of the time.
+- **Jolpai's own Bangla model** (5.9 MB), trained for Jolpai on **tens of millions of words** of everyday Bangla (chat-style web text, YouTube and online comments, Common Voice, subtitles, Tatoeba, Wikipedia): the right next word is in the top 3 **22.7%** of the time on held-out chat (7.7% with lists alone), and it helps **Avro** pick the word you mean (57.5% → **61.5%** on 9,579 real test words). Works with Avro, জাতীয় and প্রভাত.
+- **Banglish model** (2.8 MB), trained for Jolpai on **4.1 million words** of real Banglish (BanglaTLit, YouTube comments and more): your next Banglish word in the top 3 **25.5%** of the time.
+- **English model** (4.7 MB): an open model trained on **hundreds of millions of words** ([source and licence](suggestion-engine/src/main/resources/lm/NOTICE.txt)).
 - **Bangla next words from day one**: also a ranked list counted from 91 million words of open Bangla text (কেমন → আছেন, আমি তোমাকে → ভালোবাসি).
 - **Learns your phrases**: which word you type after one word and after two words, and old habits fade (half the weight every 30 days unused), so new ones take over.
 - **Personal dictionary**: add words so they are never "corrected".

@@ -1402,7 +1402,18 @@
   .rank-strip span:first-child { background: var(--olive); color: #18200b; }
   .rank-strip .rk-pop { animation: rankPop .5s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes rankPop { from { transform: translateY(-14px) scale(.8); opacity: 0; } }
-  .rank-note { margin: 22px auto 0; max-width: 46em; text-align: center; color: var(--muted); font-size: 15px; }
+  .rank-note { text-wrap: balance; margin: 22px auto 0; max-width: 46em; text-align: center; color: var(--muted); font-size: 15px; }
+  .rank-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 44px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+  .rank-nums li { padding: 24px 22px; }
+  .rank-nums li + li { border-left: 1px solid var(--line); }
+  .rank-nums b { display: block; font-family: var(--serif); font-size: clamp(30px, 3.3vw, 42px); font-weight: 600; line-height: 1.15; color: var(--olive); white-space: nowrap; }
+  .rank-nums span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  @media (max-width: 980px) {
+    .rank-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rank-nums li { padding: 18px 14px; }
+    .rank-nums li:nth-child(3) { border-left: 0; }
+    .rank-nums li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
   @media (max-width: 980px) { .rank { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 620px; margin: 0 auto; } }
   @media (max-width: 720px) {
     .rank-board { padding: 18px 16px; border-radius: 20px; }
@@ -1576,6 +1587,13 @@
         </div>
       </div>
       <p class="rank-note">Tap a source to turn it off and watch the words change places. Everything happens on your phone.</p>
+      <ul class="rank-nums reveal">
+        <li><b>159,000+</b><span>Bangla words in the dictionary</span></li>
+        <li><b>3</b><span>on-device AI models: বাংলা, Banglish and English</span></li>
+        <li><b>Nearly 3×</b><span>better Bangla next-word suggestions with AI</span></li>
+        <li><b>0</b><span>servers needed for suggestions</span></li>
+      </ul>
+      <p class="rank-note">The right Bangla word is among the top 3 suggestions 22.7% of the time, up from 7.7% with word lists alone, on held-out chat text.</p>
     </div>
   </section>
 
@@ -1633,6 +1651,7 @@
           <div class="mhead"><span class="ic">En</span><div><h3>English model</h3><span class="size">4.7 MB · LSTM · offline</span></div></div>
           <div class="mdemo" aria-hidden="true"><div class="sent"></div><div class="flow"><span>sentence</span><span>→</span><span class="chip">English model</span><span>→</span><span>next word</span></div><div class="preds"></div></div>
           <ul>
+            <li>An open model trained on <b>hundreds of millions of words</b>.</li>
             <li><b>Next word</b> from the whole sentence: right in the top 3 about <b>35%</b> of the time.</li>
             <li><b>Autocorrect with context</b>: "i want to takl" → talk; wrong fixes cut from 12.5% to <b>5.5%</b>.</li>
             <li><b>Emoji by meaning</b> ("so tired" → 😴) and <b>their / there</b> in the spelling check.</li>
@@ -1642,7 +1661,7 @@
           <div class="mhead"><span class="ic" lang="bn">বা</span><div><h3>Bangla model <small style="color:var(--olive);font-size:13px">trained for Jolpai</small></h3><span class="size">5.9 MB · LSTM · offline</span></div></div>
           <div class="mdemo" aria-hidden="true" lang="bn"><div class="sent"></div><div class="flow"><span>বাক্য</span><span>→</span><span class="chip">Bangla model</span><span>→</span><span>পরের শব্দ</span></div><div class="preds"></div></div>
           <ul>
-            <li>Trained on <b>everyday Bangla</b>: chat-style web text, YouTube and online comments, Common Voice, subtitles, Tatoeba and Wikipedia.</li>
+            <li>Trained for Jolpai on <b>tens of millions of words</b> of everyday Bangla: chat-style web text, YouTube and online comments, Common Voice, subtitles, Tatoeba and Wikipedia.</li>
             <li><b>Next word</b> in the top 3: <b>7.7% → 22.7%</b> on held-out chat, in অভ্র, জাতীয় and প্রভাত.</li>
             <li><b>Avro picks the word you mean</b>: <b>57.5% → 61.5%</b> on 9,579 real test words.</li>
           </ul>
@@ -1651,6 +1670,7 @@
           <div class="mhead"><span class="ic">Ab</span><div><h3>Banglish model <small style="color:var(--olive);font-size:13px">trained for Jolpai</small></h3><span class="size">2.8 MB · LSTM · offline</span></div></div>
           <div class="mdemo" aria-hidden="true"><div class="sent"></div><div class="flow"><span>sentence</span><span>→</span><span class="chip">Banglish model</span><span>→</span><span>next word</span></div><div class="preds"></div></div>
           <ul>
+            <li>Trained for Jolpai on <b>4.1 million words</b> of real Banglish.</li>
             <li>Bangla in <b>English letters</b> on the English keyboard: <code>valob</code> → valobashi, in your own spelling (<code>valo</code> = <code>bhalo</code>).</li>
             <li><b>Next Banglish word</b> in the top 3 <b>25.5%</b> of the time (there was none before).</li>
             <li>Banglish is <b>never "corrected" into English</b>: 21% → <b>6%</b> of words changed.</li>
