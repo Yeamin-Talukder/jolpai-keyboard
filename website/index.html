@@ -1366,64 +1366,105 @@
   @media (max-width: 980px) { .models, .how { grid-template-columns: 1fr; } }
 
   /* ---- how a suggestion is ranked: three sources add up, and the rows change places */
-  .section-head .rank-line { max-width: 24em; margin: 0 auto; font-size: clamp(20px, 2.3vw, 27px) !important; line-height: 1.45; color: var(--text) !important; text-wrap: balance; }
-  .rank { --c-dict: #71805a; --c-ai: #b5c94a; --c-you: #f4f1df; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
-  .rank-src { display: grid; gap: 10px; }
-  .rank-src button { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; width: 100%; padding: 16px 18px; text-align: left;
+  .rank { --c-dict: #71805a; --c-ai: #b5c94a; --c-you: #f4f1df; --rh: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 44px; align-items: center; }
+  .rank-head .kicker { margin: 0 0 12px; text-transform: uppercase; }
+  .rank-head h2 { margin: 0 0 8px; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.1; }
+  .rank-line { margin: 0 0 18px; font-size: 18px; line-height: 1.5; color: var(--muted); }
+  .rank-src { display: grid; gap: 8px; }
+  .rank-src button { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; width: 100%; padding: 10px 14px; text-align: left;
     font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; transition: border-color .3s, background .3s; }
   .rank-src button:hover { border-color: var(--line-2); }
   .rank-src button:focus-visible, .rank-ex button:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
   .rank-src .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--c); transition: background .3s, box-shadow .3s; box-shadow: inset 0 0 0 2px var(--c); }
-  .rank-src b { font-size: 19px; line-height: 1.3; }
-  .rank-src small { grid-column: 2 / -1; font-size: 15.5px; line-height: 1.5; color: var(--muted); }
+  .rank-src b { font-size: 17px; line-height: 1.3; }
+  .rank-src small { grid-column: 2 / -1; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
   .rank-src .sw { width: 34px; height: 20px; border-radius: 99px; background: var(--c); position: relative; transition: background .3s; }
   .rank-src .sw::after { content: ""; position: absolute; top: 3px; left: 17px; width: 14px; height: 14px; border-radius: 50%; background: #14180e; transition: left .3s, background .3s; }
   .rank-src [aria-pressed="false"] .dot { background: transparent; }
   .rank-src [aria-pressed="false"] .sw { background: rgba(238, 242, 226, .16); }
   .rank-src [aria-pressed="false"] .sw::after { left: 3px; background: var(--muted); }
   .rank-src .now { border-color: var(--c); background: var(--card-2); }
-  .rank-board { background: var(--card); border: 1px solid var(--line-2); border-radius: 24px; padding: 24px; box-shadow: 0 40px 80px -50px #000; }
-  .rank-ex { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .rank-ex button { font: inherit; font-size: 15px; padding: 5px 14px; border-radius: 99px; color: var(--muted); background: transparent; border: 1px solid var(--line-2); cursor: pointer; transition: color .2s, background .2s; }
+  .rank-board { background: var(--card); border: 1px solid var(--line-2); border-radius: 20px; padding: 18px 20px; box-shadow: 0 40px 80px -50px #000; }
+  .rank-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .rank-ex { display: flex; gap: 6px; }
+  .rank-ex button { font: inherit; font-size: 14px; white-space: nowrap; padding: 3px 11px; border-radius: 99px; color: var(--muted); background: transparent; border: 1px solid var(--line-2); cursor: pointer; transition: color .2s, background .2s; }
   .rank-ex [aria-pressed="true"] { color: #18200b; background: var(--olive); border-color: var(--olive); font-weight: 600; }
-  .rank-sent { min-height: 44px; font-size: 27px; font-weight: 600; line-height: 1.6; color: var(--cream); }
+  .rank-sent { min-height: 40px; white-space: nowrap; font-size: 24px; font-weight: 600; line-height: 1.6; color: var(--cream); }
   .rank-sent i { display: inline-block; width: 2px; height: 26px; margin-left: 7px; vertical-align: -4px; background: var(--olive); animation: mblink 1s steps(1) infinite; }
-  .rank-rows { position: relative; height: 230px; margin: 12px 0 18px; overflow: hidden; }
-  .rank-row { position: absolute; inset: 0 0 auto; height: 46px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center;
-    transform: translateY(calc(var(--at) * 46px)); transition: transform .75s cubic-bezier(.3, 1.25, .5, 1), opacity .35s; }
+  .rank-rows { position: relative; height: calc(var(--rh) * 5); margin: 6px 0 12px; overflow: hidden; }
+  .rank-row { position: absolute; inset: 0 0 auto; height: var(--rh); display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; align-items: center;
+    transform: translateY(calc(var(--at) * var(--rh))); transition: transform .75s cubic-bezier(.3, 1.25, .5, 1), opacity .35s; }
   .rank-row.out { opacity: 0; }
-  .rank-row b { font-size: 19px; font-weight: 600; white-space: nowrap; color: var(--muted); transition: color .3s; }
+  .rank-row b { font-size: 18px; font-weight: 600; white-space: nowrap; color: var(--muted); transition: color .3s; }
   .rank-row.first b { color: var(--olive); }
-  .rank-bar { display: flex; height: 16px; border-radius: 6px; overflow: hidden; background: rgba(238, 242, 226, .06); }
+  .rank-bar { display: flex; height: 14px; border-radius: 6px; overflow: hidden; background: rgba(238, 242, 226, .06); }
   .rank-bar span { width: 0; transition: width .75s cubic-bezier(.2, .8, .2, 1); }
   .rank-bar .d { background: var(--c-dict); } .rank-bar .a { background: var(--c-ai); } .rank-bar .y { background: var(--c-you); }
-  .rank-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 7px; border-radius: 14px; background: #1b1e16; font-size: 19px; font-weight: 600; text-align: center; }
-  .rank-strip span { padding: 7px 4px; border-radius: 9px; white-space: nowrap; color: #eef0e4; }
+  .rank-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px; border-radius: 12px; background: #1b1e16; font-size: 18px; font-weight: 600; text-align: center; }
+  .rank-strip span { padding: 4px; border-radius: 9px; white-space: nowrap; color: #eef0e4; }
   .rank-strip span:first-child { background: var(--olive); color: #18200b; }
   .rank-strip .rk-pop { animation: rankPop .5s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes rankPop { from { transform: translateY(-14px) scale(.8); opacity: 0; } }
-  .rank-note { text-wrap: balance; margin: 22px auto 0; max-width: 46em; text-align: center; color: var(--muted); font-size: 15px; }
-  .rank-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 44px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-  .rank-nums li { padding: 24px 22px; }
-  .rank-nums li + li { border-left: 1px solid var(--line); }
-  .rank-nums b { display: block; font-family: var(--serif); font-size: clamp(30px, 3.3vw, 42px); font-weight: 600; line-height: 1.15; color: var(--olive); white-space: nowrap; }
-  .rank-nums span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  .rank-nums { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px 28px; margin: 24px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--line-2); }
+  .rank-nums li { display: flex; align-items: center; gap: 12px; }
+  .rank-nums b { font-family: var(--serif); font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--olive); white-space: nowrap; }
+  .rank-nums li:nth-child(3n + 1) span { max-width: 8em; }
+  .rank-nums span { max-width: 13em; font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+  .rank-note { margin: 12px 0 0; color: var(--dim); font-size: 13.5px; line-height: 1.5; }
   @media (max-width: 980px) {
-    .rank-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .rank-nums li { padding: 18px 14px; }
-    .rank-nums li:nth-child(3) { border-left: 0; }
-    .rank-nums li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .rank { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 620px; margin: 0 auto; }
+    .rank-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 620px; margin: 16px auto 0; }
+    .rank-note { max-width: 620px; margin: 10px auto 0; }
   }
-  @media (max-width: 980px) { .rank { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 620px; margin: 0 auto; } }
   @media (max-width: 720px) {
-    .rank-board { padding: 18px 16px; border-radius: 20px; }
-    .rank-src button { padding: 12px 14px; }
-    .rank-src small { font-size: 14.5px; }
-    .rank-row { grid-template-columns: 74px minmax(0, 1fr); gap: 10px; }
-    .rank-row b, .rank-strip { font-size: 17px; }
-    .rank-sent { font-size: 24px; }
+    /* one screen on a phone: the sources become three switches, with a line about the one at work */
+    .rank { --rh: 34px; }
+    .rank-rows { height: calc(var(--rh) * 4); }
+    .rank-head .kicker { display: none; }
+    .rank-head h2 { font-size: 30px; margin-bottom: 4px; }
+    .rank-line { font-size: 15.5px; line-height: 1.4; margin-bottom: 12px; }
+    .rank-src { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 44px; }
+    .rank-src button { display: flex; justify-content: center; gap: 7px; min-height: 44px; padding: 6px 4px; border-radius: 12px; }
+    .rank-src b { font-size: 14px; white-space: nowrap; }
+    .rank-src .sw { display: none; }
+    .rank-src .dot { flex: none; width: 11px; height: 11px; }
+    .rank-src [aria-pressed="false"] b { color: var(--muted); }
+    .rank-src small { grid-area: auto; position: absolute; left: 2px; right: 2px; bottom: 0; height: 38px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .rank-src .now small, .rank-src:not(:has(.now)) [data-src="y"] small { opacity: 1; }
+    .rank-board { padding: 10px 14px 12px; border-radius: 16px; }
+    .rank-sent { font-size: 20px; }
+    .rank-ex button { font-size: 13px; padding: 4px 9px; }
+    .rank-row { grid-template-columns: 62px minmax(0, 1fr); gap: 10px; }
+    .rank-row b, .rank-strip { font-size: 16px; }
+    .rank-bar { height: 12px; }
+    .rank-nums { gap: 8px 12px; padding-top: 12px; }
+    .rank-nums li { display: block; }
+    .rank-nums li span, .rank-nums li:nth-child(3n + 1) span { display: block; max-width: none; }
+    .rank-nums b { font-size: 20px; }
+    .rank-nums span { font-size: 12.5px; line-height: 1.3; }
+    .rank-note { font-size: 12.5px; }
   }
   @media (prefers-reduced-motion: reduce) { .rank *, .rank *::after { animation: none !important; transition: none !important; } }
+
+  /* ---- spacing: one scale for every section */
+  section { padding: 56px 0; }
+  .section-head { max-width: 860px; margin-bottom: 28px; }
+  .section-head h2 { text-wrap: balance; }
+  .section-head p { max-width: 760px; margin-left: auto; margin-right: auto; text-wrap: balance; }
+  .section-head .kicker { width: fit-content; }
+  h3.ghead { display: block; margin: 22px 0 10px; font-size: 17px; color: var(--olive); }
+  .section-head .kicker { margin-bottom: 12px; }
+  .final { padding: 56px 0; }
+  footer { padding: 28px 0 32px; }
+  #suggestions { padding: 40px 0; }
+  @media (max-width: 720px) {
+    section, .final { padding: 36px 0; }
+    .section-head { margin-bottom: 20px; }
+    #suggestions { padding: 24px 0; }
+  }
+  @media (min-width: 981px) { .hero { padding: clamp(18px, 3.2vh, 40px) 0; } }
+  @media (max-width: 980px) { .hero { padding: 36px 0 32px; } }
+  @media (max-width: 720px) { .hero { padding: 24px 0 28px; } }
 
 </style>
 </head>
@@ -1565,35 +1606,37 @@
   <!-- How suggestions are ranked -->
   <section id="suggestions" aria-labelledby="rank-title">
     <div class="wrap">
-      <div class="section-head reveal">
+      <div class="rank reveal" id="rank">
+        <div class="rank-side">
+        <div class="rank-head">
         <p class="kicker">Smart suggestions</p>
         <h2 id="rank-title">Dictionary + AI + you</h2>
         <p class="rank-line">Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word.</p>
-      </div>
-      <div class="rank reveal" id="rank">
+        </div>
         <div class="rank-src" role="group" aria-label="Turn each source on or off">
           <button type="button" data-src="d" aria-pressed="true" style="--c:var(--c-dict)"><span class="dot" aria-hidden="true"></span><b>Dictionary</b><span class="sw" aria-hidden="true"></span><small>Knows real words, how common they are and which ones often go together.</small></button>
           <button type="button" data-src="a" aria-pressed="true" style="--c:var(--c-ai)"><span class="dot" aria-hidden="true"></span><b>On-device AI</b><span class="sw" aria-hidden="true"></span><small>Reads your sentence and finds the words that fit it.</small></button>
           <button type="button" data-src="y" aria-pressed="true" style="--c:var(--c-you)"><span class="dot" aria-hidden="true"></span><b>Your typing</b><span class="sw" aria-hidden="true"></span><small>Learns your words and phrases, so suggestions fit you better the more you type. It stays on your phone.</small></button>
         </div>
+        </div>
         <div class="rank-board">
-          <div class="rank-ex" id="rankEx" role="group" aria-label="Example sentence" lang="bn"></div>
+          <div class="rank-top"><div class="rank-sent" id="rankSent" aria-hidden="true" lang="bn"></div>
+            <div class="rank-ex" id="rankEx" role="group" aria-label="Example sentence" lang="bn"></div>
+          </div>
           <div aria-hidden="true" lang="bn">
-            <div class="rank-sent" id="rankSent"></div>
             <div class="rank-rows" id="rankRows"></div>
             <div class="rank-strip" id="rankStrip"></div>
           </div>
           <p class="sr-only" id="rankSay" aria-live="polite"></p>
         </div>
       </div>
-      <p class="rank-note">Tap a source to turn it off and watch the words change places. Everything happens on your phone.</p>
       <ul class="rank-nums reveal">
         <li><b>159,000+</b><span>Bangla words in the dictionary</span></li>
         <li><b>3</b><span>on-device AI models: বাংলা, Banglish and English</span></li>
         <li><b>Nearly 3×</b><span>better Bangla next-word suggestions with AI</span></li>
         <li><b>0</b><span>servers needed for suggestions</span></li>
       </ul>
-      <p class="rank-note">The right Bangla word is among the top 3 suggestions 22.7% of the time, up from 7.7% with word lists alone, on held-out chat text.</p>
+      <p class="rank-note">Tap a source to turn it off and watch the words change places. <span>The right Bangla word is among the top 3 suggestions 22.7% of the time, up from 7.7% with word lists alone, on held-out chat text.</span></p>
     </div>
   </section>
 
@@ -1722,10 +1765,6 @@
         <h2 id="g-title">Gestures that make typing faster</h2>
         <p>Slide, hold and swipe instead of hunting for buttons. Most are on from the start, and the app has a <b>Learn gestures</b> page with animated lessons and a practice pad. Make your own in <b>Custom gestures</b>: swipes, holds and double-taps on Space, comma, full stop, Shift, Backspace or the top bar can run an action or insert your own text, like <code>@gmail.com</code>.</p>
       </div>
-      <h3 class="ghead reveal">Letters</h3>
-      <div class="grid">
-        <article class="card reveal"><h3>Hold a key</h3><p><b>Press and hold any letter.</b></p><p>Extra characters pop up: accents, symbols and Bangla marks. Slide to one and let go.</p></article>
-      </div>
       <h3 class="ghead reveal">Space bar</h3>
       <div class="grid">
         <article class="card reveal"><h3>Slide to move the cursor</h3><p><b>Slide left or right along the space bar.</b></p><p>The cursor moves one character at a time.</p></article>
@@ -1750,8 +1789,9 @@
         <article class="card reveal"><h3>Close a panel</h3><p><b>Swipe down on the emoji, clipboard, translate or check panel.</b></p><p>The panel closes and the keys come back.</p></article>
         <article class="card reveal"><h3>Shrink the voice bar</h3><p><b>While voice typing, swipe the voice bar left or right.</b></p><p>It becomes a small floating pill you can move out of the way.</p></article>
       </div>
-      <h3 class="ghead reveal">Enter key</h3>
+      <h3 class="ghead reveal">Letters and Enter</h3>
       <div class="grid">
+        <article class="card reveal"><h3>Hold a key</h3><p><b>Press and hold any letter.</b></p><p>Extra characters pop up: accents, symbols and Bangla marks. Slide to one and let go.</p></article>
         <article class="card reveal"><h3>Hold Enter for a shortcut<span class="gtag">Optional</span></h3><p><b>Press and hold Enter.</b></p><p>Opens emoji, or any shortcut you pick in Custom gestures (clipboard, voice, GIFs …). You choose how long to hold.</p></article>
         <article class="card reveal"><h3>Hold Enter and slide<span class="gtag">Optional</span></h3><p><b>Hold Enter, then slide sideways or up and down.</b></p><p>Selects text from the cursor, a letter at a time, or whole lines.</p></article>
       </div>

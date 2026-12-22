@@ -424,6 +424,19 @@
   }
   .hero { text-align: left; }
   .feat code, .bn-qa code, details code { font-family: var(--mono); font-size: .92em; color: var(--text); }
+
+  /* ---- spacing: the same scale as the home page */
+  section:not(.hero) { padding: 56px 0; }
+  .head { margin-bottom: 28px; text-wrap: balance; }
+  .head h2 { margin: 12px 0 10px; }
+  .step { padding-bottom: 18px; }
+  .step:last-child { padding-bottom: 0; }
+  footer { padding: 24px 0 32px; }
+  @media (max-width: 680px) {
+    section:not(.hero) { padding: 36px 0; }
+    .head { margin-bottom: 20px; }
+    .hero { padding: 24px 0 28px; }
+  }
 </style>
 </head>
 <body>

@@ -699,6 +699,19 @@
     .track { flex-wrap: wrap; width: auto; }
     .track span:nth-child(n + 17) { display: none; }
   }
+
+  /* ---- spacing: the same scale as the home page */
+  section:not(.hero) { padding: 56px 0; }
+  .head { margin-bottom: 28px; text-wrap: balance; }
+  .head h2 { margin: 12px 0 10px; }
+  .step { padding-bottom: 18px; }
+  .step:last-child { padding-bottom: 0; }
+  footer { padding: 24px 0 32px; }
+  @media (max-width: 680px) {
+    section:not(.hero) { padding: 36px 0; }
+    .head { margin-bottom: 20px; }
+    .hero { padding: 24px 0 28px; }
+  }
 </style>
 </head>
 <body>
