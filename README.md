@@ -196,7 +196,7 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 | **Bangla digits & punctuation** | Hold a digit for ০–৯; two spaces type `।` in Bangla and `. ` in English. |
 
 ### 🧠 Smart suggestions (on-device)
-**Dictionary + AI + you.** Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. [See it work](https://yeamin-talukder.github.io/jolpai-keyboard/#suggestions).
+**Dictionary + AI + you.** Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. **The more you type, the better it fits you:** Jolpai learns your words, your phrases and your Avro picks. [See it work](https://yeamin-talukder.github.io/jolpai-keyboard/#suggestions).
 
 | **159,000+** | **3** | **Nearly 3×** | **0** |
 |:---:|:---:|:---:|:---:|
@@ -597,7 +597,7 @@ sentence to suggest the next word, rank suggestions, fix typos and help Avro pic
 and Banglish models were trained for Jolpai. Nothing is sent to a server.
 
 **How does Jolpai choose which word to suggest?**
-Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. The dictionary knows real words and how common they are, the AI reads your sentence to find the words that fit, and your typing history brings up the words you use. All of it happens on your device.
+Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. The dictionary knows real words and how common they are, the AI reads your sentence to find the words that fit, and your typing history brings up the words you use. The more you type, the better it fits you: Jolpai learns your words, your phrases and your Avro picks. All of it happens on your device.
 
 **Which Bangla keyboard has the best design?**
 Jolpai is built for a clean, modern look: centred Bangla vowel signs without dotted circles, Material You
