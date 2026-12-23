@@ -167,7 +167,8 @@ int main(int argc, char** argv) {
         std::printf("-- Bijoy-style, %s text box\n", p.name);
         expect("vowel signs and reph", p.box, "djgN jmDA ", L"ক্ষি কর্মী ");
         expect("o-kar", p.box, "cjf ", L"কো ");
-        expect("backspace in a word", p.box, "jf<", L"ক");
+        // Ended with a space: a plain text box doesn't report a word that is still being typed.
+        expect("backspace in a word", p.box, "jf< ", L"ক ");
         expect("comma ends the word", p.box, "jf,", L"কা,");
     }
 

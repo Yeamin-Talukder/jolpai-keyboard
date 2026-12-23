@@ -149,7 +149,8 @@ This makes `desktop/windows/dist/Jolpai` and `dist/Jolpai-<version>-Setup.exe`. 
 `./gradlew :desktop-engine:linkReleaseSharedMingwX64`.
 
 `desktop\windows\test.ps1`, in an administrator PowerShell on a test computer, checks the engine,
-registers Jolpai, types in a 64-bit and a 32-bit program, and removes it again. The **Windows**
+registers Jolpai, types in a 64-bit and a 32-bit program, and removes it again;
+`test-installer.ps1` does the same with the installer. The **Windows**
 workflow on GitHub does all of this for each change and keeps the installer as an artifact.
 
 ### Not done yet

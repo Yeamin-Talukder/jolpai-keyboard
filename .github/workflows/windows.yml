@@ -58,6 +58,10 @@ jobs:
       - name: Type with it
         shell: pwsh
         run: desktop\windows\test.ps1
+      - name: Install, type and uninstall
+        if: success() || failure()
+        shell: pwsh
+        run: desktop\windows\test-installer.ps1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
