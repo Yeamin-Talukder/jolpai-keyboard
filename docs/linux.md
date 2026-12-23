@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="images/banner.png" alt="Jolpai Keyboard: free AI Bangla keyboard for Android and Mac; Windows and Linux coming soon" width="100%">
+<img src="images/banner.png" alt="Jolpai Keyboard: free AI Bangla keyboard for Android, Mac and Windows; Linux coming soon" width="100%">
 
 <p align="center">
 <a href="../README.md"><img src="https://img.shields.io/badge/Android-30363d?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
 <a href="../docs/mac.md"><img src="https://img.shields.io/badge/Mac-30363d?style=for-the-badge&logo=apple&logoColor=white" alt="Mac"></a>
-<a href="../docs/windows.md"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20soon-30363d?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows (coming soon)"></a>
+<a href="../docs/windows.md"><img src="https://img.shields.io/badge/Windows-30363d?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows"></a>
 <a href="../docs/linux.md"><img src="https://img.shields.io/badge/Linux%20%C2%B7%20soon-B5C94A?style=for-the-badge&logo=linux&logoColor=18200b" alt="Linux (coming soon) (this page)"></a>
 </p>
 
@@ -15,7 +15,7 @@
 **Bijoy-style** layout in Unicode, ranked by Jolpai's own on-device Bangla AI model, in every app on your computer.
 
 [![Watch releases on GitHub](https://img.shields.io/badge/Get%20notified-Watch%20releases-30363d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/subscription)
-[![Jolpai for Windows and Linux website](https://img.shields.io/badge/Website-Linux%20page-B5C94A?style=for-the-badge)](https://yeamin-talukder.github.io/jolpai-keyboard/pc/)
+[![Jolpai website](https://img.shields.io/badge/Website-Jolpai-B5C94A?style=for-the-badge)](https://yeamin-talukder.github.io/jolpai-keyboard/)
 
 </div>
 
@@ -35,6 +35,7 @@ It is planned for the IBus and Fcitx5 input frameworks used by Ubuntu, Fedora an
 
 - **Android phones and tablets:** [Jolpai Keyboard](../README.md), with Avro, জাতীয়, প্রভাত, English and Banglish, and its own English, Bangla and Banglish AI models.
 - **Mac:** [Jolpai for Mac](mac.md), with Avro phonetic and Bijoy-style.
+- **Windows:** [Jolpai for Windows](windows.md) (test release), with the same two keyboards.
 
 ## When will it be ready?
 

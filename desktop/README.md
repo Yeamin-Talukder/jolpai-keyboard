@@ -1,6 +1,6 @@
 # Jolpai for desktop
 
-Jolpai's Bangla keyboard for computers: **macOS**, and **Windows** (not released yet). It types Bangla in every app
+Jolpai's Bangla keyboard for computers: **macOS**, and **Windows** ([test release](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/windows-v0.1.0)). It types Bangla in every app
 as two keyboards in the input menu, **Jolpai Avro** and **Jolpai Bijoy-style**. Keep both and switch
 with Control-Space or 🌐, or keep one (Keyboards page of the Jolpai window):
 

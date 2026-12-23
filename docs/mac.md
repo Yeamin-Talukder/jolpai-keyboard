@@ -5,7 +5,7 @@
 <p align="center">
 <a href="../README.md"><img src="https://img.shields.io/badge/Android-30363d?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
 <a href="../docs/mac.md"><img src="https://img.shields.io/badge/Mac-B5C94A?style=for-the-badge&logo=apple&logoColor=18200b" alt="Mac (this page)"></a>
-<a href="../docs/windows.md"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20soon-30363d?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows (coming soon)"></a>
+<a href="../docs/windows.md"><img src="https://img.shields.io/badge/Windows-30363d?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows"></a>
 <a href="../docs/linux.md"><img src="https://img.shields.io/badge/Linux%20%C2%B7%20soon-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux (coming soon)"></a>
 </p>
 
