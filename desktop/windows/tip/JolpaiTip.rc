@@ -1,0 +1,9 @@
+#include <windows.h>
+
+// The icons in the taskbar's list of keyboards (their numbers are in Module.cpp)
+101 ICON "../resources/Avro.ico"
+102 ICON "../resources/Bijoy.ico"
+
+#define JOLPAI_FILE "JolpaiTip.dll"
+#define JOLPAI_WHAT "Jolpai Keyboard input method"
+#include "../common/version.rc.h"

@@ -1,6 +1,6 @@
 # Jolpai for desktop
 
-Jolpai's Bangla keyboard for computers, starting with **macOS**. It types Bangla in every app
+Jolpai's Bangla keyboard for computers: **macOS**, and **Windows** (not released yet). It types Bangla in every app
 as two keyboards in the input menu, **Jolpai Avro** and **Jolpai Bijoy-style**. Keep both and switch
 with Control-Space or 🌐, or keep one (Keyboards page of the Jolpai window):
 
@@ -27,10 +27,12 @@ engine-platform/     files, locks and clock for each platform (JVM for Android, 
 bangla-engine/       Avro rules, National and Bijoy composers         } shared with Android:
 suggestion-engine/   dictionary, next words, Bangla AI model, history } sources stay in src/main
 desktop/engine/      MacEngine: the small API the desktop apps call, and the learned-words file
+                     TypingSession: the typing rules of the Windows keyboard
 desktop/macos/       the macOS input method (Swift, InputMethodKit)
+desktop/windows/     the Windows input method (C++, Text Services Framework)
 ```
 
-The engine modules build for Android (the JVM) and for macOS (`macosArm64`, `macosX64`). Their
+The engine modules build for Android (the JVM), macOS (`macosArm64`, `macosX64`) and Windows (`mingwX64`). Their
 tests run on the JVM (`./gradlew test`, which runs each module's `jvmTest`).
 
 ## macOS
@@ -112,7 +114,50 @@ is not signed with an Apple Developer ID, so the first time macOS blocks it: the
 System Settings → Privacy & Security and click **Open Anyway**. Signing with a Developer ID
 (`SIGN_IDENTITY` in build.sh) and notarizing would remove that step.
 
-## Windows and Linux
+## Windows
 
-Planned: the same engine with a Text Services Framework layer on Windows and Fcitx5 / IBus on
-Linux.
+For Windows 10 (version 1607 or later) and 11, 64-bit Intel and AMD computers.
+
+```
+desktop/windows/tip/        JolpaiTip.dll: the input method Windows loads into every app (64- and 32-bit)
+desktop/windows/app/        Jolpai.exe: runs the engine once for all apps, and the Jolpai window
+desktop/windows/common/     what the two share: identities and the pipe between them
+desktop/windows/installer/  the installer (Inno Setup)
+desktop/windows/tests/      types in real text boxes on Windows and checks what arrives
+```
+
+Windows loads an input method into every app, so `JolpaiTip.dll` is small: it sends each key to
+`Jolpai.exe` over a named pipe that only the signed-in user's programs can open, and makes the
+change to the text that comes back. The typing rules are in `TypingSession.kt`, tested with the
+rest of the engine. If `Jolpai.exe` doesn't answer within 0.7 seconds, keys go to the app as they are.
+
+The keys are the same as on the Mac (see [Typing](#typing)), laid out as on a US keyboard whatever
+layout Windows has. In password boxes keys are typed as they are and never reach the engine.
+Settings are in `HKEY_CURRENT_USER\Software\Jolpai`; learned words in `%LOCALAPPDATA%\Jolpai\learned.tsv`.
+
+### Building
+
+On Windows, with Visual Studio 2022 ("Desktop development with C++"), a JDK, and
+[Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer:
+
+```powershell
+desktop\windows\build.ps1
+```
+
+This makes `desktop/windows/dist/Jolpai` and `dist/Jolpai-<version>-Setup.exe`. The version is in
+`desktop/windows/CMakeLists.txt`. The engine alone (`JolpaiEngine.dll`) also builds on a Mac or Linux:
+`./gradlew :desktop-engine:linkReleaseSharedMingwX64`.
+
+`desktop\windows\test.ps1`, in an administrator PowerShell on a test computer, checks the engine,
+registers Jolpai, types in a 64-bit and a 32-bit program, and removes it again. The **Windows**
+workflow on GitHub does all of this for each change and keeps the installer as an artifact.
+
+### Not done yet
+
+- The installer isn't signed, so Windows SmartScreen warns about it ("More info → Run anyway").
+- Windows on ARM needs its own build of the input method; the installer doesn't offer itself there.
+- An update replaces files that apps have open at the next restart.
+
+## Linux
+
+Planned: the same engine with Fcitx5 / IBus.

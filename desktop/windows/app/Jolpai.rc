@@ -1,0 +1,7 @@
+#include <windows.h>
+
+1 ICON "../resources/Jolpai.ico"
+
+#define JOLPAI_FILE "Jolpai.exe"
+#define JOLPAI_WHAT "Jolpai Keyboard"
+#include "../common/version.rc.h"

@@ -12,3 +12,4 @@ build/
 *.jks
 keystore.properties
 /desktop/macos/dist/
+/desktop/windows/dist/

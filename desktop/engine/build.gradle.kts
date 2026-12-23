@@ -2,9 +2,10 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.tasks.FatFrameworkTask
 
-// The engine of Jolpai for Mac: the Android keyboard's Bangla engines behind a small API,
-// built as JolpaiKit.framework for the Swift app in desktop/macos. The JVM target is only for
-// the tests, which run on the same code.
+// The engine of the desktop keyboards: the Android keyboard's Bangla engines behind a small API,
+// built as JolpaiKit.framework for the Swift app in desktop/macos and as JolpaiEngine.dll for the
+// C++ app in desktop/windows (Gradle task linkReleaseSharedMingwX64, which works on any computer).
+// The JVM target is only for the tests, which run on the same code.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
@@ -17,6 +18,7 @@ kotlin {
             isStatic = true
         }
     }
+    mingwX64 { binaries.sharedLib { baseName = "JolpaiEngine" } }
 
     sourceSets {
         commonMain.dependencies {

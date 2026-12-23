@@ -9,6 +9,7 @@ kotlin {
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
     macosArm64()
     macosX64()
+    mingwX64()
 
     sourceSets {
         commonMain {
