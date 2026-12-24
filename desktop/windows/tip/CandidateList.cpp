@@ -10,7 +10,7 @@
 namespace {
 
 constexpr wchar_t kClass[] = L"JolpaiCandidateList";
-constexpr int kMaxRows = 9;
+constexpr int kMaxRows = 9; // the number keys rely on it: LIST_ROWS in TypingSession.kt
 constexpr DWORD kCornerPreference = 33; // DWMWA_WINDOW_CORNER_PREFERENCE, Windows 11
 constexpr int kRoundSmall = 3;
 

@@ -495,7 +495,7 @@ void JolpaiWindow::welcomePage() {
     const struct { const wchar_t *head, *body; } tips[] = {
         {L"Pick a keyboard", L"Jolpai Avro or Jolpai Bijoy-style, with Windows + Space."},
         {L"Type", L"Avro: Bangla in English letters. Bijoy-style: the classic Bijoy keys."},
-        {L"Choose", L"Space types the first choice. ↑ and ↓ pick another, Esc keeps English."},
+        {L"Choose", L"Space types the first choice. ↑ ↓ or a number pick another, Esc keeps English."},
     };
     const float w = (kContent - 24) / 3;
     for (int i = 0; i < 3; i++) {

@@ -87,6 +87,7 @@ Security → Open Anyway).
 | Space | types the highlighted choice and a space |
 | Return | types the highlighted choice |
 | ↓ ↑ or Tab / ⇧Tab | pick another choice; a click on a choice types it |
+| 1 to 9 | type the choice with that number in the list |
 | Esc | types the Roman letters as they are (English words, names) |
 | Delete | removes the last letter of the word |
 

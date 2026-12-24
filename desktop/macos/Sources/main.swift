@@ -17,6 +17,15 @@ if CommandLine.arguments.contains("--selftest") {
         let r = engine.avro(term: term, textBefore: before)
         print("avro \(term) → \(r.selectedText)   [\(r.candidates.prefix(5).joined(separator: ", "))]")
     }
+    // Number keys: typed word, choices, highlighted one, key → the choice picked (nil: the key is typed).
+    let numberKeys: [(String, Int, Int, Character, Int?)] = [
+        ("kotha", 5, 0, "1", 0), ("kotha", 5, 0, "5", 4), ("kotha", 5, 0, "6", nil), ("kotha", 5, 0, "0", nil),
+        ("kotha", 12, 11, "1", 3), ("kotha", 12, 11, "9", 11), ("12", 1, 0, "1", nil), ("kotha", 5, 0, "!", nil),
+    ]
+    let numbersRight = numberKeys.allSatisfy { typed, count, selected, key, want in
+        CandidatePanel.choice(forKey: key, typed: typed, count: count, selected: selected) == want
+    }
+    print("number keys: \(numbersRight ? "ok" : "WRONG")")
     var text = ""
     for key in "djYs" {
         if let edit = engine.bijoy(textBefore: text, key: String(key)) {
@@ -26,7 +35,7 @@ if CommandLine.arguments.contains("--selftest") {
     }
     print("bijoy djYs → \(text)")
     print("next after আমি: \(engine.nextWords(textBefore: "আমি ", limit: 3).joined(separator: ", "))")
-    exit(engine.isReady ? 0 : 1)
+    exit(engine.isReady && numbersRight ? 0 : 1)
 }
 
 // `Jolpai --snapshot <folder>`: draws each page of the Jolpai window to a PNG (for checking the

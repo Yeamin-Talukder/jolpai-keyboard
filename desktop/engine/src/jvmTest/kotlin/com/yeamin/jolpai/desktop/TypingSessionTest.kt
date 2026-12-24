@@ -112,6 +112,35 @@ class TypingSessionTest {
         assertEquals("১২৩ ", text)
     }
 
+    @Test fun numberKeysTypeThatChoice() {
+        type("avro", "kotha")
+        val want = last.choices[1]
+        press("avro", "2")
+        assertEquals(want, text)
+        assertEquals("", composing)
+        assertFalse(session.isComposing)
+        type("avro", "kotha") // and it is learned, as any pick
+        assertEquals(want, composing)
+    }
+
+    @Test fun numberKeysFollowTheRowsOnScreen() {
+        type("avro", "kotha")
+        val choices = last.choices
+        press("avro", "up") // wraps to the last choice, which may scroll the list
+        val first = maxOf(0, last.selected - 8)
+        press("avro", "1")
+        assertEquals(choices[first], text)
+    }
+
+    @Test fun numbersWithoutAChoiceAreTyped() {
+        type("avro", "ami0 ")
+        assertTrue(text, text.endsWith("০ "))
+        text = ""
+        session.showChoices = false // no numbers on screen to pick by
+        type("avro", "ami1 ")
+        assertTrue(text, text.endsWith("১ "))
+    }
+
     @Test fun keysOutsideAWordAreTheApps() {
         for (key in listOf("space", "back", "enter", "esc", "up", "down", "tab", "backtab")) {
             assertFalse(key, session.key("avro", key, "").handled)

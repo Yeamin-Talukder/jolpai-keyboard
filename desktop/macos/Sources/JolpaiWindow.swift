@@ -451,7 +451,7 @@ private struct WelcomePage: View {
         HStack(alignment: .top, spacing: 14) {
             tip("menubar.arrow.down.rectangle", JolpaiPage.typing.tint, "Pick a keyboard", "Jolpai Avro or Jolpai Bijoy-style, from the input menu in the menu bar.")
             tip("keyboard", JolpaiPage.avro.tint, "Type", "Avro: Bangla in English letters. Bijoy-style: the classic Bijoy key arrangement.")
-            tip("list.bullet", JolpaiPage.bijoy.tint, "Choose", "Avro shows choices: Space types the first, ↑ ↓ pick another, Esc keeps English.")
+            tip("list.bullet", JolpaiPage.bijoy.tint, "Choose", "Avro shows choices: Space types the first, ↑ ↓ or a number pick another, Esc keeps English.")
         }
         .rise(3)
 

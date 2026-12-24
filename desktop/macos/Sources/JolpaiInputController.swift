@@ -8,7 +8,8 @@ import JolpaiKit
 ///
 /// - Avro: Roman letters collect into a word, shown converted and underlined in the text with
 ///   the dictionary's choices in a list below it. Space or Return types the highlighted choice;
-///   ↑ ↓ (or Tab) pick another, Esc types the Roman letters as they are.
+///   ↑ ↓ (or Tab) pick another, 1 to 9 type the choice with that number, Esc types the Roman
+///   letters as they are.
 /// - Bijoy: each key types its Bangla letter (see `BijoyComposer` in the engine). The word is
 ///   built in place, like Avro's, so ি ে ৈ typed before their letter and reph typed after it are
 ///   put in the right order in every app (browsers too), then typed when the word ends.
@@ -141,6 +142,11 @@ final class JolpaiInputController: IMKInputController {
             return false
         default:
             if let c = Self.romanCharacter(event) {
+                if listShown, let index = CandidatePanel.choice(forKey: c, typed: roman, count: choices.count, selected: selected) {
+                    selected = index
+                    commitWord(client)
+                    return true
+                }
                 roman.append(c)
                 update(client)
                 return true
@@ -256,6 +262,11 @@ final class JolpaiInputController: IMKInputController {
         showWord(client)
     }
 
+    /// One choice that is just the letters typed (punctuation, a number) needs no list.
+    private var listShown: Bool {
+        settings.showChoices && !(choices.count == 1 && choices[0] == roman)
+    }
+
     private func showWord(_ client: IMKTextInput & NSObjectProtocol) {
         let text = choices[selected]
         let marked = NSAttributedString(string: text, attributes: [
@@ -264,8 +275,7 @@ final class JolpaiInputController: IMKInputController {
         ])
         client.setMarkedText(marked, selectionRange: NSRange(location: (text as NSString).length, length: 0),
                              replacementRange: NSRange(location: NSNotFound, length: 0))
-        // One choice that is just the letters typed (punctuation, a number) needs no list.
-        if !settings.showChoices || (choices.count == 1 && choices[0] == roman) {
+        if !listShown {
             CandidatePanel.shared.hide()
             return
         }

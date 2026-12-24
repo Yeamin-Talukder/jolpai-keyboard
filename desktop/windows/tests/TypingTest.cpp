@@ -147,6 +147,8 @@ int main(int argc, char** argv) {
         expect("backspace to nothing", p.box, "am<<", L"");
         expect("Esc keeps the letters", p.box, "Dhaka!", L"Dhaka");
         expect("an arrow finishes the word", p.box, "ami{", L"আমি");
+        expect("a number key picks from the list", p.box, "ami1", L"আমি");
+        expect("numbers are typed", p.box, "123 ", L"১২৩ ");
     }
     std::printf("-- passwords\n");
     expect("password", password, "ami1", L"ami1");

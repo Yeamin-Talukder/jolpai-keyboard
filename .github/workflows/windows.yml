@@ -74,3 +74,24 @@ jobs:
           name: Jolpai-Windows-installer
           path: desktop/windows/dist/*.exe
           if-no-files-found: warn
+
+  update:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: JolpaiEngine
+          path: engine
+      - uses: actions/download-artifact@v7
+        with:
+          name: Jolpai-Windows-installer
+          path: new
+      - name: Update from the first release
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe" -OutFile old-setup.exe
+          $new = (Get-ChildItem new\Jolpai-*-Setup.exe | Select-Object -First 1).FullName
+          desktop\windows\test-update.ps1 -Old "$PWD\old-setup.exe" -New $new -Engine "$PWD\engine\JolpaiEngine.dll"

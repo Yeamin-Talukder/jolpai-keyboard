@@ -25,7 +25,8 @@ data class TypingReply(
  * behaviour as Jolpai for Mac's input controller, kept apart from the system so it can be tested.
  *
  * - Avro: Roman letters collect into a word, shown converted with the dictionary's choices.
- *   Space or Enter types the highlighted choice, ↑ ↓ or Tab pick another, Esc keeps the letters.
+ *   Space or Enter types the highlighted choice, ↑ ↓ or Tab pick another, 1 to 9 type the choice
+ *   with that number in the list, Esc keeps the letters.
  * - Bijoy: the word is built in place and typed when it ends, so reordering works in every app.
  *
  * Not thread-safe.
@@ -87,6 +88,7 @@ class TypingSession(private val engine: MacEngine) {
         if (bijoyWord.isNotEmpty()) return finish("") // the layout changed mid-word
         val c = printable(key)
         if (c != null) {
+            numberedChoice(c)?.let { return pick(it) }
             if (roman.isEmpty()) context = textBefore ?: typedHere
             roman += c
             return convert()
@@ -124,13 +126,25 @@ class TypingSession(private val engine: MacEngine) {
         return showAvro()
     }
 
+    /** One choice that is just the letters typed needs no list. */
+    private val listShown: Boolean
+        get() = showChoices && choices.isNotEmpty() && !(choices.size == 1 && choices[0] == roman)
+
+    /**
+     * The choice with the number [c] in the list on screen, or null when [c] is to be typed: there is
+     * no such row, or the word has no letters yet, so a number (123, ১২৩) is being typed.
+     */
+    private fun numberedChoice(c: Char): Int? {
+        if (c !in '1'..'9' || !listShown || roman.none { it in 'a'..'z' || it in 'A'..'Z' }) return null
+        val firstRow = (selected - LIST_ROWS + 1).coerceAtLeast(0)
+        return (firstRow + (c - '1')).takeIf { it in choices.indices }
+    }
+
     private fun showAvro(): TypingReply {
-        // One choice that is just the letters typed needs no list.
-        val list = showChoices && !(choices.size == 1 && choices[0] == roman)
         return TypingReply(
             composing = choices[selected],
             underline = true,
-            choices = if (list) choices else emptyList(),
+            choices = if (listShown) choices else emptyList(),
             selected = selected,
             typed = roman,
         )
@@ -230,6 +244,9 @@ class TypingSession(private val engine: MacEngine) {
 
         /** `pick:2` types the third choice (a click on it). */
         const val KEY_PICK = "pick:"
+
+        /** Rows the list shows at once: kMaxRows in desktop/windows/tip/CandidateList.cpp. */
+        private const val LIST_ROWS = 9
 
         private val NOT_HANDLED = TypingReply(handled = false)
     }

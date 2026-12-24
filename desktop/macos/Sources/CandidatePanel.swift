@@ -15,7 +15,20 @@ final class CandidatePanel {
     private var onPick: ((Int) -> Void)?
 
     /// At most this many choices are shown; ↓ still reaches the rest.
-    private let maxRows = 9
+    private static let maxRows = 9
+
+    /// The first choice shown: the list scrolls to keep the highlighted one in view.
+    private static func firstRow(selected: Int) -> Int { max(0, selected - maxRows + 1) }
+
+    /// The choice that the number key [key] picks from the list on screen, or nil when the key is to
+    /// be typed: there is no such row, or the word has no letters yet, so a number (123, ১২৩) is
+    /// being typed. The same rule as `numberedChoice` in the engine's TypingSession (Windows).
+    static func choice(forKey key: Character, typed: String, count: Int, selected: Int) -> Int? {
+        guard let digit = key.wholeNumberValue, (1...maxRows).contains(digit),
+              typed.contains(where: { $0.isASCII && $0.isLetter }) else { return nil }
+        let index = firstRow(selected: selected) + digit - 1
+        return index < count ? index : nil
+    }
 
     private init() {
         window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -61,8 +74,8 @@ final class CandidatePanel {
         stack.addArrangedSubview(typedLabel)
 
         // Keep the highlighted choice in view when it is past the first rows.
-        let first = selected < maxRows ? 0 : selected - maxRows + 1
-        let shown = Array(choices.indices.dropFirst(first).prefix(maxRows))
+        let first = Self.firstRow(selected: selected)
+        let shown = Array(choices.indices.dropFirst(first).prefix(Self.maxRows))
         var rows: [CandidateRow] = []
         for (n, index) in shown.enumerated() {
             let row = CandidateRow(number: n + 1, text: choices[index], highlighted: index == selected) { [weak self] in
