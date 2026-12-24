@@ -15,9 +15,9 @@
 Jolpai's own on-device Bangla AI model, and a **Bijoy-style** layout. Both type standard Unicode Bangla.
 Free, open source, offline, and nothing you type leaves your PC.
 
-[![Download for Windows: .exe, 10 MB](https://img.shields.io/badge/Download%20for%20Windows-.exe%20·%2010%20MB-B5C94A?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe)
+[![Download for Windows: .exe, 10 MB](https://img.shields.io/badge/Download%20for%20Windows-.exe%20·%2010%20MB-B5C94A?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe)
 
-Windows 10 or 11, 64-bit · Intel and AMD · test release 0.1.0 · [Windows website](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [all releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
+Windows 10 or 11, 64-bit · Intel and AMD · test release 0.1.1 · [Windows website](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [all releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 
 </div>
 
@@ -34,7 +34,7 @@ Windows 10 or 11, 64-bit · Intel and AMD · test release 0.1.0 · [Windows webs
 
 - `ami banglay likhi` → আমি বাংলায় লিখি
 - A list of dictionary words follows your typing. **Space** types the highlighted one, and **Enter** types it without a space.
-  **↑ ↓** or **Tab** move to another, or click one. **Esc** keeps what you typed in English.
+  **1** to **9** type the choice with that number, **↑ ↓** or **Tab** move to another, or click one. **Esc** keeps what you typed in English.
 - Jolpai's Bangla AI model reads the sentence so far and puts the likeliest word first.
 - The words you pick come first next time, learned on your PC only.
 
@@ -51,20 +51,20 @@ Keep both and switch with **Windows + Space**, or keep only the one you use.
 
 ## Install
 
-1. [Download `Jolpai-0.1.0-Setup.exe`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe) and open it.
+1. [Download `Jolpai-0.1.1-Setup.exe`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) and open it.
 2. **Allow it the first time.** The installer isn't signed yet, so Windows may show *"Windows protected your PC"*:
    click **More info**, then **Run anyway**.
 3. Allow it to make changes and follow the steps. It needs administrator permission because Windows loads a keyboard into every app.
 4. Press **Windows + Space** and pick **Jolpai Avro** or **Jolpai Bijoy-style**.
    If an app that was already open doesn't type Bangla, close it and open it again.
 
-To check the download, compare its SHA-256: `174e73e66655da0df00c329c2cb8d89aeac74e2b05813807385de75d1656adef`
+To check the download, compare its SHA-256: `9a3ddb5dee6d0dddb86242fcf2a11b666532b8f3f04dc015b02d8599b3fa1c8d`
 
 ## At a glance
 
 | | |
 |---|---|
-| **Version** | 0.1.0 ([test release](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/windows-v0.1.0)) |
+| **Version** | 0.1.1 ([test release](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/windows-v0.1.1)) |
 | **Download** | 10 MB installer; about 20 MB installed |
 | **Needs** | Windows 10 (version 1607 or later) or Windows 11, 64-bit, Intel or AMD. Not Windows on ARM |
 | **Keyboards** | Jolpai Avro (phonetic) and Jolpai Bijoy-style, both Unicode |
@@ -106,7 +106,7 @@ No. The dictionary and the AI model run on your PC. In password boxes, keys are 
 **জলপাই ফর উইন্ডোজ** দিয়ে উইন্ডোজ পিসি বা ল্যাপটপে বাংলা লিখুন। দুটি কিবোর্ড: **অভ্র ফোনেটিক**, যার শব্দের তালিকা সাজায় জলপাইয়ের নিজস্ব
 বাংলা এআই, আর **বিজয়-ধাঁচের** লেআউট। সম্পূর্ণ ফ্রি, ওপেন সোর্স আর অফলাইন; আপনি যা লেখেন তা কোথাও পাঠানো হয় না।
 
-- **ইনস্টল:** [ডাউনলোড করে](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe) খুলুন। উইন্ডোজ সতর্ক করলে **More info**, তারপর **Run anyway** চাপুন। ইনস্টল হলে **Windows + Space** চেপে **Jolpai Avro** বা **Jolpai Bijoy-style** বেছে নিন।
+- **ইনস্টল:** [ডাউনলোড করে](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) খুলুন। উইন্ডোজ সতর্ক করলে **More info**, তারপর **Run anyway** চাপুন। ইনস্টল হলে **Windows + Space** চেপে **Jolpai Avro** বা **Jolpai Bijoy-style** বেছে নিন।
 - **অভ্র:** `ami banglay likhi` লিখলে হয় আমি বাংলায় লিখি।
 - **বিজয়:** বিজয়ের মতো করেই লিখুন (ি ে ৈ আগে, রেফ পরে); লেখা হয় ইউনিকোডে।
 - **এটি পরীক্ষামূলক সংস্করণ।** কোনো অ্যাপে সমস্যা হলে [আমাদের জানান](https://github.com/Yeamin-Talukder/jolpai-keyboard/issues/new)।

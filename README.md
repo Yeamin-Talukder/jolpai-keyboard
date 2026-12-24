@@ -31,8 +31,8 @@ using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for
 [![License: Apache-2.0](https://img.shields.io/github/license/Yeamin-Talukder/jolpai-keyboard?color=4E6120)](LICENSE)
 <br>
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)](#requirements)
-[![macOS 12+](https://img.shields.io/badge/macOS-12%2B%20·%20test%200.1.0-B5C94A?logo=apple&logoColor=white)](#-jolpai-for-mac)
-[![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%2F%2011%20·%20test%200.1.0-B5C94A?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](#-jolpai-for-windows)
+[![macOS 12+](https://img.shields.io/badge/macOS-12%2B%20·%20test%200.1.1-B5C94A?logo=apple&logoColor=white)](#-jolpai-for-mac)
+[![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%2F%2011%20·%20test%200.1.1-B5C94A?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](#-jolpai-for-windows)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Tests](https://img.shields.io/badge/unit%20tests-650%2B-6E8A2C)](#testing)
@@ -54,15 +54,15 @@ using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for
 **arm64-v8a**. If Android says *"App not installed"* or *"not compatible"*, use **armeabi-v7a** instead.
 Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/SHA256SUMS.txt) · [how to install](#-download--install)
 
-### 💻 Jolpai for Mac 0.1.0
+### 💻 Jolpai for Mac 0.1.1
 
-[![Jolpai for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg)
+[![Jolpai for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg)
 
 macOS 12 or newer · Apple silicon (M1 to M5) and Intel · test release · [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [how to install](#-jolpai-for-mac)
 
-### 🪟 Jolpai for Windows 0.1.0
+### 🪟 Jolpai for Windows 0.1.1
 
-[![Download for Windows: .exe, 10 MB](https://img.shields.io/badge/Download%20for%20Windows-.exe%20·%2010%20MB-B5C94A?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe)
+[![Download for Windows: .exe, 10 MB](https://img.shields.io/badge/Download%20for%20Windows-.exe%20·%2010%20MB-B5C94A?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe)
 
 Windows 10 or 11, 64-bit (Intel or AMD) · test release · [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [how to install](#-jolpai-for-windows)
 
@@ -78,8 +78,8 @@ Windows 10 or 11, 64-bit (Intel or AMD) · test release · [Windows page](https:
 | Platform | Status | Keyboards | Get it |
 |---|---|---|---|
 | 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | [APK](#-download--install) |
-| 🍎 **macOS** 12+ | 🆕 Test release (0.1.0) | Avro, Bijoy-style | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) |
-| 🪟 **Windows** 10 / 11 (PC, laptop) | 🆕 Test release (0.1.0) | Avro, Bijoy-style | [.exe](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe) |
+| 🍎 **macOS** 12+ | 🆕 Test release (0.1.1) | Avro, Bijoy-style | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) |
+| 🪟 **Windows** 10 / 11 (PC, laptop) | 🆕 Test release (0.1.1) | Avro, Bijoy-style | [.exe](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) |
 | 🐧 **Linux** (IBus/Fcitx) | ⏳ Coming soon | Avro, Bijoy-style (planned) | [Linux page](docs/linux.md) |
 
 ## What is Jolpai Keyboard?
@@ -114,7 +114,7 @@ and types Unicode Bangla in every app: Notes, Pages, Word, browsers, chat apps a
 - **Private and offline:** no account, no analytics, no network. Learned words stay on your Mac.
 
 **Install** (about two minutes, no password, no Terminal):
-1. [Download `Jolpai-0.1.0.dmg`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg), open it and double-click **Jolpai.app** inside (no need to drag it to Applications).
+1. [Download `Jolpai-0.1.1.dmg`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg), open it and double-click **Jolpai.app** inside (no need to drag it to Applications).
 2. Jolpai isn't signed with a paid Apple Developer ID, so the first time macOS says it can't check the app: open
    **System Settings → Privacy & Security**, click **Open Anyway**, then open Jolpai again.
 3. Click **Install**. Jolpai copies itself into your account's input methods and turns on both keyboards.
@@ -134,12 +134,12 @@ Windows keyboard list (**Windows + Space**), and both type standard Unicode Bang
 <p align="center"><img src="website/images/windows-keyboards.png" alt="The Jolpai window on Windows, Keyboards page: Jolpai Avro and Jolpai Bijoy-style, with switches for AI ranking, the list of choices and learning" width="640"></p>
 
 - **Jolpai Avro:** phonetic typing (`ami banglay likhi` → আমি বাংলায় লিখি), with dictionary choices in a list under the word, ranked by
-  **Jolpai's own Bangla AI model**. Space types the highlighted choice, ↑ ↓ or Tab move to another, Esc keeps the English letters.
+  **Jolpai's own Bangla AI model**. Space types the highlighted choice, 1 to 9 type the one with that number, ↑ ↓ or Tab move to another, Esc keeps the English letters.
 - **Jolpai Bijoy-style:** the classic Bijoy key arrangement and typing order, in Unicode. Not affiliated with Bijoy or Ananda Computers.
 - **Private and offline:** no account, no analytics, no ads. Learned words stay on your PC.
 
 **Install:**
-1. [Download `Jolpai-0.1.0-Setup.exe`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe) and open it. It isn't signed yet, so Windows may show
+1. [Download `Jolpai-0.1.1-Setup.exe`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) and open it. It isn't signed yet, so Windows may show
    *"Windows protected your PC"*: click **More info**, then **Run anyway**.
 2. Allow it to make changes (it needs administrator permission) and follow the steps.
 3. Press **Windows + Space** and pick **Jolpai Avro** (অ) or **Jolpai Bijoy-style** (ক). If an app that was already open doesn't type
@@ -682,7 +682,7 @@ full clipboard manager and 195 themes.
 **Is there a Bangla keyboard for Mac?**
 Yes. [Jolpai for Mac](#-jolpai-for-mac) is a free Bangla input method for macOS 12 or newer, on Apple silicon (M1 to M5) and Intel. It is tested on M1 and M5.
 It types Unicode Bangla in every Mac app with **Avro phonetic** (`ami` → আমি), ranked by the same on-device Bangla AI
-as the Android keyboard, and a **Bijoy-style** layout. [Download the .dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) or read the [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
+as the Android keyboard, and a **Bijoy-style** layout. [Download the .dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) or read the [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
 
 **Can I type Bangla phonetically on a Mac with Avro?**
 Yes. Pick **Jolpai Avro** in the input menu and type as it sounds: `ami banglay likhi` → আমি বাংলায় লিখি. Choices appear under
@@ -690,7 +690,7 @@ the word; Space takes the first one. It works offline and remembers your picks.
 
 **Is Jolpai available for Windows PC or Linux?**
 Windows: yes, as an early test release. [Jolpai for Windows](#-jolpai-for-windows) has the same Avro phonetic and Bijoy-style keyboards
-and Bangla AI as the Mac version, for 64-bit Windows 10 and 11. [Download the installer](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe) or read the [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
+and Bangla AI as the Mac version, for 64-bit Windows 10 and 11. [Download the installer](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) or read the [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
 Linux: not yet; it is planned. Watch this repository's releases (Watch → Custom → Releases) to hear when it is out.
 
 **I use Ridmik Keyboard. Will Jolpai feel familiar?**
@@ -706,9 +706,9 @@ keyboard"). There is a Gboard-like **Simple** style too.
 এতে আছে **অভ্র ফোনেটিক** (`ami` → আমি), **জাতীয় কিবোর্ড লেআউট**, ইংরেজি QWERTY, স্মার্ট সাজেশন,
 **অফলাইন বানান ও ব্যাকরণ চেক**, **অফলাইন ইংরেজি↔বাংলা অনুবাদ**, ভয়েস টাইপিং, ক্লিপবোর্ড ম্যানেজার এবং ১৯৫টি থিম।
 
-💻 **ম্যাকেও জলপাই:** [জলপাই ফর ম্যাক](#-jolpai-for-mac) দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন, **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে, একই বাংলা এআই দিয়ে। [ডাউনলোড (.dmg)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg)
+💻 **ম্যাকেও জলপাই:** [জলপাই ফর ম্যাক](#-jolpai-for-mac) দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন, **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে, একই বাংলা এআই দিয়ে। [ডাউনলোড (.dmg)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg)
 
-🪟 **উইন্ডোজেও জলপাই (পরীক্ষামূলক সংস্করণ):** [জলপাই ফর উইন্ডোজ](#-jolpai-for-windows) দিয়ে উইন্ডোজ ১০ আর ১১-তে **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে বাংলা লিখুন। [ডাউনলোড (.exe)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.0/Jolpai-0.1.0-Setup.exe) · লিনাক্স শিগগিরই আসছে।
+🪟 **উইন্ডোজেও জলপাই (পরীক্ষামূলক সংস্করণ):** [জলপাই ফর উইন্ডোজ](#-jolpai-for-windows) দিয়ে উইন্ডোজ ১০ আর ১১-তে **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে বাংলা লিখুন। [ডাউনলোড (.exe)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) · লিনাক্স শিগগিরই আসছে।
 
 - 🔒 **প্রাইভেসি আগে:** কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। আপনি যা লেখেন তা আপনার ফোনেই থাকে, এনক্রিপ্টেড অবস্থায়।
 - ⚡ **দ্রুত:** প্রতিটি কী-চাপ এক ফ্রেমেরও কম সময়ে লেখা হয়।

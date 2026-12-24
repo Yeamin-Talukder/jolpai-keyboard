@@ -15,9 +15,9 @@
 Jolpai's own on-device Bangla AI model, and a **Bijoy-style** layout. Both type standard Unicode Bangla.
 Free, open source, offline, and nothing you type leaves your Mac.
 
-[![Download for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg)
+[![Download for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg)
 
-macOS 12 or newer · Apple silicon and Intel · test release 0.1.0 · [Mac website](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [all releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
+macOS 12 or newer · Apple silicon and Intel · test release 0.1.1 · [Mac website](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [all releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 
 </div>
 
@@ -46,7 +46,7 @@ Keep both and switch with **Control-Space** or **🌐**, or keep only the one yo
 
 No password and no Terminal: Jolpai installs itself for your account.
 
-1. [Download `Jolpai-0.1.0.dmg`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg), open it, and double-click **Jolpai.app** inside. You don't need to drag it to Applications.
+1. [Download `Jolpai-0.1.1.dmg`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg), open it, and double-click **Jolpai.app** inside. You don't need to drag it to Applications.
 2. **Allow it the first time.** Jolpai isn't signed with a paid Apple Developer ID, so macOS says it can't check the app.
    Open **System Settings → Privacy & Security**, scroll to the message about Jolpai, click **Open Anyway**, then open Jolpai again.
 3. Click **Install**. Jolpai copies itself into your account's input methods and turns on both keyboards.
@@ -58,7 +58,7 @@ No password and no Terminal: Jolpai installs itself for your account.
 
 | | |
 |---|---|
-| **Version** | 0.1.0 (test release) |
+| **Version** | 0.1.1 (test release) |
 | **Download** | 11 MB disk image; about 21 MB installed |
 | **Needs** | macOS 12 Monterey or newer, Apple silicon (M1 to M5; tested on M1 and M5) or Intel |
 | **Keyboards** | Jolpai Avro (phonetic) and Jolpai Bijoy-style, both Unicode |
@@ -106,7 +106,7 @@ No. The dictionary and the AI model run on your Mac. Jolpai has no account, anal
 **জলপাই ফর ম্যাক** দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন। দুটি কিবোর্ড: **অভ্র ফোনেটিক**, যার শব্দের তালিকা সাজায় জলপাইয়ের নিজস্ব
 বাংলা এআই, আর **বিজয়-ধাঁচের** লেআউট। সম্পূর্ণ ফ্রি, ওপেন সোর্স আর অফলাইন; আপনি যা লেখেন তা কোথাও পাঠানো হয় না।
 
-- **ইনস্টল:** [ডাউনলোড করে](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) **Install** চাপুন, একবার লগ আউট করে আবার লগ ইন করুন। তারপর মেনু বারের ইনপুট মেনু থেকে **Jolpai Avro** বা **Jolpai Bijoy-style** বেছে নিন।
+- **ইনস্টল:** [ডাউনলোড করে](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) **Install** চাপুন, একবার লগ আউট করে আবার লগ ইন করুন। তারপর মেনু বারের ইনপুট মেনু থেকে **Jolpai Avro** বা **Jolpai Bijoy-style** বেছে নিন।
 - **অভ্র:** `ami banglay likhi` লিখলে হয় আমি বাংলায় লিখি।
 - **বিজয়:** বিজয়ের মতো করেই লিখুন (ি ে ৈ আগে, রেফ পরে); লেখা হয় ইউনিকোডে।
 
