@@ -1,5 +1,6 @@
 // The version shown in a file's Properties. Set JOLPAI_FILE and JOLPAI_WHAT before including.
 #include <winver.h>
+#include "version.h"
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION VERSION_COMMAS,0

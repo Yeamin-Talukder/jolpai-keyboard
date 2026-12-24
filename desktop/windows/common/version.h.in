@@ -1,0 +1,4 @@
+// Made by CMake from version.h.in. A file, not compiler options: the resource compiler loses the
+// quotes of a text given as an option, and the version in the file's Properties was empty.
+#define VERSION_COMMAS @JOLPAI_VERSION_COMMAS@
+#define VERSION_TEXT "@JOLPAI_VERSION@"

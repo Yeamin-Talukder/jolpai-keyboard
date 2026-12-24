@@ -38,10 +38,9 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     target_compile_definitions(Jolpai PRIVATE JOLPAI_VERSION=L"${JOLPAI_VERSION}")
 endif()
 
+configure_file(common/version.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/version.h" @ONLY)
 foreach(target JolpaiTip Jolpai)
     if(TARGET ${target})
-        target_compile_definitions(${target} PRIVATE
-            $<$<COMPILE_LANGUAGE:RC>:VERSION_COMMAS=${JOLPAI_VERSION_COMMAS}>
-            $<$<COMPILE_LANGUAGE:RC>:VERSION_TEXT="${JOLPAI_VERSION}">)
+        target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
     endif()
 endforeach()

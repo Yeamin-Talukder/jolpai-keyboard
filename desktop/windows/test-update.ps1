@@ -31,6 +31,7 @@ Check "the new version installs over it" ((Install $New) -eq 0)
 $after = Version "$app\Jolpai.exe"
 $expected = [regex]::Match((Split-Path $New -Leaf), '^Jolpai-(.+)-Setup\.exe$').Groups[1].Value
 Check "Jolpai.exe is now $expected (it was $before, it is $after)" ($after -eq $expected -and $after -ne $before)
+Get-Item "$app\Jolpai.exe" | ForEach-Object { $_.VersionInfo | Format-List ProductName, ProductVersion, ProductVersionRaw, FileVersionRaw | Out-String | Write-Host }
 Check "the engine is the new one" ((Get-FileHash "$app\JolpaiEngine.dll").Hash -eq (Get-FileHash $Engine).Hash)
 $now = Running
 Check "one Jolpai is running, started by the update" ($now.Count -eq 1 -and $now[0].Id -notin $oldProcess.Id)
