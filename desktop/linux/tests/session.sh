@@ -27,10 +27,15 @@ python3 "$HERE/typing_test.py" "$FRAMEWORK" ${PICTURES:+"$PICTURES"}
 RESULT=$?
 if [[ -n "$PICTURES" && "$FRAMEWORK" == ibus ]]; then # the Jolpai window
     for PAGE in welcome keyboards avro bijoy about; do
-        GTK_A11Y=none jolpai --page "$PAGE" > /tmp/window.log 2>&1 & sleep 3
+        GTK_A11Y=none jolpai --page "$PAGE" > "/tmp/window-$PAGE.log" 2>&1 & WINDOW=$!
+        sleep 3
         import -window root "$PICTURES/window-$PAGE.png"
+        # Still open, or handed over to the window that is: anything else is a crash
+        if ! kill -0 "$WINDOW" 2> /dev/null && ! wait "$WINDOW"; then
+            echo "FAIL  the Jolpai window stopped on the page $PAGE"; cat "/tmp/window-$PAGE.log"; RESULT=1
+        fi
     done
-    cat /tmp/window.log
+    [[ $RESULT -eq 0 ]] && echo "ok    the Jolpai window opens"
 fi
 if [[ $RESULT -ne 0 ]]; then tail -30 "/tmp/$FRAMEWORK.log"; fi
 exit $RESULT

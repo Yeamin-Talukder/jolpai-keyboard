@@ -106,13 +106,14 @@ set(CPACK_GENERATOR DEB CACHE STRING "DEB or RPM")
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 # By hand: the package holds both keyboards, but a computer needs only IBus or Fcitx5.
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.35), libstdc++6 (>= 11), libgtk-4-1 (>= 4.6), libibus-1.0-5 (>= 1.5.22)")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.35), libstdc++6 (>= 11), libgtk-4-1 (>= 4.6), libgles2, libibus-1.0-5 (>= 1.5.22)")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "ibus | fcitx5, fonts-noto-core | fonts-beng")
 
 set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
 set(CPACK_RPM_PACKAGE_LICENSE "Apache-2.0 AND MPL-2.0 AND CC-BY-SA-4.0")
 set(CPACK_RPM_PACKAGE_AUTOREQPROV OFF)
-set(CPACK_RPM_PACKAGE_REQUIRES "gtk4 >= 4.6, ibus-libs >= 1.5.22, libstdc++ >= 11")
+# GTK stops the window without libGLESv2, and its own package doesn't ask for it
+set(CPACK_RPM_PACKAGE_REQUIRES "gtk4 >= 4.6, libGLESv2.so.2()(64bit), ibus-libs >= 1.5.22, libstdc++ >= 11")
 set(CPACK_RPM_PACKAGE_RELOCATABLE OFF)
 set(CPACK_RPM_SPEC_MORE_DEFINE "%define _build_id_links none")
 set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
