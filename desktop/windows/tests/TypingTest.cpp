@@ -92,12 +92,27 @@ void expect(const char* what, HWND box, const char* keys, const std::wstring& wa
     std::fflush(stdout);
 }
 
+/// Switches this program to [profile], as Windows + Space does: the input language and the keyboard.
+/// ActivateProfile alone sometimes leaves the language as it was (English). Text boxes that don't
+/// know text services then get plain English keys, whatever Jolpai does.
 bool choose(ITfInputProcessorProfileMgr* manager, const GUID& profile) {
-    HRESULT hr = manager->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, jolpai::kLanguage, jolpai::kTextService, profile, nullptr,
-                                          TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
-    pump(800);
-    std::printf("keyboard chosen: 0x%08lx, layout underneath: %p\n", static_cast<unsigned long>(hr), static_cast<void*>(GetKeyboardLayout(0)));
-    return SUCCEEDED(hr);
+    auto language = [] { return LOWORD(reinterpret_cast<ULONG_PTR>(GetKeyboardLayout(0))); };
+    HRESULT hr = E_FAIL;
+    for (int attempt = 1; attempt <= 5; attempt++) {
+        hr = manager->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, jolpai::kLanguage, jolpai::kTextService, profile, nullptr,
+                                      TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
+        pump(800);
+        std::printf("keyboard chosen (try %d): 0x%08lx, layout underneath: %p\n", attempt, static_cast<unsigned long>(hr),
+                    static_cast<void*>(GetKeyboardLayout(0)));
+        if (SUCCEEDED(hr) && language() == jolpai::kLanguage) return true;
+        wchar_t id[9];
+        wsprintfW(id, L"%08x", jolpai::kLanguage);
+        HKL layout = LoadKeyboardLayoutW(id, KLF_ACTIVATE);
+        if (layout) ActivateKeyboardLayout(layout, KLF_SETFORPROCESS);
+        pump(500);
+    }
+    std::printf("FAIL  Windows did not switch to the Jolpai keyboard's language\n");
+    return false;
 }
 
 } // namespace
@@ -164,7 +179,10 @@ int main(int argc, char** argv) {
         type(" ");
     }
 
-    choose(manager.get(), jolpai::kProfileBijoy);
+    if (!choose(manager.get(), jolpai::kProfileBijoy)) {
+        DestroyWindow(window);
+        return 2;
+    }
     for (auto& p : places) {
         std::printf("-- Bijoy-style, %s text box\n", p.name);
         expect("vowel signs and reph", p.box, "djgN jmDA ", L"ক্ষি কর্মী ");
