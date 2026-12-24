@@ -1,0 +1,10 @@
+[Addon]
+Name=Jolpai
+Name[bn]=জলপাই
+Comment=Bangla typing: Avro and Bijoy-style
+Category=InputMethod
+Library=libjolpai
+Type=SharedLibrary
+OnDemand=True
+Configurable=False
+Version=@PROJECT_VERSION@

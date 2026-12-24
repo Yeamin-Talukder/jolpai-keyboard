@@ -1,6 +1,7 @@
 # Jolpai for desktop
 
-Jolpai's Bangla keyboard for computers: **macOS**, and **Windows** ([test release](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/windows-v0.1.1)). It types Bangla in every app
+Jolpai's Bangla keyboard for computers: **macOS**, **Windows** ([test release](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/windows-v0.1.1)),
+and **Linux** (not released yet). It types Bangla in every app
 as two keyboards in the input menu, **Jolpai Avro** and **Jolpai Bijoy-style**. Keep both and switch
 with Control-Space or 🌐, or keep one (Keyboards page of the Jolpai window):
 
@@ -27,13 +28,14 @@ engine-platform/     files, locks and clock for each platform (JVM for Android, 
 bangla-engine/       Avro rules, National and Bijoy composers         } shared with Android:
 suggestion-engine/   dictionary, next words, Bangla AI model, history } sources stay in src/main
 desktop/engine/      MacEngine: the small API the desktop apps call, and the learned-words file
-                     TypingSession: the typing rules of the Windows keyboard
+                     TypingSession: the typing rules of the Windows and Linux keyboards
 desktop/macos/       the macOS input method (Swift, InputMethodKit)
 desktop/windows/     the Windows input method (C++, Text Services Framework)
+desktop/linux/       the Linux keyboards for IBus and Fcitx5, and the Jolpai window (C++, GTK 4)
 ```
 
-The engine modules build for Android (the JVM), macOS (`macosArm64`, `macosX64`) and Windows (`mingwX64`). Their
-tests run on the JVM (`./gradlew test`, which runs each module's `jvmTest`).
+The engine modules build for Android (the JVM), macOS (`macosArm64`, `macosX64`), Windows (`mingwX64`)
+and Linux (`linuxX64`, `linuxArm64`). Their tests run on the JVM (`./gradlew test`, which runs each module's `jvmTest`).
 
 ## macOS
 
@@ -162,4 +164,56 @@ workflow on GitHub does all of this for each change and keeps the installer as a
 
 ## Linux
 
-Planned: the same engine with Fcitx5 / IBus.
+For Ubuntu 22.04, Debian 12, Fedora and newer systems, on Intel, AMD and ARM computers. Linux types
+other languages through **IBus** (GNOME, so Ubuntu and Fedora) or **Fcitx5** (often used with KDE);
+one package has Jolpai for both.
+
+```
+desktop/linux/core/      the engine, the settings and what typing does, shared by both keyboards
+desktop/linux/ibus/      jolpai-ibus: the program IBus starts for Jolpai's keyboards
+desktop/linux/fcitx5/    libjolpai.so: the add-on Fcitx5 loads
+desktop/linux/app/       jolpai: the Jolpai window (GTK 4)
+desktop/linux/data/      how IBus, Fcitx5 and the app menu find them, and the icons
+desktop/linux/tests/     types in real text boxes and checks what arrives
+```
+
+The keys are the same as on the Mac (see [Typing](#typing)), laid out as on a US keyboard. Password boxes
+get their keys as typed, and nothing is learned where an app asks for privacy (private browsing).
+Settings are in `~/.config/jolpai/settings.conf`; learned words in `~/.local/share/jolpai/learned.tsv`.
+
+### Building
+
+On Linux or a Mac, with Docker and the JDK of the Android build:
+
+```bash
+desktop/linux/build.sh
+```
+
+This makes a `.deb` and an `.rpm` in `desktop/linux/dist` for this computer's processor; add `x86_64` or
+`aarch64` for the other one. It compiles in Ubuntu 22.04 ([Dockerfile](linux/Dockerfile)), so the packages also
+work on newer systems. The version is in `desktop/linux/CMakeLists.txt`.
+
+### Installing
+
+```bash
+sudo apt install ./jolpai_0.1.0_amd64.deb
+```
+
+```bash
+sudo dnf install ./jolpai-0.1.0-1.x86_64.rpm
+```
+
+Then open **Jolpai** from the app menu, press **Turn on**, and choose Jolpai from the keyboard menu
+(Super + Space with IBus, Ctrl + Space with Fcitx5). If it isn't there yet, sign out and back in.
+
+### Testing
+
+`desktop/linux/tests/session.sh ibus` (or `fcitx5`) starts a small desktop on a virtual screen where Jolpai is
+installed and types in it. The **Linux** workflow on GitHub does this on Ubuntu and Fedora for each change and
+keeps the packages as artifacts.
+
+### Not done yet
+
+- Tested on X11 with GTK apps on a virtual screen; not yet in a full GNOME or KDE session, on Wayland,
+  or in browsers and office apps.
+- The packages aren't in any app store or repository, so they don't update by themselves.

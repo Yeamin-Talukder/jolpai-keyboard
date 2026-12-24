@@ -14,8 +14,13 @@ kotlin {
     macosArm64()
     macosX64()
     mingwX64()
+    linuxX64()
+    linuxArm64()
 
     sourceSets {
+        // macOS and Linux open files the same way.
+        appleMain { kotlin.srcDir("src/posixMain/kotlin") }
+        linuxMain { kotlin.srcDir("src/posixMain/kotlin") }
         jvmTest.dependencies { implementation(libs.junit) }
     }
 }

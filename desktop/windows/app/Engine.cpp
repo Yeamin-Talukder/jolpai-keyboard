@@ -9,7 +9,7 @@
 
 namespace {
 
-// See desktop/engine/src/mingwMain/kotlin/com/yeamin/jolpai/desktop/WindowsApi.kt
+// See desktop/engine/src/cApiMain/kotlin/com/yeamin/jolpai/desktop/CApi.kt
 int (*gStart)(const char* data, const char* history);
 int (*gLoad)();
 void (*gSet)(const char* name, int on);

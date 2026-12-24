@@ -1,0 +1,73 @@
+# Builds Jolpai for Linux, types with it on Ubuntu and Fedora through IBus and Fcitx5, and keeps the
+# packages and the test's pictures as downloadable artifacts. It never publishes a release.
+name: Linux
+
+on:
+  push:
+    paths:
+      - "desktop/engine/**"
+      - "desktop/linux/**"
+      - "engine-platform/**"
+      - "bangla-engine/**"
+      - "suggestion-engine/**"
+      - ".github/workflows/linux.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    # Kotlin/Native compiles only on Intel and AMD Linux, so the ARM package is built through emulation.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Test the engine
+        if: matrix.arch == 'x86_64'
+        run: ./gradlew :desktop-engine:jvmTest --stacktrace
+      - uses: docker/setup-qemu-action@v3
+        if: matrix.arch == 'aarch64'
+      - name: Build
+        run: desktop/linux/build.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jolpai-Linux-${{ matrix.arch }}
+          path: desktop/linux/dist/*
+          if-no-files-found: error
+
+  type:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu, fedora]
+        framework: [ibus, fcitx5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: Jolpai-Linux-x86_64
+          path: desktop/linux/dist
+      - name: Install and type with it
+        run: desktop/linux/tests/run.sh ${{ matrix.system }} ${{ matrix.framework }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.system }}-${{ matrix.framework }}
+          path: desktop/linux/build/pictures
+          if-no-files-found: ignore

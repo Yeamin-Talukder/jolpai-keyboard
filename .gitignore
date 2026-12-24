@@ -13,3 +13,4 @@ build/
 keystore.properties
 /desktop/macos/dist/
 /desktop/windows/dist/
+/desktop/linux/dist/

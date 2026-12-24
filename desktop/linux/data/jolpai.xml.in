@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <name>org.freedesktop.IBus.Jolpai</name>
+  <description>Jolpai Bangla keyboard</description>
+  <exec>@JOLPAI_LIBDIR@/jolpai-ibus --ibus</exec>
+  <version>@PROJECT_VERSION@</version>
+  <author>Md Yeamin Talukder</author>
+  <license>Apache-2.0</license>
+  <homepage>https://yeamin-talukder.github.io/jolpai-keyboard/</homepage>
+  <textdomain>jolpai</textdomain>
+  <engines>
+    <engine>
+      <name>jolpai-avro</name>
+      <longname>Jolpai Avro</longname>
+      <description>Bangla by sound: ami → আমি</description>
+      <language>bn</language>
+      <license>Apache-2.0</license>
+      <author>Md Yeamin Talukder</author>
+      <icon>@CMAKE_INSTALL_PREFIX@/share/icons/hicolor/scalable/apps/jolpai-avro.svg</icon>
+      <layout>us</layout>
+      <symbol>অ</symbol>
+      <setup>@CMAKE_INSTALL_PREFIX@/bin/jolpai --page keyboards</setup>
+      <rank>50</rank>
+    </engine>
+    <engine>
+      <name>jolpai-bijoy</name>
+      <longname>Jolpai Bijoy-style</longname>
+      <description>The classic Bijoy key arrangement, in Unicode</description>
+      <language>bn</language>
+      <license>Apache-2.0</license>
+      <author>Md Yeamin Talukder</author>
+      <icon>@CMAKE_INSTALL_PREFIX@/share/icons/hicolor/scalable/apps/jolpai-bijoy.svg</icon>
+      <layout>us</layout>
+      <symbol>ক</symbol>
+      <setup>@CMAKE_INSTALL_PREFIX@/bin/jolpai --page keyboards</setup>
+      <rank>49</rank>
+    </engine>
+  </engines>
+</component>

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Jolpai
+Name[bn]=জলপাই
+GenericName=Bangla keyboard
+Comment=Type Bangla with Avro phonetic or Bijoy-style keys
+Comment[bn]=অভ্র ফোনেটিক বা বিজয়-ধাঁচে বাংলা লিখুন
+Exec=jolpai
+Icon=jolpai
+Terminal=false
+Categories=Utility;
+Keywords=Bangla;Bengali;Avro;Bijoy;keyboard;বাংলা;
+StartupNotify=true

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.yeamin.jolpai</id>
+  <name>Jolpai</name>
+  <summary>Bangla keyboard with Avro phonetic and Bijoy-style typing</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer_name>Md Yeamin Talukder</developer_name>
+  <description>
+    <p>Type Bangla in every app: phonetically in English letters, or with the classic Bijoy key arrangement. Words are ranked by a Bangla AI model that runs on your computer. No account, no ads, and it never connects to the internet.</p>
+  </description>
+  <launchable type="desktop-id">com.yeamin.jolpai.desktop</launchable>
+  <url type="homepage">https://yeamin-talukder.github.io/jolpai-keyboard/</url>
+  <url type="bugtracker">https://github.com/Yeamin-Talukder/jolpai-keyboard/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@PROJECT_VERSION@" date="@JOLPAI_DATE@"/>
+  </releases>
+</component>

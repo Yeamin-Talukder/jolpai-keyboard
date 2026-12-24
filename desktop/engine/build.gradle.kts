@@ -4,7 +4,9 @@ import org.jetbrains.kotlin.gradle.tasks.FatFrameworkTask
 
 // The engine of the desktop keyboards: the Android keyboard's Bangla engines behind a small API,
 // built as JolpaiKit.framework for the Swift app in desktop/macos and as JolpaiEngine.dll for the
-// C++ app in desktop/windows (Gradle task linkReleaseSharedMingwX64, which works on any computer).
+// C++ app in desktop/windows and libJolpaiEngine.so for desktop/linux (Gradle tasks
+// linkReleaseSharedMingwX64, linkReleaseSharedLinuxX64 and linkReleaseSharedLinuxArm64, which work
+// on any computer).
 // The JVM target is only for the tests, which run on the same code.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -19,8 +21,18 @@ kotlin {
         }
     }
     mingwX64 { binaries.sharedLib { baseName = "JolpaiEngine" } }
+    listOf(linuxX64(), linuxArm64()).forEach { target ->
+        target.binaries.sharedLib {
+            baseName = "JolpaiEngine"
+            // Only the libraries it uses: Fedora has no libcrypt.so.1, which Kotlin/Native links by default.
+            linkerOpts("--as-needed", "-soname", "libJolpaiEngine.so")
+        }
+    }
 
     sourceSets {
+        // The C functions of the engine library, the same on Windows and Linux.
+        mingwMain { kotlin.srcDir("src/cApiMain/kotlin") }
+        linuxMain { kotlin.srcDir("src/cApiMain/kotlin") }
         commonMain.dependencies {
             api(project(":suggestion-engine"))
         }

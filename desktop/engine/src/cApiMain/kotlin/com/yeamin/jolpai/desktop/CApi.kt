@@ -13,7 +13,8 @@ import kotlin.concurrent.Volatile
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.CName
 
-// The C functions of JolpaiEngine.dll, called by Jolpai.exe (desktop/windows/app/Engine.cpp).
+// The C functions of the engine library: JolpaiEngine.dll, called by Jolpai.exe
+// (desktop/windows/app/Engine.cpp), and libJolpaiEngine.so (desktop/linux/core/Engine.cpp).
 // Text is UTF-8, ending in a zero byte. Functions that give text write it to `out` (up to
 // `capacity` bytes) and return its length in bytes, or -1 when it doesn't fit or something failed;
 // no Kotlin exception ever reaches the C++ side. Any thread may call them.
