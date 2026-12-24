@@ -17,7 +17,7 @@ Free, open source, offline, and nothing you type leaves your Mac.
 
 [![Download for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg)
 
-macOS 12 or newer · Apple silicon and Intel · test release 0.1.1 · [Mac website](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [all releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
+macOS 12 or newer · Apple silicon (M1 to M5) and Intel · test release 0.1.1 · [Mac website](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [all releases](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 
 </div>
 
@@ -31,7 +31,7 @@ macOS 12 or newer · Apple silicon and Intel · test release 0.1.1 · [Mac websi
 - A list of dictionary words follows your typing. **Space** types the first one, **↑ ↓** or a **number** picks another,
   **Esc** keeps what you typed in English.
 - Jolpai's Bangla AI model reads the sentence so far and puts the likeliest word first.
-- The words you pick come first next time, learned on your Mac only.
+- A word you pick is already highlighted next time, learned on your Mac only.
 
 **Jolpai Bijoy-style** (ক in the menu bar): the classic Bijoy key arrangement and typing order, in Unicode.
 
@@ -41,6 +41,27 @@ macOS 12 or newer · Apple silicon and Intel · test release 0.1.1 · [Mac websi
 - The app has a key chart with a box to try it out. New to Bijoy? Learn it on [Jolpai Typing](https://yeamin-talukder.github.io/jolpai-typing/).
 
 Keep both and switch with **Control-Space** or **🌐**, or keep only the one you use.
+
+## AI suggestions that read your sentence
+
+Many Bangla words are typed with the same letters. Jolpai combines its dictionary, on-device AI and the words you've picked before to put the
+right one first:
+
+| You type | After | Jolpai puts first | Without the AI |
+|---|---|---|---|
+| `pore` | সে বই | **পড়ে** (reads a book) | পরে |
+| `pore` | এক ঘণ্টা | **পরে** (an hour later) | পরে |
+| `sari` | লাল | **শাড়ি** (a red sari) | সারি |
+| `sari` | লম্বা | **সারি** (a long line) | সারি |
+| `bon` | আমার ছোট | **বোন** (my little sister) | বোন |
+| `bon` | সুন্দর | **বন** (a beautiful forest) | বোন |
+
+1. **Dictionary:** finds the real words that match the letters you typed.
+2. **On-device AI:** reads the words before it and moves the best fit to the top.
+3. **Your typing:** a word you pick is already highlighted next time, so it fits you better the more you type.
+
+On 9,579 test words, the first choice was the right one **61.5%** of the time with the AI, up from 57.5% without it. Everything runs on your Mac,
+with no internet, and you can turn the AI off in the Jolpai window.
 
 ## Install (about two minutes)
 

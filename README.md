@@ -19,9 +19,10 @@ and 195 themes, with settings in English or বাংলা. No ads, no tracking
 > 🧠 **Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word.**
 
 **Now also on macOS:** [Jolpai for Mac](#-jolpai-for-mac) types Bangla in every Mac app with Avro phonetic and a Bijoy-style layout,
-using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for Mac** (macOS 12+, Apple silicon and Intel).
+using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for Mac** (macOS 12+, Apple silicon M1 to M5 and Intel).
 
-**New: a Windows test release.** [Jolpai for Windows](#-jolpai-for-windows) brings the same two keyboards to Windows 10 and 11.
+**New: a Windows test release.** [Jolpai for Windows](#-jolpai-for-windows) is a free **AI Bangla keyboard for PC**: the same two keyboards,
+with suggestions that read your sentence, on Windows 10 and 11.
 [Linux is coming soon](docs/linux.md).
 
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
@@ -75,12 +76,12 @@ Windows 10 or 11, 64-bit (Intel or AMD) · test release · [Windows page](https:
 
 ### Where Jolpai runs
 
-| Platform | Status | Keyboards | Get it |
-|---|---|---|---|
-| 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | [APK](#-download--install) |
-| 🍎 **macOS** 12+ | 🆕 Test release (0.1.1) | Avro, Bijoy-style | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) |
-| 🪟 **Windows** 10 / 11 (PC, laptop) | 🆕 Test release (0.1.1) | Avro, Bijoy-style | [.exe](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) |
-| 🐧 **Linux** (IBus/Fcitx) | ⏳ Coming soon | Avro, Bijoy-style (planned) | [Linux page](docs/linux.md) |
+| Platform | Status | Keyboards | On-device AI | Get it |
+|---|---|---|---|---|
+| 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | বাংলা, Banglish, English | [APK](#-download--install) |
+| 🍎 **macOS** 12+ | 🆕 Test release (0.1.1) | Avro, Bijoy-style | বাংলা | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) |
+| 🪟 **Windows** 10 / 11 (PC, laptop) | 🆕 Test release (0.1.1) | Avro, Bijoy-style | বাংলা | [.exe](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) |
+| 🐧 **Linux** (IBus/Fcitx) | ⏳ Coming soon | Avro, Bijoy-style (planned) | বাংলা (planned) | [Linux page](docs/linux.md) |
 
 ## What is Jolpai Keyboard?
 
@@ -110,6 +111,8 @@ and types Unicode Bangla in every app: Notes, Pages, Word, browsers, chat apps a
   choice, the arrow keys or a number pick another, Esc keeps what you typed in English. Your picks are remembered.
 - **Jolpai Bijoy-style:** the classic Bijoy key arrangement, typed the Bijoy way (ি ে ৈ before their letter, reph after it, `g`
   to join letters), producing Unicode text. Not affiliated with Bijoy or Ananda Computers.
+- **AI that reads your sentence:** `pore` gives পড়ে after সে বই and পরে after এক ঘণ্টা. [See how it works](#same-letters-the-right-word).
+- **M1 to M5, and Intel:** one app that runs natively on each, tested on M1 and M5 Macs.
 - **Both at once:** keep both keyboards and switch with Control-Space or 🌐.
 - **Private and offline:** no account, no analytics, no network. Learned words stay on your Mac.
 
@@ -131,12 +134,24 @@ Full guide, FAQ and uninstall steps: **[Jolpai for Mac README](docs/mac.md)** ·
 **Jolpai for Windows** is a free Bangla (Bengali) keyboard for Windows 10 and 11 PCs and laptops. It adds two keyboards to the
 Windows keyboard list (**Windows + Space**), and both type standard Unicode Bangla.
 
-<p align="center"><img src="website/images/windows-keyboards.png" alt="The Jolpai window on Windows, Keyboards page: Jolpai Avro and Jolpai Bijoy-style, with switches for AI ranking, the list of choices and learning" width="640"></p>
+<p align="center"><img src="website/images/windows-preview.png" alt="Jolpai for Windows, an AI Bangla keyboard for PC. Type pore: after সে বই the AI picks পড়ে, and after এক ঘণ্টা it picks পরে. Windows 10 and 11, Avro phonetic, Bijoy-style, offline, free" width="760"></p>
 
 - **Jolpai Avro:** phonetic typing (`ami banglay likhi` → আমি বাংলায় লিখি), with dictionary choices in a list under the word, ranked by
   **Jolpai's own Bangla AI model**. Space types the highlighted choice, 1 to 9 type the one with that number, ↑ ↓ or Tab move to another, Esc keeps the English letters.
+- **AI that reads your sentence:** many Bangla words are typed with the same letters, so the Bangla AI model reads the words before and puts
+  the right one first. It runs on your PC, with no internet. [See how it works](#same-letters-the-right-word).
 - **Jolpai Bijoy-style:** the classic Bijoy key arrangement and typing order, in Unicode. Not affiliated with Bijoy or Ananda Computers.
-- **Private and offline:** no account, no analytics, no ads. Learned words stay on your PC.
+- **Switch with Windows + Space:** it is a real Windows input method, in the same list as your English keyboard. Look for অ or ক in the taskbar.
+- **Learns your words:** a word you pick is already highlighted next time. Turn learning, the AI or the list off in the Jolpai window.
+- **Private and offline:** no account, no analytics, no ads. Learned words stay on your PC, and keys typed in password boxes never reach Jolpai's engine.
+
+**New in 0.1.1:** number keys. Press **1** to **9** to type the word with that number in the Avro list.
+
+| Settings | Bijoy-style key chart |
+|:---:|:---:|
+| <img src="website/images/windows-keyboards.png" alt="The Jolpai window on Windows, Keyboards page: Jolpai Avro and Jolpai Bijoy-style, with switches for AI ranking, the list of choices and learning" width="420"> | <img src="website/images/windows-bijoy.png" alt="The Bijoy-style key chart in the Jolpai window on Windows" width="420"> |
+
+**Needs:** Windows 10 (version 1607 or later) or Windows 11, 64-bit, Intel or AMD. The installer is 10 MB, about 20 MB installed.
 
 **Install:**
 1. [Download `Jolpai-0.1.1-Setup.exe`](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) and open it. It isn't signed yet, so Windows may show
@@ -237,6 +252,24 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 
 <sub>The right Bangla word is among the top 3 suggestions 22.7% of the time, up from 7.7% with word lists alone, on held-out chat text.</sub>
 
+#### Same letters, the right word
+
+Many Bangla words are typed with the same letters in Avro. Jolpai reads your sentence to choose between them, on Android, Mac and Windows:
+
+| You type | After | Jolpai puts first | Without the AI |
+|---|---|---|---|
+| `pore` | সে বই | **পড়ে** (reads a book) | পরে |
+| `pore` | এক ঘণ্টা | **পরে** (an hour later) | পরে |
+| `sari` | লাল | **শাড়ি** (a red sari) | সারি |
+| `sari` | লম্বা | **সারি** (a long line) | সারি |
+| `bon` | আমার ছোট | **বোন** (my little sister) | বোন |
+| `bon` | সুন্দর | **বন** (a beautiful forest) | বোন |
+
+1. **Dictionary:** finds the real words that match the letters you typed.
+2. **On-device AI:** reads the words before it and moves the best fit to the top.
+3. **Your typing:** a word you pick is already highlighted next time, so it fits you better the more you type.
+
+<sub>These are the engine's real choices. On 9,579 test words, Avro's first choice was the right one 61.5% of the time with the AI, up from 57.5% without it.</sub>
 
 - Word completion and autocorrect for **English and Bangla**. English autocorrect understands phone slips (a neighbouring key, swapped letters) and spelling-by-sound mistakes (doubled letters, vowels, c/k/s), and only corrects when one fix is clearly best; otherwise it offers the choices.
 - **Next-word prediction** from small **on-device neural models** that read your whole sentence, in **English, Bangla and Banglish**, mixed with what you usually type next. They also rank completions and autocorrect by the sentence: "i want to takl" → talk.
@@ -633,6 +666,11 @@ and Banglish models were trained for Jolpai. Nothing is sent to a server.
 **How does Jolpai choose which word to suggest?**
 Jolpai combines its dictionary, on-device AI and the words you've typed before, then ranks them to suggest the best word. The dictionary knows real words and how common they are, the AI reads your sentence to find the words that fit, and your typing history brings up the words you use. The more you type, the better it fits you: Jolpai learns your words, your phrases and your Avro picks. All of it happens on your device.
 
+**How does the AI know which Bangla word I mean?**
+It reads the words before the one you're typing. In Avro, `pore` can be পড়ে or পরে: after সে বই Jolpai puts পড়ে first (reads a book), and
+after এক ঘণ্টা it puts পরে first (an hour later). [More examples](#same-letters-the-right-word). It works the same way on Android, Mac and
+Windows, offline.
+
 **Which Bangla keyboard has the best design?**
 Jolpai is built for a clean, modern look: centred Bangla vowel signs without dotted circles, Material You
 colours, 195 themes (light, dark, Chameleon, glowing and bouncy ones, and your own photo), rounded keys, key fonts and smooth
@@ -693,6 +731,10 @@ Windows: yes, as an early test release. [Jolpai for Windows](#-jolpai-for-window
 and Bangla AI as the Mac version, for 64-bit Windows 10 and 11. [Download the installer](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) or read the [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
 Linux: not yet; it is planned. Watch this repository's releases (Watch → Custom → Releases) to hear when it is out.
 
+**Is there an AI Bangla keyboard for PC?**
+Yes. [Jolpai for Windows](#-jolpai-for-windows) runs Jolpai's own Bangla AI model on your PC to rank Avro's choices by your sentence. It needs no
+internet, and nothing you type is sent anywhere. You can turn the AI off in the Jolpai window.
+
 **I use Ridmik Keyboard. Will Jolpai feel familiar?**
 Yes. The জাতীয় layout is arranged like Ridmik's. জাতীয় types exactly like Ridmik
 (checked key by key on a phone), and a **Classic** style works like Ridmik: slide the space bar to
@@ -708,8 +750,9 @@ keyboard"). There is a Gboard-like **Simple** style too.
 
 💻 **ম্যাকেও জলপাই:** [জলপাই ফর ম্যাক](#-jolpai-for-mac) দিয়ে ম্যাকের যেকোনো অ্যাপে বাংলা লিখুন, **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে, একই বাংলা এআই দিয়ে। [ডাউনলোড (.dmg)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg)
 
-🪟 **উইন্ডোজেও জলপাই (পরীক্ষামূলক সংস্করণ):** [জলপাই ফর উইন্ডোজ](#-jolpai-for-windows) দিয়ে উইন্ডোজ ১০ আর ১১-তে **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে বাংলা লিখুন। [ডাউনলোড (.exe)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) · লিনাক্স শিগগিরই আসছে।
+🪟 **উইন্ডোজেও জলপাই (পরীক্ষামূলক সংস্করণ):** [জলপাই ফর উইন্ডোজ](#-jolpai-for-windows) দিয়ে উইন্ডোজ ১০ আর ১১-তে **অভ্র** বা **বিজয়-ধাঁচের** কিবোর্ডে বাংলা লিখুন, একই বাংলা এআই দিয়ে। **Windows + Space** চেপে কিবোর্ড বদলান। [ডাউনলোড (.exe)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) · লিনাক্স শিগগিরই আসছে।
 
+- 🧠 **এআই বাক্য পড়ে শব্দ বাছে:** অভিধান, এআই আর আপনার আগের লেখা মিলিয়ে জলপাই সঠিক শব্দটি আগে দেখায়। অভ্রতে `pore` লিখলে “সে বই”-এর পরে আসে পড়ে, আর “এক ঘণ্টা”-র পরে আসে পরে।
 - 🔒 **প্রাইভেসি আগে:** কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। আপনি যা লেখেন তা আপনার ফোনেই থাকে, এনক্রিপ্টেড অবস্থায়।
 - ⚡ **দ্রুত:** প্রতিটি কী-চাপ এক ফ্রেমেরও কম সময়ে লেখা হয়।
 - 📴 **অফলাইন:** টাইপিং, সাজেশন, বানান চেক ও অনুবাদ ইন্টারনেট ছাড়াই চলে।
