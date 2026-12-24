@@ -6,4 +6,4 @@
 
 #define JOLPAI_FILE "JolpaiTip.dll"
 #define JOLPAI_WHAT "Jolpai Keyboard input method"
-#include "../common/version.rc.h"
+#include "../common/version.rc2"

@@ -4,4 +4,4 @@
 
 #define JOLPAI_FILE "Jolpai.exe"
 #define JOLPAI_WHAT "Jolpai Keyboard"
-#include "../common/version.rc.h"
+#include "../common/version.rc2"

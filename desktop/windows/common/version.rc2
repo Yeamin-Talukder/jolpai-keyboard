@@ -1,4 +1,5 @@
 // The version shown in a file's Properties. Set JOLPAI_FILE and JOLPAI_WHAT before including.
+// Not a .h file: the resource compiler takes only the preprocessor lines of those, and the version was missing.
 #include <winver.h>
 #include "version.h"
 
