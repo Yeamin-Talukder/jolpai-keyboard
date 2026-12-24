@@ -465,6 +465,37 @@ class Suggester(
         return scores.entries.sortedByDescending { it.value }.take(limit).map { forms[it.key] ?: it.key }
     }
 
+    // ------------------------------------------------------------------ phrases
+
+    /** When a phrase is sure enough to offer (a variable only so measuring runs can try others). */
+    internal var phraseLimits = PhraseBuilder.Limits()
+
+    /**
+     * A phrase of 2–4 words to offer beside the next words [firsts] (from [nextWords]), beginning
+     * with one of them; null when the model isn't sure of one, which is most of the time. Runs the
+     * model a few more times, so call it after the next words are shown.
+     */
+    fun nextPhrase(language: Language, firsts: List<String>, options: SuggestOptions): String? {
+        if (!options.useModel || firsts.isEmpty()) return null
+        val begin = firsts.take(PHRASE_STARTS)
+        if (language == Language.BANGLA) {
+            if (!options.useBanglaModel) return null
+            val dict = bangla() ?: return null
+            val swear = if (options.blockOffensive) banglish()?.offensiveBangla.orEmpty().map(BanglaNextWords::normalize).toSet() else emptySet()
+            return PhraseBuilder(lmBangla::predict, { dict.contains(it) && it !in swear }, phraseLimits)
+                .build(options.context.map(BanglaNextWords::normalize), begin.map(BanglaNextWords::normalize))
+                ?.joinToString(" ")
+        }
+        // Not in Banglish: its model is too small for phrases (right 10–15 % of the time in
+        // PhraseEvalTest, Bangla 30 %), and the English model can't read the sentence.
+        if (isBanglishSentence(options.context)) return null
+        if (!options.useEnglishModel) return null
+        val dict = english() ?: return null
+        return PhraseBuilder(lm::predict, { dict.contains(it) && (!options.blockOffensive || !dict.isOffensive(it)) }, phraseLimits)
+            .build(options.context, begin.map { it.lowercase() })
+            ?.joinToString(" ") { dict.lookup(it)?.word ?: it }
+    }
+
     // ------------------------------------------------------------------ Banglish with a model
 
     /**
@@ -537,6 +568,36 @@ class Suggester(
         val dict = bangla() ?: return null
         return avro()?.matches(l)?.maxByOrNull { dict.frequency(it) }?.let(BanglaNextWords::normalize)
     }
+
+    /**
+     * Emoji that suit a Bangla or Banglish sentence by the meaning of its words ([BanglaEmoji]);
+     * Banglish words are read as their Bangla words first. Empty until the Bangla model is loaded.
+     */
+    fun banglaEmoji(words: List<String>, limit: Int = 3): List<String> {
+        // A phrase as a whole first: শুভ রাত্রি is 😴 before রাত্রি is 🌙.
+        val phrase = EmojiHints.forPhrase(words)
+        return (phrase + emojiByMeaning(words, limit)).distinct().take(limit)
+    }
+
+    private fun emojiByMeaning(words: List<String>, limit: Int): List<String> {
+        val m = lmBangla.loaded ?: return emptyList()
+        val bw = banglish()
+        val roman = isBanglishSentence(words)
+        val read = words.takeLast(BanglaEmoji.RECENT_WORDS).map { w ->
+            if (roman && bw != null && w.any { it in 'a'..'z' || it in 'A'..'Z' }) banglaFor(bw, w) ?: w else w
+        }
+        if (read.none { w -> w.any { it in 'ঀ'..'৿' } }) return emptyList()
+        val emoji = lock.withLock {
+            banglaEmoji?.takeIf { banglaEmojiFrom === m } ?: BanglaEmoji(m, bw?.offensiveBangla.orEmpty()).also {
+                banglaEmoji = it
+                // Built without the swear words while the Banglish list is still loading: built again next time.
+                banglaEmojiFrom = m.takeIf { bw != null }
+            }
+        }
+        return emoji.predict(read, limit)
+    }
+    private var banglaEmoji: BanglaEmoji? = null
+    private var banglaEmojiFrom: NextWordModel? = null
 
     /** A Banglish word's frequency blended with how likely the model finds it here (as [blend]). */
     private fun blendBanglish(e: BanglishWords.Entry, g: BanglishGuess?): Float {
@@ -645,6 +706,9 @@ class Suggester(
         /** Word-list frequency of a word that is certain (log-probability 0), see [blend]. */
         private const val FREQ_AT_CERTAIN = 259f
         private const val FREQ_PER_NAT = 12.3f
+
+        /** How many of the next words shown may begin a phrase. */
+        private const val PHRASE_STARTS = 2
 
         /** Extra completions taken from the model while typing a word. */
         private const val MODEL_COMPLETIONS = 4

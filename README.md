@@ -316,7 +316,8 @@ Many Bangla words are typed with the same letters in Avro. Jolpai reads your sen
 - **Bangla next words from day one**: also a ranked list counted from 91 million words of open Bangla text (কেমন → আছেন, আমি তোমাকে → ভালোবাসি).
 - **Learns your phrases**: which word you type after one word and after two words, and old habits fade (half the weight every 30 days unused), so new ones take over.
 - **Personal dictionary**: add words so they are never "corrected".
-- **Emoji suggestions** for the word you type, in English and Bangla. In English the model also picks emoji by meaning ("so tired" → 😴, "my dog is sick" → 🐶).
+- **Emoji suggestions** for the word you type, in English and Bangla. The models also pick emoji by meaning, in English ("so tired" → 😴, "my dog is sick" → 🐶), Bangla (আমি খুব নিরাশ → 😔) and Banglish ("ami haspatale" → 🏥).
+- **Phrases:** when the model is sure, a short phrase follows the next words, in Bangla and English ("please let" → "me know").
 - **Predictive touch**: likely next keys get a slightly larger tap area (invisible), and it learns where you tap.
 - **Bangla word frequencies**: common Bangla words come first in completions, Avro candidates and spelling fixes (মানষ → মানুষ).
 - **✨ AI proofreading** on phones with Google's on-device AI (Gemini Nano): an extra English check in the Check card, done on the phone.

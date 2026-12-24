@@ -200,6 +200,8 @@ class KeyboardController(
     private val emojiPredict: (List<String>) -> List<String> = { emptyList() },
     /** Emoji for Bangla and Banglish words in a sentence (oldest first), from a built-in list. */
     private val emojiHint: (List<String>) -> List<String> = { emptyList() },
+    /** Emoji by meaning for a Bangla or Banglish sentence (oldest word first), from the Bangla model. */
+    private val emojiMeaning: (List<String>) -> List<String> = { emptyList() },
     /** Where next-letter predictions for predictive touch are computed. */
     private val touchRunner: BackgroundWork = BackgroundWork.IMMEDIATE,
     /** Where the check card's next-word-model pass runs (word choice, spelling by context). */
@@ -307,6 +309,8 @@ class KeyboardController(
     private var nextWords: List<String> = emptyList()
     /** Emoji that fit the sentence, shown after a space with the next words. */
     private var nextEmoji: List<String> = emptyList()
+    /** A phrase the model is sure of, offered after the next words. */
+    private var nextPhrase: String? = null
     /** Moves on when the field changes or suggestions go off, so a late result is dropped. */
     private var suggestionGeneration = 0
 
@@ -470,6 +474,7 @@ class KeyboardController(
         wordSuggestions = WordSuggestions.EMPTY
         nextWords = emptyList()
         nextEmoji = emptyList()
+        nextPhrase = null
         publish()
     }
 
@@ -852,6 +857,7 @@ class KeyboardController(
         wordSuggestions = WordSuggestions.EMPTY
         nextWords = emptyList()
         nextEmoji = emptyList()
+        nextPhrase = null
         nextCharsKey = null
         processor.refresh(editor)
         refreshSuggestions(force = true)
@@ -1369,7 +1375,9 @@ class KeyboardController(
         // Bangla and Banglish words have their own list (they work on every layout); the English
         // meaning model adds to it while typing English.
         val byMeaning = if (modelEnabled) emojiPredict(words) else emptyList()
-        return (emojiHint(words) + byMeaning).distinct().take(MAX_EMOJI)
+        // The Bangla model reads the newest word first and knows the list's words too, so it leads.
+        val bangla = if (settings.smartPredictions && settings.banglaModel) emojiMeaning(words) else emptyList()
+        return (bangla + emojiHint(words) + byMeaning).distinct().take(MAX_EMOJI)
     }
 
     private fun readContext(): WordContext {
@@ -1438,7 +1446,7 @@ class KeyboardController(
         if (ctx.current.isNotEmpty()) editor.replaceBefore(ctx.current.length, action.text) else editor.commit(action.text)
         // An email address has no spaces, so none follows a word picked there.
         if (typingInBox || editorField.kind != FieldKind.EMAIL) processor.onSpace(editor, clock())
-        learn(language, action.text, ctx.previous, ctx.secondPrevious())
+        if (' ' in action.text) learnPhrase(action.text, ctx) else learn(language, action.text, ctx.previous, ctx.secondPrevious())
         if (action.verbatim) {
             rejectedWord = action.text
             val known = wordSuggestions.typed == action.text && wordSuggestions.typedIsKnown
@@ -1457,6 +1465,17 @@ class KeyboardController(
         val previous = Regex("[\\p{L}\\p{M}']+$").find(before)?.value
         val language = if (chosen.any { it in 'ঀ'..'৿' }) Language.BANGLA else Language.ENGLISH
         history.recordWord(language, chosen, previous)
+    }
+
+    /** A phrase is learned word by word, each after the ones before it, as if it had been typed. */
+    private fun learnPhrase(phrase: String, before: WordContext) {
+        var previous2 = before.secondPrevious()
+        var previous = before.previous
+        phrase.split(' ').filter { it.isNotEmpty() }.forEach { w ->
+            learn(language, w, previous, previous2)
+            previous2 = previous
+            previous = w
+        }
     }
 
     private fun learn(language: Language, word: String, previous: String?, previous2: String? = null) {
@@ -1513,6 +1532,7 @@ class KeyboardController(
             wordSuggestions = WordSuggestions.EMPTY
             nextWords = emptyList()
             nextEmoji = emptyList()
+            nextPhrase = null
             return changed
         }
         if (composition != null) return toolsChanged // Avro candidates come with the composition
@@ -1525,6 +1545,7 @@ class KeyboardController(
             wordSuggestions = WordSuggestions.EMPTY
             nextWords = emptyList()
             nextEmoji = emptyList()
+            nextPhrase = null
             if (settings.nextWordPrediction && (translating || policy.nextWords)) {
                 // In the background: with the model this reads the whole sentence.
                 val lang = language
@@ -1539,6 +1560,7 @@ class KeyboardController(
                             nextWords = result.candidates
                             nextEmoji = result.emoji
                             publish()
+                            findPhrase(s, lang, ctx, options, generation)
                         }
                     },
                 )
@@ -1546,6 +1568,7 @@ class KeyboardController(
         } else {
             nextWords = emptyList()
             nextEmoji = emptyList()
+            nextPhrase = null
             val typed = ctx.current
             val lang = language
             val options = suggestOptions(typed, ctx)
@@ -1569,6 +1592,21 @@ class KeyboardController(
             )
         }
         return changed
+    }
+
+    /** After the next words are up: whether the model is sure of a whole phrase (it takes a few more runs). */
+    private fun findPhrase(s: Suggester, lang: Language, ctx: WordContext, options: SuggestOptions, generation: Int) {
+        val firsts = nextWords
+        if (!options.useModel || firsts.isEmpty()) return
+        runner.run(
+            work = { WordSuggestions("", listOfNotNull(s.nextPhrase(lang, firsts, options)), null, false) },
+            deliver = { result ->
+                if (generation == suggestionGeneration && wordContext == ctx && result.candidates.isNotEmpty()) {
+                    nextPhrase = result.candidates.first()
+                    publish()
+                }
+            },
+        )
     }
 
     /** Calculator and snippets, even with suggestions turned off. */
@@ -1633,7 +1671,9 @@ class KeyboardController(
             val capital = activeLayout == LayoutId.ENGLISH && shift == ShiftState.ON
             val words = nextWords.map { if (capital) it.replaceFirstChar { c -> c.uppercaseChar() } else it }
             val emoji = nextEmoji.take(MAX_EMOJI)
-            return words.take(if (emoji.isNotEmpty()) 2 else 3).map { wordItem(it, KeyAction.CommitCandidate(it)) } +
+            val phrase = nextPhrase?.let { if (capital) it.replaceFirstChar { c -> c.uppercaseChar() } else it }
+            return words.take(if (emoji.isNotEmpty() || phrase != null) 2 else 3).map { wordItem(it, KeyAction.CommitCandidate(it)) } +
+                listOfNotNull(phrase?.let { StripItem(it, KeyAction.CommitCandidate(it)) }) +
                 emoji.map { StripItem(it, KeyAction.InsertEmoji(it, afterWord = false)) }
         }
 

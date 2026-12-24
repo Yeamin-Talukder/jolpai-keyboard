@@ -37,6 +37,9 @@ class BanglishWords private constructor(
         return if (p < sorted.size && sorted.equalsAt(p, key)) bySpelling[p] else -1
     }
 
+    /** The swear words' Bangla spellings. */
+    val offensiveBangla: List<String> get() = offensiveFlags.indices.filter { offensiveFlags[it] }.mapNotNull { banglaWords[it] }.distinct()
+
     /** The entry spelled exactly [word] (ignoring case), or null. */
     fun lookup(word: String): Entry? = indexOf(word).takeIf { it >= 0 }?.let(::entry)
 

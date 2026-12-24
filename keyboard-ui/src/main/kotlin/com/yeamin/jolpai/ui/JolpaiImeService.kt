@@ -242,6 +242,10 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
                 com.yeamin.jolpai.suggest.EmojiHints.forWords(words).filter { canDraw(it) }
                     .map { e -> emojiData?.find(e)?.withTone(settings.emojiSkinTone) ?: e }
             },
+            emojiMeaning = { words ->
+                suggestionResources.suggester.banglaEmoji(words).filter { canDraw(it) }
+                    .map { e -> emojiData?.find(e)?.withTone(settings.emojiSkinTone) ?: e }
+            },
             emojiPredict = { words ->
                 emojiPredictor?.predict(words, limit = 3).orEmpty().filter { canDraw(it) }
                     .map { e -> emojiData?.find(e)?.withTone(settings.emojiSkinTone) ?: e }

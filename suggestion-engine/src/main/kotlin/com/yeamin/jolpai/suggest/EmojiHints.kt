@@ -18,17 +18,26 @@ object EmojiHints {
         val out = LinkedHashSet<String>()
         for (i in recent.indices.reversed()) {
             if (i > 0) PHRASES["${recent[i - 1]} ${recent[i]}"]?.let { out.addAll(it) }
+            if (recent.getOrNull(i + 1) in NEGATIONS) continue // "খুশি না": not 😊
             WORDS[recent[i]]?.let { out.addAll(it) }
             if (out.size >= limit) break
         }
         return out.take(limit)
     }
 
+    /** The emoji of the last two words read together, if they are a listed phrase. */
+    fun forPhrase(words: List<String>): List<String> =
+        if (words.size < 2) emptyList() else PHRASES[words.takeLast(2).joinToString(" ", transform = ::clean)].orEmpty()
+
     private const val RECENT = 5
+    private val NEGATIONS = setOf("না", "নেই", "নাই", "নি", "na", "nei", "nai")
 
     private fun clean(word: String): String = word.trim().trim('.', ',', '!', '?', '।', ';', ':', '"', '\'').lowercase()
 
-    private fun table(vararg rows: String): Map<String, List<String>> {
+    /** The single Bangla words of the list, for [BanglaEmoji] to find words like them. */
+    internal val banglaWords: Map<String, List<String>> get() = WORDS.filterKeys { k -> k.all { it in 'ঀ'..'৿' } }
+
+    internal fun table(vararg rows: String): Map<String, List<String>> {
         val map = HashMap<String, List<String>>()
         for (row in rows) {
             val parts = row.split('=', limit = 2).map { it.trim() }
@@ -94,11 +103,10 @@ object EmojiHints {
         "ঘুম,ঘুমাচ্ছি,ঘুমাব,ঘুমাই,ghum,ghumai,ghumabo,ghumachchi=😴 💤",
         "বৃষ্টি,brishti,bristi=🌧️ ☔",
         "গরম,gorom=🥵 🔥",
-        "ঠান্ডা,শীত,thanda,shit,sheet=🥶 ❄️",
+        "ঠান্ডা,শীত,thanda=🥶 ❄️",
         "রোদ,রোদে,rod,roud=☀️ 😎",
         "চাঁদ,চাদ,chad,chand=🌙 ✨",
         "সূর্য,সুর্য,shurjo,surjo=☀️",
-        "তারা,tara=⭐ ✨",
         "মেঘ,megh=☁️ 🌧️",
         "ঝড়,jhor=🌪️ ⛈️",
         // Food and drink
