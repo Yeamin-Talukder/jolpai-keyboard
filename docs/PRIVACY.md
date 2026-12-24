@@ -89,5 +89,19 @@ minute after it was copied, unless you pin it.
 Clear learned data and clipboard history in the app, or uninstall Jolpai: Android deletes all
 of its data.
 
+## The website
+The sections above are about the app. The website has no ads, no analytics and no cookies.
+When you open it, your browser contacts:
+- **GitHub**, which hosts the site (GitHub Pages) and, on some pages, is asked for the latest
+  release and the star and download numbers. A copy of the star number may be kept in your
+  browser for a short while so it is not asked for again.
+- **Google Fonts**, for the lettering.
+- **The live visitor count**, a small program of ours on Cloudflare
+  ([source](https://github.com/Yeamin-Talukder/jolpai-keyboard/tree/main/presence)). While a
+  page is in view, your browser keeps one connection open to it so the header can show how many
+  people are on the site. The connection carries what any web request does, including your IP
+  address and browser type. No cookie or id is set, nothing you do on the page is sent, and the
+  program stores nothing. Cloudflare handles the connection under its own privacy policy.
+
 ## Contact
 This is a personal project. Questions about privacy can be raised with the developer.
