@@ -9,7 +9,7 @@
 <a href="../docs/linux.md"><img src="https://img.shields.io/badge/Linux%20%C2%B7%20soon-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux (coming soon)"></a>
 </p>
 
-# Jolpai for Windows: Free Bangla Keyboard for PC (Avro Phonetic and Bijoy-style)
+# Jolpai for Windows: Free AI Bangla Keyboard for PC (Avro Phonetic and Bijoy-style)
 
 **Type Bangla on your Windows PC or laptop.** Two keyboards in the Windows keyboard list: **Avro phonetic**, with choices ranked by
 Jolpai's own on-device Bangla AI model, and a **Bijoy-style** layout. Both type standard Unicode Bangla.
@@ -36,7 +36,7 @@ Windows 10 or 11, 64-bit · Intel and AMD · test release 0.1.1 · [Windows webs
 - A list of dictionary words follows your typing. **Space** types the highlighted one, and **Enter** types it without a space.
   **1** to **9** type the choice with that number, **↑ ↓** or **Tab** move to another, or click one. **Esc** keeps what you typed in English.
 - Jolpai's Bangla AI model reads the sentence so far and puts the likeliest word first.
-- The words you pick come first next time, learned on your PC only.
+- A word you pick is already highlighted next time, learned on your PC only.
 
 **Jolpai Bijoy-style** (ক in the taskbar): the classic Bijoy key arrangement and typing order, in Unicode.
 
@@ -48,6 +48,27 @@ Windows 10 or 11, 64-bit · Intel and AMD · test release 0.1.1 · [Windows webs
 <p align="center"><img src="../website/images/windows-bijoy.png" alt="The Bijoy-style key chart in the Jolpai window on Windows" width="720"></p>
 
 Keep both and switch with **Windows + Space**, or keep only the one you use.
+
+## AI suggestions that read your sentence
+
+Many Bangla words are typed with the same letters. Jolpai combines its dictionary, on-device AI and the words you've picked before to put the
+right one first:
+
+| You type | After | Jolpai puts first | Without the AI |
+|---|---|---|---|
+| `pore` | সে বই | **পড়ে** (reads a book) | পরে |
+| `pore` | এক ঘণ্টা | **পরে** (an hour later) | পরে |
+| `sari` | লাল | **শাড়ি** (a red sari) | সারি |
+| `sari` | লম্বা | **সারি** (a long line) | সারি |
+| `bon` | আমার ছোট | **বোন** (my little sister) | বোন |
+| `bon` | সুন্দর | **বন** (a beautiful forest) | বোন |
+
+1. **Dictionary:** finds the real words that match the letters you typed.
+2. **On-device AI:** reads the words before it and moves the best fit to the top.
+3. **Your typing:** a word you pick is already highlighted next time, so it fits you better the more you type.
+
+On 9,579 test words, the first choice was the right one **61.5%** of the time with the AI, up from 57.5% without it. Everything runs on your PC,
+with no internet, and you can turn the AI off in the Jolpai window.
 
 ## Install
 
