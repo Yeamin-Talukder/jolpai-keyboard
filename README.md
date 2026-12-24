@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই — এআই বাংলা কিবোর্ড): free, AI-powered, open-source keyboard with its own English, Bangla and Banglish AI models. Phone (Android): Avro, জাতীয়, প্রভাত, English and Banglish layouts. Computer (macOS and Windows; Linux soon): Avro and Bijoy-style. Modern UI, 195 themes, gestures, huge customization, no ads, private and secure" width="100%">
+<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই — এআই বাংলা কিবোর্ড): free, AI-powered, open-source keyboard with its own English, Bangla and Banglish AI models. Phone (Android): Avro, জাতীয়, প্রভাত, English and Banglish layouts. Computer (macOS, Windows and Linux): Avro and Bijoy-style. Modern UI, 195 themes, gestures, huge customization, no ads, private and secure" width="100%">
 
 <p align="center">
 <a href="README.md"><img src="https://img.shields.io/badge/Android-B5C94A?style=for-the-badge&logo=android&logoColor=18200b" alt="Android (this page)"></a>
 <a href="docs/mac.md"><img src="https://img.shields.io/badge/Mac-30363d?style=for-the-badge&logo=apple&logoColor=white" alt="Mac"></a>
 <a href="docs/windows.md"><img src="https://img.shields.io/badge/Windows-30363d?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows"></a>
-<a href="docs/linux.md"><img src="https://img.shields.io/badge/Linux%20%C2%B7%20soon-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux (coming soon)"></a>
+<a href="docs/linux.md"><img src="https://img.shields.io/badge/Linux-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux"></a>
 </p>
 
-# Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android, Mac and Windows
+# Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android, Mac, Windows and Linux
 
 **A free, open-source, AI-powered Bangla (Bengali) keyboard for Android with a clean, modern design: Avro phonetic typing,
 the National (জাতীয়) and প্রভাত (Probhat) layouts, English QWERTY, its own on-device AI models for Bangla, Banglish and English,
@@ -23,7 +23,8 @@ using the same Bangla engine and AI model: a free **Bangla phonetic keyboard for
 
 **New: a Windows test release.** [Jolpai for Windows](#-jolpai-for-windows) is a free **AI Bangla keyboard for PC**: the same two keyboards,
 with suggestions that read your sentence, on Windows 10 and 11.
-[Linux is coming soon](docs/linux.md).
+
+**New: a Linux test release.** [Jolpai for Linux](#-jolpai-for-linux) brings the same two keyboards to Ubuntu, Debian and Fedora, through IBus or Fcitx5.
 
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 [![Views](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard.svg?label=views&color=6E8A2C)](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard/)
@@ -41,7 +42,7 @@ with suggestions that read your sentence, on Windows 10 and 11.
 [![Last commit](https://img.shields.io/github/last-commit/Yeamin-Talukder/jolpai-keyboard?color=4E6120)](https://github.com/Yeamin-Talukder/jolpai-keyboard/commits/main)
 [![Made in Bangladesh](https://img.shields.io/badge/Made%20in-Bangladesh-006A4E)](#)
 
-**[🌐 Website](https://yeamin-talukder.github.io/jolpai-keyboard/)** · [What's new](#-whats-new-in-0160) · [Mac](#-jolpai-for-mac) · [Windows](#-jolpai-for-windows) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
+**[🌐 Website](https://yeamin-talukder.github.io/jolpai-keyboard/)** · [What's new](#-whats-new-in-0160) · [Mac](#-jolpai-for-mac) · [Windows](#-jolpai-for-windows) · [Linux](#-jolpai-for-linux) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
 
 ### ⬇️ Download Jolpai 0.16.12 (ডাউনলোড)
 
@@ -67,11 +68,18 @@ macOS 12 or newer · Apple silicon (M1 to M5) and Intel · test release · [Mac 
 
 Windows 10 or 11, 64-bit (Intel or AMD) · test release · [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [how to install](#-jolpai-for-windows)
 
+### 🐧 Jolpai for Linux 0.1.0
+
+[![Ubuntu, Debian: .deb · 8 MB](https://img.shields.io/badge/Ubuntu%2C%20Debian-.deb%20·%208%20MB-B5C94A?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai_0.1.0_amd64.deb)
+[![Fedora: .rpm · 8 MB](https://img.shields.io/badge/Fedora-.rpm%20·%208%20MB-B5C94A?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai-0.1.0-1.x86_64.rpm)
+
+Ubuntu 22.04, Debian 12, Fedora or newer · IBus and Fcitx5 · [ARM .deb](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai_0.1.0_arm64.deb) · [ARM .rpm](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai-0.1.0-1.aarch64.rpm) · test release · [Linux page](https://yeamin-talukder.github.io/jolpai-keyboard/linux/) · [how to install](#-jolpai-for-linux)
+
 </div>
 
 ---
 
-**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Bangla keyboard for Windows PC](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
+**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Bangla keyboard for Windows PC](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [Bangla keyboard for Linux](https://yeamin-talukder.github.io/jolpai-keyboard/linux/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
 · Learn touch typing: [Jolpai Typing](https://yeamin-talukder.github.io/jolpai-typing/) (Bijoy lessons, Bangla typing test, English practice)
 
 ### Where Jolpai runs
@@ -81,7 +89,7 @@ Windows 10 or 11, 64-bit (Intel or AMD) · test release · [Windows page](https:
 | 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | বাংলা, Banglish, English | [APK](#-download--install) |
 | 🍎 **macOS** 12+ | 🆕 Test release (0.1.1) | Avro, Bijoy-style | বাংলা | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) |
 | 🪟 **Windows** 10 / 11 (PC, laptop) | 🆕 Test release (0.1.1) | Avro, Bijoy-style | বাংলা | [.exe](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) |
-| 🐧 **Linux** (IBus/Fcitx) | ⏳ Coming soon | Avro, Bijoy-style (planned) | বাংলা (planned) | [Linux page](docs/linux.md) |
+| 🐧 **Linux** (Ubuntu, Debian, Fedora) | 🆕 Test release (0.1.0) | Avro, Bijoy-style | বাংলা | [.deb](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai_0.1.0_amd64.deb) · [.rpm](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai-0.1.0-1.x86_64.rpm) · [ARM](#-jolpai-for-linux) |
 
 ## What is Jolpai Keyboard?
 
@@ -91,14 +99,14 @@ with Avro** (`ami` → আমি), use the fixed **National (জাতীয়)
 keyboard, or switch to **English QWERTY**, with on-device AI predictions for Bangla, Banglish and English,
 all in one keyboard that works in every app: WhatsApp, Messenger, Facebook, Gmail, Chrome and more.
 
-On computers, **[Jolpai for Mac](#-jolpai-for-mac)** and **[Jolpai for Windows](#-jolpai-for-windows)** (a first test release) bring
-the same Avro phonetic engine and Bangla AI, plus a Bijoy-style layout in Unicode. A **Linux** version is planned.
+On computers, **[Jolpai for Mac](#-jolpai-for-mac)**, **[Jolpai for Windows](#-jolpai-for-windows)** and **[Jolpai for Linux](#-jolpai-for-linux)** (test releases) bring
+the same Avro phonetic engine and Bangla AI, plus a Bijoy-style layout in Unicode.
 
 It aims for Gboard-level speed and features while keeping your data on your device:
 **no account, no ads, no analytics, and no cloud.** Suggestions, learning, clipboard history and even
 English↔Bangla translation run **offline**.
 
-> **Also known as:** Jolpai Bangla Keyboard · Jalpai Keyboard · জলপাই বাংলা কিবোর্ড · Jolpai Avro Keyboard · Jolpai for Mac · Jolpai for Windows · Jolpai for PC
+> **Also known as:** Jolpai Bangla Keyboard · Jalpai Keyboard · জলপাই বাংলা কিবোর্ড · Jolpai Avro Keyboard · Jolpai for Mac · Jolpai for Windows · Jolpai for PC · Jolpai for Linux
 > (package `com.yeamin.jolpai`; the project was first called *Lipi Keyboard*, package `com.yeamin.lipi` up to v0.8.0).
 
 ## 💻 Jolpai for Mac
@@ -164,6 +172,35 @@ Windows keyboard list (**Windows + Space**), and both type standard Unicode Bang
 > goes wrong in Word, a browser or a chat app, please [open an issue](https://github.com/Yeamin-Talukder/jolpai-keyboard/issues/new). Windows on ARM isn't supported yet.
 
 Full guide, FAQ and uninstall steps: **[Jolpai for Windows README](docs/windows.md)** · [Windows website](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
+
+## 🐧 Jolpai for Linux
+
+**Jolpai for Linux** is a free Bangla (Bengali) keyboard for Ubuntu, Debian, Fedora and systems based on them. It works through
+**IBus** (GNOME, so Ubuntu and Fedora) and **Fcitx5** (often used with KDE); one package has both.
+
+- **Jolpai Avro:** phonetic typing (`ami banglay likhi` → আমি বাংলায় লিখি), with choices ranked by **Jolpai's own Bangla AI model**
+  reading your sentence. Space types the highlighted choice, 1 to 9 type the one with that number, ↑ ↓ move to another, Esc keeps the English letters.
+- **Jolpai Bijoy-style:** the classic Bijoy key arrangement and typing order, in Unicode. Not affiliated with Bijoy or Ananda Computers.
+- **Private and offline:** no account, no analytics, no ads. Learned words stay on your computer.
+
+| Settings | Bijoy-style key chart |
+|:---:|:---:|
+| <img src="website/images/linux-keyboards.png" alt="The Jolpai window on Linux: both keyboards, with switches for AI ranking, the list of choices and learning" width="420"> | <img src="website/images/linux-bijoy.png" alt="The Bijoy-style key chart in the Jolpai window on Linux" width="420"> |
+
+**Needs:** Ubuntu 22.04, Debian 12, Fedora or newer, 64-bit Intel, AMD or ARM.
+
+**Install:**
+1. Download the package for your system: [.deb for Ubuntu and Debian](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai_0.1.0_amd64.deb) or [.rpm for Fedora](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai-0.1.0-1.x86_64.rpm). For ARM computers: [ARM .deb](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai_0.1.0_arm64.deb) · [ARM .rpm](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai-0.1.0-1.aarch64.rpm).
+2. In a terminal, in the folder you downloaded it to, run `sudo apt install ./jolpai_0.1.0_amd64.deb`, or on Fedora
+   `sudo dnf install ./jolpai-0.1.0-1.x86_64.rpm`.
+3. Open **Jolpai** from the app menu and press **Turn on**. If it isn't in your keyboard menu yet, sign out and back in.
+4. Press **Super + Space** (IBus) or **Ctrl + Space** (Fcitx5) and pick **Jolpai Avro** or **Jolpai Bijoy-style**.
+
+> **This is an early test release.** So far it has only been checked automatically, in basic text boxes on Ubuntu 24.04 and Fedora 43. It
+> hasn't been tried on a full desktop, on Wayland, or in browsers and office apps. If something goes wrong, please
+> [open an issue](https://github.com/Yeamin-Talukder/jolpai-keyboard/issues/new).
+
+Full guide, FAQ and uninstall steps: **[Jolpai for Linux README](docs/linux.md)** · [Linux website](https://yeamin-talukder.github.io/jolpai-keyboard/linux/).
 
 ## 🆕 What's new in 0.16.0
 
@@ -254,7 +291,7 @@ Earlier, in 0.13.1–0.13.3: the keyboard chooser and settings buttons work on v
 
 #### Same letters, the right word
 
-Many Bangla words are typed with the same letters in Avro. Jolpai reads your sentence to choose between them, on Android, Mac and Windows:
+Many Bangla words are typed with the same letters in Avro. Jolpai reads your sentence to choose between them, on Android, Mac, Windows and Linux:
 
 | You type | After | Jolpai puts first | Without the AI |
 |---|---|---|---|
@@ -494,7 +531,7 @@ Full design notes, platform limits and the privacy model: **[docs/ARCHITECTURE.m
 
 | Module | What it holds |
 |---|---|
-| `engine-platform` | Kotlin Multiplatform: files, locks and the clock for each platform (JVM for Android, native for macOS and Windows), so the engines below run on all of them |
+| `engine-platform` | Kotlin Multiplatform: files, locks and the clock for each platform (JVM for Android, native for macOS, Windows and Linux), so the engines below run on all of them |
 | `bangla-engine` | Plain Kotlin (no Android). National-layout composer, Avro phonetic engine and its rule table |
 | `suggestion-engine` | Plain Kotlin. English and Bangla word lists and frequencies, completion, autocorrect, the spelling/punctuation/grammar checker, Avro dictionary candidates, learning model, the next-word model reader (`NextWordModel`, `LanguageModel`) and emoji by meaning |
 | `lm-trainer` | PC-only Gradle tool, not in the app: prepares Bangla text and trains/exports next-word models in the format the app reads |
@@ -510,6 +547,7 @@ Full design notes, platform limits and the privacy model: **[docs/ARCHITECTURE.m
 | `desktop/engine` | Kotlin Multiplatform (`:desktop-engine`): `MacEngine`, the small API the desktop apps call, built as the `JolpaiKit` framework; Bijoy-style composer; learned-words file |
 | `desktop/macos` | The macOS input method and app (Swift, InputMethodKit): candidate list, installer, settings; `build.sh` and `make-dmg.sh` |
 | `desktop/windows` | The Windows input method and app (C++, Text Services Framework): candidate list, settings, Inno Setup installer; `build.ps1` |
+| `desktop/linux` | The Linux keyboards for IBus and Fcitx5 and the Jolpai window (C++, GTK 4); `build.sh` makes the .deb and .rpm |
 | `benchmark` | On-device performance tests and Baseline Profile generation (run by hand) |
 | `tools/` | Perl scripts that regenerate dictionaries, emoji data and icons from upstream sources |
 
@@ -729,7 +767,7 @@ the word; Space takes the first one. It works offline and remembers your picks.
 **Is Jolpai available for Windows PC or Linux?**
 Windows: yes, as an early test release. [Jolpai for Windows](#-jolpai-for-windows) has the same Avro phonetic and Bijoy-style keyboards
 and Bangla AI as the Mac version, for 64-bit Windows 10 and 11. [Download the installer](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) or read the [Windows page](https://yeamin-talukder.github.io/jolpai-keyboard/pc/).
-Linux: not yet; it is planned. Watch this repository's releases (Watch → Custom → Releases) to hear when it is out.
+Linux: yes, also as an early test release. [Jolpai for Linux](#-jolpai-for-linux) is for Ubuntu 22.04, Debian 12, Fedora and newer, through IBus or Fcitx5.
 
 **Is there an AI Bangla keyboard for PC?**
 Yes. [Jolpai for Windows](#-jolpai-for-windows) runs Jolpai's own Bangla AI model on your PC to rank Avro's choices by your sentence. It needs no
@@ -771,7 +809,7 @@ If Jolpai is useful to you, **⭐ star the repo** so more Bangla users can find 
 
 ## 📚 Documents
 - [Architecture](docs/ARCHITECTURE.md): modules, typing pipeline, Bangla engines, privacy model, Android limits
-- [Jolpai for desktop](desktop/README.md): the macOS and Windows input methods, how they share the Android engine, building the apps and installers
+- [Jolpai for desktop](desktop/README.md): the macOS, Windows and Linux input methods, how they share the Android engine, building the apps and installers
 - [Roadmap](docs/ROADMAP.md): phases, feature checklist, what is pending
 - [Privacy policy](docs/PRIVACY.md)
 - [Release notes](docs/release-notes/): what changed in each version

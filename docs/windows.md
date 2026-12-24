@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="images/banner.png" alt="Jolpai Keyboard: free AI Bangla keyboard for Android, Mac and Windows; Linux coming soon" width="100%">
+<img src="images/banner.png" alt="Jolpai Keyboard: free AI Bangla keyboard for Android, Mac, Windows and Linux" width="100%">
 
 <p align="center">
 <a href="../README.md"><img src="https://img.shields.io/badge/Android-30363d?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
 <a href="../docs/mac.md"><img src="https://img.shields.io/badge/Mac-30363d?style=for-the-badge&logo=apple&logoColor=white" alt="Mac"></a>
 <a href="../docs/windows.md"><img src="https://img.shields.io/badge/Windows-B5C94A?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzE4MjAwYiIgZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8+PC9zdmc+" alt="Windows (this page)"></a>
-<a href="../docs/linux.md"><img src="https://img.shields.io/badge/Linux%20%C2%B7%20soon-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux (coming soon)"></a>
+<a href="../docs/linux.md"><img src="https://img.shields.io/badge/Linux-30363d?style=for-the-badge&logo=linux&logoColor=white" alt="Linux"></a>
 </p>
 
 # Jolpai for Windows: Free AI Bangla Keyboard for PC (Avro Phonetic and Bijoy-style)
