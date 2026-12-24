@@ -29,6 +29,13 @@ class EnglishDictionary private constructor(
     private fun formAt(i: Int): String = forms[i] ?: keys.wordAt(i)
     private fun frequencyAt(i: Int): Int = frequencies[i].toInt() and 0xFF
 
+    /** Every word that isn't offensive, with its frequency (for the swipe index). */
+    internal fun forEachWord(each: (index: Int, word: String, frequency: Int) -> Unit) {
+        for (i in 0 until size) if (!offensive[i]) each(i, formAt(i), frequencyAt(i))
+    }
+
+    internal fun wordAt(index: Int): String = formAt(index)
+
     /** Index of the most frequent entry spelled [word] (ignoring case), or -1. */
     private fun indexOf(word: String): Int {
         val key = word.lowercase()
@@ -253,6 +260,8 @@ internal class TopN<T>(private val limit: Int) {
         items.add(pos, item to score)
         if (items.size > limit) items.removeAt(items.size - 1)
     }
+
+    fun worst(): Float = items.last().second
 
     fun result(): List<T> = items.map { it.first }
 }

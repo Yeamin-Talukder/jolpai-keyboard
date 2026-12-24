@@ -123,6 +123,9 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { repository.setEnterHoldSelect(v) }
     }
 
+    fun setGlideTyping(v: Boolean) {
+        viewModelScope.launch { repository.setGlideTyping(v) }
+    }
     fun setPredictiveTouch(v: Boolean) {
         viewModelScope.launch { repository.setPredictiveTouch(v) }
     }
@@ -151,6 +154,14 @@ class MainViewModel @Inject constructor(
 
     fun setEmojiSkinTone(tone: Int) {
         viewModelScope.launch { repository.setEmojiSkinTone(tone) }
+    }
+
+    fun setTextActions(v: Boolean) {
+        viewModelScope.launch { repository.setTextActions(v) }
+    }
+
+    fun setAutofillSuggestions(v: Boolean) {
+        viewModelScope.launch { repository.setAutofillSuggestions(v) }
     }
 
     fun setSuggestCopiedText(v: Boolean) {
@@ -517,6 +528,9 @@ class MainViewModel @Inject constructor(
     }
     fun setRememberLastLayout(v: Boolean) {
         viewModelScope.launch { repository.setRememberLastLayout(v) }
+    }
+    fun setRememberLayoutPerApp(v: Boolean) {
+        viewModelScope.launch { repository.setRememberLayoutPerApp(v) }
     }
     fun setDefaultLayout(v: LayoutId) {
         viewModelScope.launch { repository.setDefaultLayout(v) }

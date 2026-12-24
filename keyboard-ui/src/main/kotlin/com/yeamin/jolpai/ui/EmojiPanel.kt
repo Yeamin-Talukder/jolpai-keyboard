@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -92,6 +94,9 @@ interface EmojiPanelActions {
 
     /** Sends an image; returns an error message, or null when sent. */
     fun sendSticker(sticker: Sticker): String?
+
+    /** Sends [emoji] as a big picture; returns an error message, or null when sent. */
+    suspend fun sendEmojiSticker(emoji: String): String?
     suspend fun loadGifs(query: String): Result<List<Gif>>
     suspend fun gifPreview(gif: Gif): Bitmap?
 
@@ -187,7 +192,7 @@ fun EmojiPanel(
                 Mode.STICKERS -> StickerGrid(data.stickers, colors, actions) { notice = it }
                 Mode.KAOMOJI -> KaomojiList(colors, actions)
             }
-            // Long-press: floating bar with skin tones and favourite.
+            // Long-press: floating bar with skin tones, favourite and sending it as a sticker.
             menuFor?.let { e ->
                 // Pops in from the top of the grid.
                 val shown = remember(e) { androidx.compose.animation.core.Animatable(0f) }
@@ -199,7 +204,7 @@ fun EmojiPanel(
                         scaleX = 0.9f + 0.1f * shown.value
                         scaleY = 0.9f + 0.1f * shown.value
                     },
-                ) { EmojiMenu(e, data, colors, actions) { menuFor = null } }
+                ) { EmojiMenu(e, data, colors, actions, notify = { notice = it }) { menuFor = null } }
             }
             // "Sending GIF…", "Couldn't send": a small pill over the bottom of the content.
             notice?.let {
@@ -365,7 +370,24 @@ private fun EmojiPages(data: EmojiPanelData, query: String, colors: PanelColors,
         LazyVerticalGrid(
             columns = GridCells.Fixed(EMOJI_COLUMNS),
             state = grid,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().pointerInput(starts) {
+                // Swipe left / right to move to the next / previous category.
+                val enough = 40.dp.toPx()
+                var drag = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { drag = 0f },
+                    onDragCancel = { drag = 0f },
+                    onDragEnd = {
+                        val step = when {
+                            drag < -enough -> 1
+                            drag > enough -> -1
+                            else -> 0
+                        }
+                        val target = (current + step).coerceIn(0, starts.lastIndex)
+                        if (step != 0 && target != current) scope.launch { grid.animateScrollToItem(starts[target]) }
+                    },
+                ) { _, amount -> drag += amount }
+            },
             contentPadding = PaddingValues(bottom = 4.dp),
         ) {
             sections.forEach { s ->
@@ -570,7 +592,8 @@ internal fun RoundButton(icon: Int, description: String, colors: PanelColors, on
 }
 
 @Composable
-private fun EmojiMenu(e: Emoji, data: EmojiPanelData, colors: PanelColors, actions: EmojiPanelActions, dismiss: () -> Unit) {
+private fun EmojiMenu(e: Emoji, data: EmojiPanelData, colors: PanelColors, actions: EmojiPanelActions, notify: (String) -> Unit, dismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val current = e.withTone(data.skinTone)
     val isFavorite = current in data.favorites || e.value in data.favorites
     Row(
@@ -607,6 +630,20 @@ private fun EmojiMenu(e: Emoji, data: EmojiPanelData, colors: PanelColors, actio
             color = colors.accent,
             fontSize = 22.sp,
             modifier = Modifier.clip(CircleShape).clickable { actions.toggleFavorite(current); dismiss() }.padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+        Text(
+            "Sticker",
+            color = colors.accent,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable {
+                // The menu stays until the picture is off: closing it would stop the sending.
+                scope.launch {
+                    actions.sendEmojiSticker(current)?.let(notify)
+                    dismiss()
+                }
+            }.semantics { contentDescription = "Send as a sticker" }.padding(horizontal = 10.dp, vertical = 8.dp),
         )
         data.emoji?.banglaName(e)?.let { Text(it, color = colors.hint, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp)) }
         Box(Modifier.size(30.dp).clip(CircleShape).clickable { dismiss() }, contentAlignment = Alignment.Center) {

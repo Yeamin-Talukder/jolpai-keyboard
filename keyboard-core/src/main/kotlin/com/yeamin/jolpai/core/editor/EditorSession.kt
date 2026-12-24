@@ -81,6 +81,24 @@ class EditorSession(
         inserted(text, composing = false)
     }
 
+    override fun replaceSelected(text: CharSequence) {
+        // One edit, so the app reports only the final selection.
+        val ic = connection() ?: return
+        ic.beginBatchEdit()
+        super.replaceSelected(text)
+        ic.endBatchEdit()
+    }
+
+    override fun batch(edits: () -> Unit) {
+        val ic = connection() ?: return edits()
+        ic.beginBatchEdit()
+        try {
+            edits()
+        } finally {
+            ic.endBatchEdit()
+        }
+    }
+
     override fun setComposing(text: CharSequence) {
         val ic = connection() ?: return
         ic.setComposingText(text, 1)

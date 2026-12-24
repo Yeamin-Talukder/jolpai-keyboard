@@ -52,6 +52,7 @@ import com.yeamin.jolpai.core.field.FieldClassifier
 import com.yeamin.jolpai.core.model.EditCommand
 import com.yeamin.jolpai.core.model.HostCommand
 import com.yeamin.jolpai.core.model.KeyAction
+import com.yeamin.jolpai.core.model.OpenTarget
 import com.yeamin.jolpai.core.model.Panel
 import com.yeamin.jolpai.core.settings.KeyboardSettings
 import com.yeamin.jolpai.core.settings.OneHanded
@@ -249,6 +250,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         )
         touchCalibration.decode(touchPrefs.getString(KEY_CALIBRATION, "").orEmpty())
         controller.onLayoutChosen = { id -> scope.launch { settingsRepository.setLastLayout(id) } }
+        controller.onAppLayoutChosen = { app, id -> scope.launch { settingsRepository.setAppLayout(app, id) } }
         controller.onEmojiUsed = ::recordEmoji
         controller.stats = com.yeamin.jolpai.core.stats.TypingStats(this) // counts only, shown in Typing stats
         // Cut / copy / paste inside the translate and search boxes use the phone's clipboard directly.
@@ -262,6 +264,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             }.getOrNull()
         }
         controller.onHostCommand = ::handleHost
+        controller.hasWhatsApp = { whatsAppPackage() != null }
         scope.launch {
             settingsRepository.settings.collect {
                 settings = it
@@ -395,6 +398,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             onAiCheck = ::runAiCheck,
         )
         container = view
+        if (inlineViews.isNotEmpty()) view.showInline(inlineViews)
         translateWatch?.let { view.setTranslateStatus(translator().status.value) }
         if (inlineVoice) renderVoiceBar()
         builtAppearance = appearanceKey()
@@ -770,7 +774,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
             noteTypingApp(info.packageName)
             rebuildIfAppearanceChanged()
         }
-        controller.onStartInput(FieldClassifier.classify(info.inputType, info.imeOptions), restarting)
+        controller.onStartInput(FieldClassifier.classify(info.inputType, info.imeOptions), restarting, app = info.packageName)
         if (!restarting) refreshContactNames()
         offerCopiedText(justCopied = false)
         // Back from the microphone dialog with permission: carry on where voice typing was asked for.
@@ -785,6 +789,7 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        clearInline()
         container?.dismissPopups()
         saveTouchCalibration()
         stopInlineVoice()
@@ -830,9 +835,61 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
         if (inlineVoice && stopsDictation(action)) stopInlineVoice()
         if (action is KeyAction.Host) {
             handleHost(action.command)
+        } else if (action is KeyAction.OpenWith) {
+            openWith(action)
         } else {
             controller.onKey(action)
         }
+    }
+
+    // ------------------------------------------------------------------ actions on selected text
+
+    /** Opens the dialler, messages, WhatsApp, the browser or the mail app; the user takes it from there. */
+    private fun openWith(action: KeyAction.OpenWith) {
+        val v = action.value
+        val intent = when (action.target) {
+            OpenTarget.CALL -> Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", v, null))
+            OpenTarget.MESSAGE -> Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", v, null))
+            OpenTarget.WHATSAPP -> Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$v")).setPackage(whatsAppPackage() ?: return)
+            OpenTarget.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(v)).addCategory(Intent.CATEGORY_BROWSABLE)
+            OpenTarget.EMAIL -> Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", v, null))
+        }
+        val opened = runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        if (opened) requestHideSelf(0)
+        else android.widget.Toast.makeText(this, "No app on this phone can open that.", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun whatsAppPackage(): String? = listOf("com.whatsapp", "com.whatsapp.w4b").firstOrNull {
+        runCatching { packageManager.getPackageInfo(it, 0) }.isSuccess
+    }
+
+    // ------------------------------------------------------------------ the password manager's suggestions
+
+    /** What is shown now, kept for a keyboard rebuilt meanwhile (a theme change). */
+    private var inlineViews: List<View> = emptyList()
+    private var inlineRequest = 0
+
+    @androidx.annotation.RequiresApi(30)
+    override fun onCreateInlineSuggestionsRequest(uiExtras: android.os.Bundle): android.view.inputmethod.InlineSuggestionsRequest? {
+        if (!settings.autofillSuggestions) return null
+        return runCatching { InlineAutofill.request(this, KeyboardPalette.from(this, currentTheme())) }.getOrNull()
+    }
+
+    @androidx.annotation.RequiresApi(30)
+    override fun onInlineSuggestionsResponse(response: android.view.inputmethod.InlineSuggestionsResponse): Boolean {
+        val request = ++inlineRequest
+        InlineAutofill.inflate(this, response) { views -> if (request == inlineRequest) showInline(views) }
+        return true
+    }
+
+    private fun showInline(views: List<View>) {
+        inlineViews = views
+        container?.showInline(views)
+    }
+
+    private fun clearInline() {
+        inlineRequest++
+        if (inlineViews.isNotEmpty()) showInline(emptyList())
     }
 
     // ------------------------------------------------------------------ voice typing in the top bar
@@ -904,9 +961,9 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     }
 
     private fun stopsDictation(action: KeyAction): Boolean = when (action) {
-        is KeyAction.Text, KeyAction.Delete, KeyAction.Space, KeyAction.Enter, is KeyAction.CommitCandidate,
+        is KeyAction.Text, is KeyAction.Glide, KeyAction.Delete, KeyAction.Space, KeyAction.Enter, is KeyAction.CommitCandidate,
         is KeyAction.PasteText, is KeyAction.ReplaceBefore, is KeyAction.ExpandSnippet, is KeyAction.InsertEmoji,
-        is KeyAction.ShowPanel, is KeyAction.OpenEmojiTab, is KeyAction.Edit, is KeyAction.Shortcut -> true
+        KeyAction.StartFind, is KeyAction.ShowPanel, is KeyAction.OpenEmojiTab, is KeyAction.Edit, is KeyAction.Shortcut -> true
         else -> false
     }
 
@@ -958,12 +1015,24 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
     private fun commitImage(uri: Uri, mimeType: String): String? {
         val info = currentInputEditorInfo ?: return "No text field is active."
         val ic = currentInputConnection ?: return "No text field is active."
-        val accepted = EditorInfoCompat.getContentMimeTypes(info).any { ClipDescription.compareMimeTypes(mimeType, it) }
-        if (!accepted) return "This app doesn't accept pictures from the keyboard."
+        if (!accepts(info, mimeType)) return "This app doesn't accept pictures from the keyboard."
         val content = InputContentInfoCompat(uri, ClipDescription("Image", arrayOf(mimeType)), null)
         val sent = InputConnectionCompat.commitContent(ic, info, content, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
         editor.forget()
         return if (sent) null else "The app didn't accept the picture."
+    }
+
+    private fun accepts(info: EditorInfo, mimeType: String): Boolean =
+        EditorInfoCompat.getContentMimeTypes(info).any { ClipDescription.compareMimeTypes(mimeType, it) }
+
+    /** The emoji as a big picture: a real sticker where the app takes those, else a see-through picture. */
+    private suspend fun commitEmojiSticker(emoji: String): String? {
+        val info = currentInputEditorInfo ?: return "No text field is active."
+        val mime = listOf(EmojiSticker.WHATSAPP_STICKER, EmojiSticker.PNG, EmojiSticker.WEBP).firstOrNull { accepts(info, it) }
+            ?: return "This app doesn't accept pictures from the keyboard."
+        val file = withContext(Dispatchers.IO) { runCatching { EmojiSticker.file(this@JolpaiImeService, emoji, webp = mime != EmojiSticker.PNG) }.getOrNull() }
+            ?: return "Couldn't make the sticker."
+        return commitImage(androidx.core.content.FileProvider.getUriForFile(this, authority, file), mime)
     }
 
     private val authority: String get() = ClipboardRepository.authority(this)
@@ -1016,6 +1085,12 @@ class JolpaiImeService : InputMethodService(), LifecycleOwner, SavedStateRegistr
 
         override fun sendSticker(sticker: Sticker): String? =
             commitImage(stickerStore.contentUri(sticker, authority), sticker.mimeType)
+
+        override suspend fun sendEmojiSticker(emoji: String): String? {
+            val problem = commitEmojiSticker(emoji)
+            if (problem == null) recordEmoji(emoji)
+            return problem
+        }
 
         override suspend fun loadGifs(query: String): Result<List<Gif>> = runCatching {
             val provider = GifSources.provider(this@JolpaiImeService, settings) ?: throw GifException("GIF search is off.")

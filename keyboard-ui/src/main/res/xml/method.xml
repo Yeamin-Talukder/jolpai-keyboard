@@ -2,6 +2,7 @@
 <!-- Declares Jolpai as a system keyboard. Subtypes tell Android which languages it types. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="com.yeamin.jolpai.MainActivity"
+    android:supportsInlineSuggestions="true"
     android:supportsSwitchingToNextInputMethod="true">
     <subtype
         android:imeSubtypeMode="keyboard"

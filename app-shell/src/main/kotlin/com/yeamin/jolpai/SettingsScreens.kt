@@ -129,6 +129,15 @@ fun LanguagesScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () ->
                 vm::setRememberLastLayout,
                 UiR.drawable.ms_history,
             )
+            if (settings.rememberLastLayout) {
+                SettingsSwitch(
+                    tr("Remember for each app", "প্রতিটি অ্যাপে আলাদা মনে রাখুন"),
+                    tr("Bangla in Messenger, English in Gmail: each app opens the way you left it", "মেসেঞ্জারে বাংলা, জিমেইলে ইংরেজি: যে অ্যাপে যেটি ব্যবহার করেছেন, সেটিই খুলবে"),
+                    settings.rememberLayoutPerApp,
+                    vm::setRememberLayoutPerApp,
+                    UiR.drawable.ms_keyboard,
+                )
+            }
             SettingsChoice(
                 if (settings.rememberLastLayout) tr("Default layout", "ডিফল্ট লেআউট") else tr("Always start with", "সবসময় এই লেআউটে শুরু"),
                 null,
@@ -208,6 +217,16 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
             LongPressSetting(settings.longPressMs, vm::setLongPressMs)
         }
         SettingsGroup(tr("Gestures", "জেসচার")) {
+            SettingsSwitch(
+                tr("Swipe typing", "সোয়াইপ করে লেখা"),
+                tr(
+                    "Slide over a word's letters without lifting your finger, on the English and Avro keyboards. On Avro, valobashi gives ভালোবাসি.",
+                    "ইংরেজি ও অভ্র কীবোর্ডে আঙুল না তুলে শব্দের অক্ষরগুলোর ওপর দিয়ে টেনে নিন। অভ্রতে valobashi টানলে ভালোবাসি।",
+                ),
+                settings.glideTyping,
+                vm::setGlideTyping,
+                UiR.drawable.ms_gesture,
+            )
             SettingsSwitch(
                 tr("Swipe gestures", "সোয়াইপ জেসচার"),
                 tr(
@@ -480,10 +499,26 @@ fun ClipboardSettingsScreen(vm: MainViewModel, settings: KeyboardSettings, onOpe
             SettingsSwitch(
                 tr("Suggest copied text", "কপি করা লেখা সাজেস্ট করুন"),
                 tr(
-                    "For a minute after you copy, tap it above the keys to paste. Hold to hide it.",
-                    "কপি করার পর এক মিনিট কী-গুলোর ওপরে থাকে, চাপলেই পেস্ট হয়। চেপে ধরলে সরে যায়।",
+                    "For a minute after you copy, tap it above the keys to paste. A code, phone number or link in it gets its own button. Hold to hide.",
+                    "কপি করার পর এক মিনিট কী-গুলোর ওপরে থাকে, চাপলেই পেস্ট হয়। ভেতরের কোড, ফোন নম্বর বা লিংক আলাদা বোতামে আসে। চেপে ধরলে সরে যায়।",
                 ),
                 settings.suggestCopiedText, vm::setSuggestCopiedText, UiR.drawable.ms_content_paste,
+            )
+            SettingsSwitch(
+                tr("Actions for selected text", "সিলেক্ট করা লেখার কাজ"),
+                tr(
+                    "Select a phone number to call or message it, a link to open it, or an email address to write to it.",
+                    "ফোন নম্বর সিলেক্ট করলে কল বা মেসেজ, লিংক হলে খোলা, ইমেইল ঠিকানা হলে ইমেইল লেখার বোতাম আসে।",
+                ),
+                settings.textActions, vm::setTextActions, UiR.drawable.ms_call,
+            )
+            if (android.os.Build.VERSION.SDK_INT >= 30) SettingsSwitch(
+                tr("Passwords and codes", "পাসওয়ার্ড ও কোড"),
+                tr(
+                    "Show what your password manager offers above the keys. Jolpai can't read it.",
+                    "পাসওয়ার্ড ম্যানেজার যা দেয় তা কী-গুলোর ওপরে দেখায়। জলপাই তা পড়তে পারে না।",
+                ),
+                settings.autofillSuggestions, vm::setAutofillSuggestions, UiR.drawable.ms_password,
             )
         }
         SettingsGroup(tr("History", "ইতিহাস")) {
@@ -516,6 +551,7 @@ fun toolbarName(item: ToolbarItem): String = when (item) {
     ToolbarItem.TRANSLATE -> tr("Translate", "অনুবাদ")
     ToolbarItem.CHECK -> tr("Check", "যাচাই")
     ToolbarItem.NUMBER_PAD -> tr("Number pad", "নম্বর প্যাড")
+    ToolbarItem.FIND -> tr("Find", "খুঁজুন")
 }
 
 private fun toolbarIcon(item: ToolbarItem): Int = when (item) {
@@ -526,6 +562,7 @@ private fun toolbarIcon(item: ToolbarItem): Int = when (item) {
     ToolbarItem.TRANSLATE -> UiR.drawable.ms_translate
     ToolbarItem.CHECK -> UiR.drawable.ms_spellcheck
     ToolbarItem.NUMBER_PAD -> UiR.drawable.ms_123
+    ToolbarItem.FIND -> UiR.drawable.ms_search
 }
 
 /** Which tools appear above the keys, and in what order. */

@@ -4,6 +4,9 @@ package com.yeamin.jolpai.core.model
 sealed interface KeyAction {
     data class Text(val text: String) : KeyAction
     data object Delete : KeyAction
+
+    /** Swipe typing: a finger slid over the letters of a word. */
+    class Glide(val path: com.yeamin.jolpai.suggest.GlidePath) : KeyAction
     data object Enter : KeyAction
     data object Space : KeyAction
     data object Shift : KeyAction
@@ -160,9 +163,45 @@ sealed interface KeyAction {
     /** Hide this suggestion (and the same word elsewhere) until the card is closed. */
     data class IgnoreIssue(val issue: com.yeamin.jolpai.suggest.TextIssue) : KeyAction
 
+    /**
+     * Find and replace in the text being written: the keys type into a card above the toolbar.
+     * The text selected in the app, when it is short, is what to find.
+     */
+    data object StartFind : KeyAction
+
+    /** Close the find card; the keys type into the app again. */
+    data object EndFind : KeyAction
+
+    /** Type into the "replace with" box ([replacement]) or the "find" box. */
+    data class FindFocus(val replacement: Boolean) : KeyAction
+
+    /** Empty the box being typed in. */
+    data object ClearFind : KeyAction
+
+    /** Select the next place in the app's text (or the one before it with [back]). */
+    data class FindNext(val back: Boolean = false) : KeyAction
+
+    /** Match only whole words, or anywhere. */
+    data object ToggleWholeWords : KeyAction
+
+    /** Replace the selected place and go to the next one. */
+    data object ReplaceOne : KeyAction
+
+    /** Replace every place. */
+    data object ReplaceAll : KeyAction
+
+    /** Put back what the last [ReplaceAll] or [ReplaceOne] changed. */
+    data object UndoReplace : KeyAction
+
+    /** Open [value] in another app: call or message a number, open a link, write an email. */
+    data class OpenWith(val target: OpenTarget, val value: String) : KeyAction
+
     /** Actions the keyboard service handles itself (they need Android framework calls). */
     data class Host(val command: HostCommand) : KeyAction
 }
+
+/** What a phone number, link or email address selected in the text can be opened with. */
+enum class OpenTarget { CALL, MESSAGE, WHATSAPP, LINK, EMAIL }
 
 enum class Panel { NONE, CLIPBOARD, EDITING, EMOJI, VOICE }
 
@@ -180,7 +219,10 @@ enum class ToolbarItem(val storageKey: String, val icon: String, val title: Stri
     CHECK("check", "✓", "Check spelling and grammar", Panel.NONE),
 
     /** The number pad in any field (it opens by itself only in number and phone fields). */
-    NUMBER_PAD("numpad", "123", "Number pad", Panel.NONE);
+    NUMBER_PAD("numpad", "123", "Number pad", Panel.NONE),
+
+    /** Find and replace in the text being written (in the editing tools; here only if the user adds it). */
+    FIND("find", "🔍", "Find and replace", Panel.NONE);
 
     companion object {
         // Saved toolbars that never had the number pad get it appended once (see TOOLBAR_SEEN).

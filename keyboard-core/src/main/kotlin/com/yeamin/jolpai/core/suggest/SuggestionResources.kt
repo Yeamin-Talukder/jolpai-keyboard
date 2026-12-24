@@ -67,11 +67,13 @@ class SuggestionResources @Inject constructor(private val store: RoomHistoryStor
         banglishModel = NextWordModel.loadBanglish()
         onProgress()
         englishModel = NextWordModel.loadEnglish()
+        suggester.prepareGlide() // swipe typing
         onProgress()
         banglaModel = NextWordModel.loadBangla()
         onProgress()
         val b = BanglaDictionary.load()
         bangla = b
+        suggester.prepareGlide() // swipe typing on the Avro keyboard
         onProgress()
         avro = AvroSuggester.load(phonetic.value, AvroDictionarySearch.load(b), b::frequency)
         onProgress()

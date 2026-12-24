@@ -54,6 +54,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.savedstate)
     implementation(libs.androidx.customview)
+    // The look of a password manager's suggestions in the bar above the keys.
+    implementation(libs.androidx.autofill)
     // Offline English/Bangla translation (on-device; the Bangla pack is downloaded on request).
     implementation(libs.mlkit.translate)
     // Deeper English proofreading with Gemini Nano on phones that have it (AICore); beta.

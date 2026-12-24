@@ -378,7 +378,7 @@ Other rules:
 | Undo/redo | `InputConnection` has no undo API | Send Ctrl+Z / Ctrl+Shift+Z key events, which many apps (not all) support; label the button as "where supported" |
 | Offline voice | Depends on device and recognition service; Bangla offline is not guaranteed | Runtime check; show the real status |
 | GIF | No free official Tenor API after 2026-06-30 | GIPHY/Klipy adapters with a user-supplied key |
-| Glide typing | Needs a large decoding model; Bangla glide has no standard | English glide first (Phase 6), Bangla glide marked "investigate" |
+| Glide typing | Bangla glide has no standard; a swipe is ambiguous (to/too, or/our) | English and Banglish on the English layout, Bangla on Avro (matched by its spelling in English letters): `GlideDecoder` matches the path to the word lists by geometry (no model), then `Suggester.glide` ranks by frequency, sentence and the user's own words (`glideBangla` for Avro) |
 | Handwriting | Needs an ML model (e.g. ML Kit Digital Ink) | Investigate only |
 | Cursor/selection | Some apps (e.g. games, terminals) report selection incorrectly | Fall back to key events for arrows/delete |
 | Emoji | Older fonts lack new emoji | Hide what the device can't render |

@@ -223,6 +223,7 @@ val ToolbarItem.uiTitle: String
         ToolbarItem.TRANSLATE -> tr("Translate English ⇄ Bangla", "ইংরেজি ⇄ বাংলা অনুবাদ")
         ToolbarItem.CHECK -> tr("Check spelling and grammar", "বানান ও ব্যাকরণ যাচাই")
         ToolbarItem.NUMBER_PAD -> tr("Big number keys", "বড় নম্বর কী")
+        ToolbarItem.FIND -> tr("Find and replace in your text", "নিজের লেখায় খুঁজে বদলান")
     }
 
 val KeyboardStyle.uiLabel: String
