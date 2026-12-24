@@ -1,6 +1,6 @@
 # Jolpai Keyboard — Privacy policy
 
-Last updated: 2026-12-13
+Last updated: 2026-12-25
 
 Jolpai is a keyboard. A keyboard can see everything you type, so Jolpai is built to keep that
 on your phone. This page explains exactly what it stores, what it sends, and how to control it.
@@ -12,9 +12,12 @@ on your phone. This page explains exactly what it stores, what it sends, and how
 | Your Avro choices (e.g. you picked ভালোবাসি for "bhalobashi") | Show your choice first next time | App database | Cleared with learned data |
 | One average tap position per key (how far from each key's centre you usually touch it) | Predictive touch: adjust key edges to how you type | Private preferences file, left out of cloud backup and device transfer | Typing & gestures: turn off "Learn my touch" or "Reset learned touch". Never learned in password or private fields; the letters you type are not stored |
 | Personal dictionary | Words you added on purpose | App database | Edit in Personal dictionary |
-| The text you just copied, for the paste chip above the keys (on unless you turn it off; works without clipboard history) | Paste it with one tap | Memory only, for up to a minute; never saved. Not shown in password fields, or when the copying app marks it sensitive | Settings → Clipboard: turn off "Suggest copied text", or hold the chip to hide one copy |
+| The text you just copied, for the paste chip above the keys (on unless you turn it off; works without clipboard history) | Paste it, or the code, phone number, link or email address in it, with one tap | Memory only, for up to a minute; never saved. Not shown in password fields, or when the copying app marks it sensitive | Settings → Clipboard: turn off "Suggest copied text", or hold the chip to hide one copy |
+| Text you select that is a phone number, link or email address | Offer to call, message, open or write to it | Not stored. Looked at on the phone; it goes to the other app only when you tap | Settings → Clipboard: turn off "Actions for selected text" |
+| Pictures of emoji you sent as stickers | Send them again at once | The app's cache, which Android may clear | Clear the app's cache |
 | Clipboard history (text, and copies of pictures) | The 📋 clipboard panel | App database and private files | Settings → Clipboard: turn off, set how long items are kept, clear |
 | Snippets, custom themes, stickers, settings | Features you set up | App database, settings file, private files | Edit or delete in the app |
+| The layout you last used in each app (the app's package name and the layout, up to 100 apps; nothing you typed) | Open each app in the language you use there | Settings file; left out of Jolpai's own backup files, but Android's phone backup (if you use it) includes settings | Languages & layouts: turn off "Remember for each app", which also forgets the apps. Private fields are not remembered |
 | Emoji you use | Recent and favourite emoji | App database | — |
 | Names from your contacts, only if you turn on "Contact names" (off by default) | Suggest names and leave them uncorrected | Memory only, while the keyboard runs; the list is never saved. A name you type is learned like any other word | Suggestions & spelling → Contact names, or take the permission away in Android settings |
 
@@ -22,6 +25,9 @@ on your phone. This page explains exactly what it stores, what it sends, and how
 keyboards not to learn (for example incognito browser tabs); copies made in a password field
 or marked sensitive by the app (password managers, banking apps on Android 13+). Numbers you type
 (card, account, phone numbers) are never learned: only words made of letters are.
+
+**Your password manager's suggestions** (Android 11+) are drawn above the keys by Android and the
+password manager. Jolpai gives them a place and a look; it can't read them and doesn't store them.
 
 **Encrypted at rest:** the app database (learned words, clipboard text, snippets, dictionary,
 themes) is encrypted with SQLCipher (AES-256), and copied clipboard pictures with AES-GCM. The key

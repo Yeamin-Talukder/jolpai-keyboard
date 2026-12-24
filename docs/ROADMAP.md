@@ -505,7 +505,13 @@ Done:
 
 Not done / limits:
 - ⬜ Manual test on a phone (floating mode in several apps, Material You colours, vibration strengths)
-- 🔍 Glide typing: not built. It needs a gesture decoder and a tuned language model to be reliable; still "investigate"
+- 🧪 Glide (swipe) typing on the English layout, English and Banglish: `GlideDecoder` (suggestion-engine), `KeyAction.Glide`, trail and path capture in `KeyboardView`, switch in Typing & gestures. The space comes with the next word; Backspace right after removes the whole word; the strip offers the other matches; off in password fields. On made-up swipes (`GlideTest`, 600 per row, words weighted as in real text, no sentence context) the right word comes first 98 / 95 / 91 % of the time when each letter is missed by 0.1 / 0.2 / 0.3 key widths (standard deviation). Real fingers not measured yet
+- 🧪 Glide typing in Bangla on the অভ্র layout: `GlideDecoder.buildBangla` matches the swipe to ways of writing Bangla words in English letters, from the Banglish list and, for everyday words, worked out by `BanglaRomanizer`; `Suggester.glideBangla` ranks them. On made-up swipes of the Banglish list's spellings (`GlideTest`, 500 per row, weighted as in text, no sentence context) the right word comes first about 89 / 84 / 74 % and in the first three 98 / 98 / 91 % of the time at 0.1 / 0.2 / 0.3 key widths. For spellings that are not in the list (tested by leaving the list out) it is 77 / 73 / 68 % first. Real fingers not measured yet
+- 🧪 Actions for selected text (`TextEntities`, `KeyAction.OpenWith`): a selected phone number offers Call, Message and WhatsApp (if installed); a link Open; an email address Write email. Found by rules on the phone; dates and prices are left alone
+- 🧪 Pieces of copied text: the copied-text chip is joined by chips for the code, phone number, link or email address in the message
+- 🧪 Find and replace (`FindCardView`, `TextFinder`): in the editing tools, or as a top-bar tool the user can add. Whole words, previous / next, replace one or all, and Undo while the text is as the replacement left it. Reads up to 50,000 characters each side of the cursor
+- 🧪 An emoji as a sticker: hold an emoji, then Sticker. Drawn on the phone at 512 px (`EmojiSticker`); sent as a WhatsApp sticker where the app says it takes those, else as a see-through picture
+- 🧪 Password manager suggestions in the bar above the keys (`InlineAutofill`, Android 11+). Needs a password manager that offers inline suggestions
 - Sound "profiles" beyond the system click sounds are not included (no bundled sound files)
 - Key width is set by the layout; width per key isn't adjustable separately
 
@@ -555,7 +561,6 @@ Not done:
 - ⬜ Instrumented (on-device) tests for the Room migrations and the IME service
 
 ## Later / investigate
-- 🔍 Bangla glide typing
 - 🔍 Handwriting (ML Kit Digital Ink)
 - ⚠️ Translation (ML Kit on-device, opt-in model download)
 - ⚠️ Grammar correction / rewriting / smart compose (optional model provider)

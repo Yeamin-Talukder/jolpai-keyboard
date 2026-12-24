@@ -37,6 +37,7 @@ import com.yeamin.jolpai.core.gesture.SwipeClassifier
 import com.yeamin.jolpai.core.touch.TouchResolver
 import com.yeamin.jolpai.core.touch.TouchTarget
 import com.yeamin.jolpai.suggest.NextChars
+import com.yeamin.jolpai.suggest.GlidePath
 import android.os.SystemClock
 
 /**
@@ -235,7 +236,93 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
 
         /** Long-press Enter (emoji / slide to select), when this touch started on Enter and it is on. */
         var enterGesture: EnterHoldGesture? = null
+
+        /** Swipe typing: the finger's path so far (x, y pairs) when it started on a letter, else null. */
+        var trail: FloatList? = null
+
+        /** The finger has gone far enough over the letters to be typing a word. */
+        var gliding = false
         val enterHoldStart = Runnable { onEnterHold(this) }
+    }
+
+    /** A growing list of floats, without boxing one per touch event. */
+    private class FloatList {
+        var values = FloatArray(256)
+        var size = 0
+        fun add(v: Float) {
+            if (size == values.size) values = values.copyOf(size * 2)
+            values[size++] = v
+        }
+    }
+
+    /** Swipe typing is on: sliding over the letters types a word instead of picking the key slid to. */
+    var glide = false
+
+    private val glidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        color = palette.accent
+    }
+
+    /** Follows a finger that started on a letter. True once it is swiping a word. */
+    private fun moveGlide(p: Pointer, x: Float, y: Float): Boolean {
+        val trail = p.trail ?: return false
+        if (p.consumed || p.showingChoices) return false
+        trail.add(x)
+        trail.add(y)
+        if (p.gliding) {
+            invalidate()
+            return true
+        }
+        val key = p.firstCell?.hit ?: return false
+        val away = kotlin.math.hypot(x - p.downX, y - p.downY)
+        // A moving finger isn't holding the key: its menu must not open halfway through a word.
+        if (away > key.width() * GLIDE_SLOP) handler.removeCallbacks(p.longPress)
+        if (away < key.width() * GLIDE_START || pointers.size > 1) return false
+        p.gliding = true
+        p.cell = p.firstCell
+        handler.removeCallbacks(p.longPress)
+        popup?.hidePreview()
+        invalidate()
+        return true
+    }
+
+    private fun endGlide(p: Pointer) {
+        val trail = p.trail ?: return
+        val n = trail.size / 2
+        val keyX = FloatArray(26) { Float.NaN }
+        val keyY = FloatArray(26) { Float.NaN }
+        var keyWidth = 0f
+        var rowHeight = 0f
+        for (cell in cells) {
+            val c = letterOf(cell.key) ?: continue
+            if (c !in 'a'..'z') continue
+            keyX[c - 'a'] = cell.draw.centerX()
+            keyY[c - 'a'] = cell.draw.centerY()
+            keyWidth = cell.draw.width() + 2 * gapH
+            rowHeight = cell.draw.height() + 2 * gapV
+        }
+        if (keyWidth <= 0f || n < 2) return
+        emit(KeyAction.Glide(GlidePath(FloatArray(n) { trail.values[2 * it] }, FloatArray(n) { trail.values[2 * it + 1] }, keyX, keyY, keyWidth, rowHeight)))
+    }
+
+    /** The end of the path being swiped, thinning out behind the finger. */
+    private fun drawTrail(canvas: Canvas) {
+        for (p in pointers.values) {
+            if (!p.gliding || p.consumed) continue
+            val t = p.trail ?: continue
+            val v = t.values
+            var left = TRAIL_DP * density
+            var i = t.size - 2
+            while (i >= 2 && left > 0f) {
+                val f = left / (TRAIL_DP * density)
+                glidePaint.strokeWidth = (2f + 5f * f) * density
+                glidePaint.alpha = (200 * f).toInt()
+                canvas.drawLine(v[i], v[i + 1], v[i - 2], v[i - 1], glidePaint)
+                left -= kotlin.math.hypot(v[i] - v[i - 2], v[i + 1] - v[i - 1])
+                i -= 2
+            }
+        }
     }
 
     /** Long-press Enter options; null when off (and in password fields). */
@@ -527,6 +614,7 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
                 canvas.withScale(scale, scale, cell.draw.centerX(), cell.draw.centerY()) { drawKey(this, cell, e) }
             }
         }
+        drawTrail(canvas)
         if (animating) postInvalidateOnAnimation() else lastFrame = 0L
     }
 
@@ -672,6 +760,9 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
                 pointerDown(event.getPointerId(i), event.getX(i), event.getY(i))
             }
             MotionEvent.ACTION_MOVE -> for (i in 0 until event.pointerCount) {
+                // A swipe's path also needs the points between two frames.
+                val p = pointers[event.getPointerId(i)]
+                if (p?.trail != null) for (h in 0 until event.historySize) moveGlide(p, event.getHistoricalX(i, h), event.getHistoricalY(i, h))
                 pointerMove(event.getPointerId(i), event.getX(i), event.getY(i))
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> pointerUp(event.getPointerId(event.actionIndex))
@@ -748,6 +839,11 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         }
         // Fast typing: commit keys still held by other fingers, in the order they were pressed.
         for (other in pointers.values) {
+            if (other.gliding && !other.consumed) {
+                other.consumed = true
+                endGlide(other)
+                continue
+            }
             val c = other.cell ?: continue
             if (!other.consumed && !other.showingChoices && !other.repeating && c.key.style == KeyStyle.CHARACTER) {
                 handler.removeCallbacks(other.longPress)
@@ -760,6 +856,7 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         val p = Pointer(id, cell, x, y)
         pointers[id] = p
         if (cell == null) return
+        if (glide && letterOf(cell.key)?.let { it in 'a'..'z' } == true) p.trail = FloatList().apply { add(x); add(y) }
         feedback?.keyDown(this, cell.key.style) ?: performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         onKeyPressed?.invoke(cell.draw, x, y, cell.label.takeIf { cell.key.style == KeyStyle.CHARACTER && it.isNotBlank() && it.length <= 3 })
         startPress(p, cell)
@@ -897,6 +994,7 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
             moveEnterHold(p, enter, x, y)
             return
         }
+        if (moveGlide(p, x, y)) return
         if (checkSwipeGesture(p, x, y)) return
         if (handleSwipe(p, x)) return
         if (p.consumed || p.repeating) return
@@ -947,6 +1045,10 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
         popup?.hidePreview()
         invalidate()
         if (p.consumed || cell == null) return
+        if (p.gliding) {
+            endGlide(p)
+            return
+        }
         if (p.swiping) {
             // Space swipe already moved the cursor; a backspace swipe deletes what it selected
             // (or, slid back to where it started, deletes nothing).
@@ -1024,6 +1126,11 @@ class KeyboardView(context: Context, private val palette: KeyboardPalette) : Vie
 
     private companion object {
         const val LONG_PRESS_MS = 350L
+
+        /** Swipe typing, in key widths from where the finger came down: no longer a hold; a swiped word. */
+        const val GLIDE_SLOP = 0.35f
+        const val GLIDE_START = 0.95f
+        const val TRAIL_DP = 170f
 
         /** Width of the middle gap of a split keyboard, as a share of the keyboard's width. */
         const val SPLIT_GAP = 0.22f

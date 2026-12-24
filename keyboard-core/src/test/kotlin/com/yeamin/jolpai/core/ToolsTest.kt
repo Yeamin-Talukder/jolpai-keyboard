@@ -125,6 +125,30 @@ class ToolsControllerTest {
         assertTrue(!controller.state.value.selecting) // copying ends selection mode
     }
 
+    @Test fun `cut copy and paste act on everything when nothing is selected`() {
+        for ((edit, command) in listOf(
+            EditCommand.CUT to EditorCommand.CUT,
+            EditCommand.COPY to EditorCommand.COPY,
+            EditCommand.PASTE to EditorCommand.PASTE,
+        )) {
+            val e = FakeEditor("hello world")
+            val c = KeyboardController(e, clock = { now })
+            c.onStartInput(FieldInfo.DEFAULT, restarting = false)
+            c.onKey(KeyAction.Edit(edit))
+            assertEquals(listOf(EditorCommand.SELECT_ALL to false, command to false), e.commands)
+            if (edit == EditCommand.COPY) assertEquals(11 to 11, e.selection) // the cursor goes back
+        }
+    }
+
+    @Test fun `copy keeps to the selection when there is one`() {
+        val e = FakeEditor("hello world").apply { selection = 0 to 5 }
+        val c = KeyboardController(e, clock = { now })
+        c.onStartInput(FieldInfo.DEFAULT, restarting = false)
+        c.onKey(KeyAction.Edit(EditCommand.COPY))
+        assertEquals(listOf(EditorCommand.COPY to false), e.commands)
+        assertEquals(0 to 5, e.selection)
+    }
+
     @Test fun `delete word`() {
         type("hello world")
         key(KeyAction.Edit(EditCommand.DELETE_WORD))

@@ -4,5 +4,6 @@
     <files-path name="clips" path="clips/" />
     <files-path name="stickers" path="stickers/" />
     <cache-path name="gifs" path="gifs/" />
+    <cache-path name="emoji" path="emoji/" />
     <cache-path name="clip_share" path="clip-share/" />
 </paths>

@@ -38,6 +38,10 @@ data class KeyboardSettings(
     val banglaAutoVowels: Boolean = false,
     /** Start with the layout used last; otherwise always start with [defaultLayout]. */
     val rememberLastLayout: Boolean = true,
+    /** Open each app with the layout last used there (only with [rememberLastLayout]). */
+    val rememberLayoutPerApp: Boolean = true,
+    /** The layout last used in each app, by package name; the most recent last. */
+    val appLayouts: Map<String, LayoutId> = emptyMap(),
     val defaultLayout: LayoutId = LayoutId.ENGLISH,
     val lastLayout: LayoutId = LayoutId.ENGLISH,
     /** Layouts the 🌐 key cycles through, in [LayoutId] order. Never empty. */
@@ -67,6 +71,8 @@ data class KeyboardSettings(
     val longPressMs: Int = DEFAULT_LONG_PRESS_MS,
     /** Predictive touch targets: likely next letters get slightly larger invisible touch areas. */
     val predictiveTouch: Boolean = true,
+    /** Swipe typing: slide over the letters of a word on the English keyboard. */
+    val glideTyping: Boolean = true,
     /** Learn where this user touches each key (from taps and corrections) to adjust touch areas. */
     val touchCalibration: Boolean = true,
     /** Changes when the user resets the learned touch calibration (the keyboard then clears it). */
@@ -95,6 +101,10 @@ data class KeyboardSettings(
     val contactNames: Boolean = false,
     /** Offer text just copied as a chip in the suggestion bar; one tap pastes it. */
     val suggestCopiedText: Boolean = true,
+    /** Selecting a phone number, link or email address offers to call, open or write to it. */
+    val textActions: Boolean = true,
+    /** Logins and codes from the user's password manager appear in the bar above the keys (Android 11+). */
+    val autofillSuggestions: Boolean = true,
     val voiceLanguage: VoiceLanguage = VoiceLanguage.AUTO,
     /** GIF search in the emoji panel (KLIPY, built in). Only the search words go to the GIF service. */
     val gifSearch: Boolean = true,
@@ -142,6 +152,21 @@ data class KeyboardSettings(
             val wanted = if (rememberLastLayout) lastLayout else defaultLayout
             return if (wanted in enabledLayouts) wanted else enabledLayouts.first()
         }
+}
+
+/** How [KeyboardSettings.appLayouts] is stored: one `package=layout` line per app, the most recent last. */
+internal object AppLayouts {
+    const val MAX_APPS = 100
+
+    fun decode(stored: String?): Map<String, LayoutId> = buildMap {
+        stored?.lineSequence()?.forEach { line ->
+            LayoutId.fromStorageKey(line.substringAfter('=', ""))?.let { put(line.substringBefore('='), it) }
+        }
+    }
+
+    fun encode(current: Map<String, LayoutId>, app: String, layout: LayoutId): String =
+        ((current - app) + (app to layout)).entries.toList().takeLast(MAX_APPS)
+            .joinToString("\n") { "${it.key}=${it.value.storageKey}" }
 }
 
 enum class OneHanded(val storageKey: String) { OFF("off"), LEFT("left"), RIGHT("right") }
@@ -319,6 +344,8 @@ class KeyboardSettingsRepository @Inject constructor(
                 doubleSpacePeriod = p[DOUBLE_SPACE_PERIOD] ?: true,
                 banglaAutoVowels = p[BANGLA_AUTO_VOWELS] ?: false,
                 rememberLastLayout = p[REMEMBER_LAST_LAYOUT] ?: true,
+                rememberLayoutPerApp = p[REMEMBER_LAYOUT_PER_APP] ?: true,
+                appLayouts = AppLayouts.decode(p[APP_LAYOUTS]),
                 defaultLayout = LayoutId.fromStorageKey(p[DEFAULT_LAYOUT]) ?: LayoutId.ENGLISH,
                 lastLayout = LayoutId.fromStorageKey(p[LAST_LAYOUT]) ?: LayoutId.ENGLISH,
                 enabledLayouts = p[ENABLED_LAYOUTS]
@@ -341,6 +368,7 @@ class KeyboardSettingsRepository @Inject constructor(
                     .coerceIn(com.yeamin.jolpai.core.gesture.EnterHold.HOLD_MS_RANGE),
                 longPressMs = (p[LONG_PRESS] ?: DEFAULT_LONG_PRESS_MS).coerceIn(LONG_PRESS_RANGE),
                 predictiveTouch = p[PREDICTIVE_TOUCH] ?: true,
+                glideTyping = p[GLIDE_TYPING] ?: true,
                 touchCalibration = p[TOUCH_CALIBRATION] ?: true,
                 touchCalibrationReset = p[TOUCH_CALIBRATION_RESET] ?: 0L,
                 gestures = com.yeamin.jolpai.core.gesture.GestureConfig.decode(p[GESTURES]),
@@ -363,6 +391,8 @@ class KeyboardSettingsRepository @Inject constructor(
                 banglishSuggestions = p[BANGLISH_SUGGESTIONS] ?: true,
                 contactNames = p[CONTACT_NAMES] ?: false,
                 suggestCopiedText = p[SUGGEST_COPIED] ?: true,
+                textActions = p[TEXT_ACTIONS] ?: true,
+                autofillSuggestions = p[AUTOFILL_SUGGESTIONS] ?: true,
                 voiceLanguage = VoiceLanguage.fromStorageKey(p[VOICE_LANGUAGE]),
                 gifSearch = p[GIF_SEARCH] ?: true,
                 giphyApiKey = p[GIPHY_KEY].orEmpty(),
@@ -402,6 +432,17 @@ class KeyboardSettingsRepository @Inject constructor(
     suspend fun setDoubleSpacePeriod(value: Boolean) = dataStore.edit { it[DOUBLE_SPACE_PERIOD] = value }
     suspend fun setBanglaAutoVowels(value: Boolean) = dataStore.edit { it[BANGLA_AUTO_VOWELS] = value }
     suspend fun setRememberLastLayout(value: Boolean) = dataStore.edit { it[REMEMBER_LAST_LAYOUT] = value }
+
+    /** Turning it off also forgets the apps. */
+    suspend fun setRememberLayoutPerApp(value: Boolean) = dataStore.edit {
+        it[REMEMBER_LAYOUT_PER_APP] = value
+        if (!value) it.remove(APP_LAYOUTS)
+    }
+
+    suspend fun setAppLayout(app: String, value: LayoutId) = dataStore.edit {
+        if (it[REMEMBER_LAYOUT_PER_APP] != false) it[APP_LAYOUTS] = AppLayouts.encode(AppLayouts.decode(it[APP_LAYOUTS]), app, value)
+    }
+
     suspend fun setDefaultLayout(value: LayoutId) = dataStore.edit { it[DEFAULT_LAYOUT] = value.storageKey }
     suspend fun setLastLayout(value: LayoutId) = dataStore.edit { it[LAST_LAYOUT] = value.storageKey }
     suspend fun setShowSuggestions(value: Boolean) = dataStore.edit { it[SHOW_SUGGESTIONS] = value }
@@ -418,6 +459,7 @@ class KeyboardSettingsRepository @Inject constructor(
     suspend fun setEnterHoldSelect(value: Boolean) = dataStore.edit { it[ENTER_HOLD_SELECT] = value }
     suspend fun setEnterHoldMs(value: Int) = dataStore.edit { it[ENTER_HOLD_MS] = value }
     suspend fun setLongPressMs(value: Int) = dataStore.edit { it[LONG_PRESS] = value.coerceIn(LONG_PRESS_RANGE) }
+    suspend fun setGlideTyping(value: Boolean) = dataStore.edit { it[GLIDE_TYPING] = value }
     suspend fun setPredictiveTouch(value: Boolean) = dataStore.edit { it[PREDICTIVE_TOUCH] = value }
     suspend fun setTouchCalibration(value: Boolean) = dataStore.edit { it[TOUCH_CALIBRATION] = value }
     suspend fun resetTouchCalibration() = dataStore.edit { it[TOUCH_CALIBRATION_RESET] = System.currentTimeMillis() }
@@ -436,6 +478,8 @@ class KeyboardSettingsRepository @Inject constructor(
     suspend fun setBanglishModel(value: Boolean) = dataStore.edit { it[BANGLISH_MODEL] = value }
     suspend fun setBanglishSuggestions(value: Boolean) = dataStore.edit { it[BANGLISH_SUGGESTIONS] = value }
     suspend fun setSuggestCopiedText(value: Boolean) = dataStore.edit { it[SUGGEST_COPIED] = value }
+    suspend fun setTextActions(value: Boolean) = dataStore.edit { it[TEXT_ACTIONS] = value }
+    suspend fun setAutofillSuggestions(value: Boolean) = dataStore.edit { it[AUTOFILL_SUGGESTIONS] = value }
     suspend fun setContactNames(value: Boolean) = dataStore.edit { it[CONTACT_NAMES] = value }
     suspend fun setVoiceLanguage(value: VoiceLanguage) = dataStore.edit { it[VOICE_LANGUAGE] = value.storageKey }
     suspend fun setGifSearch(value: Boolean) = dataStore.edit { it[GIF_SEARCH] = value }
@@ -558,7 +602,13 @@ class KeyboardSettingsRepository @Inject constructor(
         val GIF_SEARCH = booleanPreferencesKey("gif_search")
         val CONTACT_NAMES = booleanPreferencesKey("contact_names")
         val SUGGEST_COPIED = booleanPreferencesKey("suggest_copied_text")
+        val TEXT_ACTIONS = booleanPreferencesKey("text_actions")
+        val AUTOFILL_SUGGESTIONS = booleanPreferencesKey("autofill_suggestions")
         val REMEMBER_LAST_LAYOUT = booleanPreferencesKey("remember_last_layout")
+        val REMEMBER_LAYOUT_PER_APP = booleanPreferencesKey("remember_layout_per_app")
+
+        /** Not in backups: it names the apps typed in. */
+        val APP_LAYOUTS = stringPreferencesKey("app_layouts")
         val DEFAULT_LAYOUT = stringPreferencesKey("default_layout")
         val LAST_LAYOUT = stringPreferencesKey("last_layout")
         val ENABLED_LAYOUTS = stringSetPreferencesKey("enabled_layouts")
@@ -576,6 +626,7 @@ class KeyboardSettingsRepository @Inject constructor(
         val ENTER_HOLD_SELECT = booleanPreferencesKey("enter_hold_select")
         val ENTER_HOLD_MS = intPreferencesKey("enter_hold_ms")
         val LONG_PRESS = intPreferencesKey("long_press_ms")
+        val GLIDE_TYPING = booleanPreferencesKey("glide_typing")
         val PREDICTIVE_TOUCH = booleanPreferencesKey("predictive_touch")
         val TOUCH_CALIBRATION = booleanPreferencesKey("touch_calibration")
         val TOUCH_CALIBRATION_RESET = longPreferencesKey("touch_calibration_reset")
@@ -623,11 +674,11 @@ class KeyboardSettingsRepository @Inject constructor(
 
         /** Settings that go into a backup file (everything except the GIPHY key). */
         val BACKUP_KEYS: Set<String> = listOf(
-            AUTO_CAPITALIZE, DOUBLE_SPACE_PERIOD, BANGLA_AUTO_VOWELS, REMEMBER_LAST_LAYOUT, DEFAULT_LAYOUT, LAST_LAYOUT, ENABLED_LAYOUTS,
+            AUTO_CAPITALIZE, DOUBLE_SPACE_PERIOD, BANGLA_AUTO_VOWELS, REMEMBER_LAST_LAYOUT, REMEMBER_LAYOUT_PER_APP, DEFAULT_LAYOUT, LAST_LAYOUT, ENABLED_LAYOUTS,
             SHOW_SUGGESTIONS, AUTO_CORRECT, NEXT_WORD, LEARNING, BLOCK_OFFENSIVE, CLIPBOARD_HISTORY, CLIPBOARD_IMAGES,
-            CLIPBOARD_RETENTION, CURSOR_SWIPE, TRACKPAD_VERTICAL, ENTER_HOLD_EMOJI, ENTER_HOLD_SELECT, ENTER_HOLD_MS, LONG_PRESS, PREDICTIVE_TOUCH, TOUCH_CALIBRATION, GESTURES, TOOLBAR, TOOLBAR_SEEN, PANEL_PLACEMENT, KEY_LOOK, EMOJI_TONE, EMOJI_SUGGESTIONS, SMART_PREDICTIONS, ENGLISH_MODEL, BANGLA_MODEL, BANGLISH_MODEL, BANGLISH_SUGGESTIONS, VOICE_LANGUAGE, THEME_ID,
+            CLIPBOARD_RETENTION, CURSOR_SWIPE, TRACKPAD_VERTICAL, ENTER_HOLD_EMOJI, ENTER_HOLD_SELECT, ENTER_HOLD_MS, LONG_PRESS, GLIDE_TYPING, PREDICTIVE_TOUCH, TOUCH_CALIBRATION, GESTURES, TOOLBAR, TOOLBAR_SEEN, PANEL_PLACEMENT, KEY_LOOK, EMOJI_TONE, EMOJI_SUGGESTIONS, SMART_PREDICTIONS, ENGLISH_MODEL, BANGLA_MODEL, BANGLISH_MODEL, BANGLISH_SUGGESTIONS, VOICE_LANGUAGE, THEME_ID,
             HEIGHT_PORTRAIT, HEIGHT_LANDSCAPE, NUMBER_ROW, ONE_HANDED, FLOATING, FLOAT_X, FLOAT_Y, HAPTICS, KEY_SOUND, SOUND_VOLUME,
-            KEY_FONT, BANGLA_KEY_FONT, SOUND_PACK, SPLIT_KEYS, FESTIVAL_THEMES, GIF_SEARCH, CONTACT_NAMES, SUGGEST_COPIED,
+            KEY_FONT, BANGLA_KEY_FONT, SOUND_PACK, SPLIT_KEYS, FESTIVAL_THEMES, GIF_SEARCH, CONTACT_NAMES, SUGGEST_COPIED, TEXT_ACTIONS, AUTOFILL_SUGGESTIONS,
         ).map { it.name }.toSet()
     }
 }

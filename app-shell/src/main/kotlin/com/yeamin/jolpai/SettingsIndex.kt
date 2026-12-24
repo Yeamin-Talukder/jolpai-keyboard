@@ -51,6 +51,7 @@ object SettingsIndex {
         val lang = Destination.LANGUAGES
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Bangla layouts", "বাংলা লেআউট", "avro phonetic national jatiya probhat probhat english qwerty banglish bijoy turn on off enable disable")
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Remember last layout", "শেষ লেআউট মনে রাখুন", "start default language first layout remember last used")
+        s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Remember for each app", "প্রতিটি অ্যাপে আলাদা মনে রাখুন", "per app language layout each app messenger gmail remember")
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Default layout", "ডিফল্ট লেআউট", "always start with default first language")
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Offline translation", "অফলাইন অনুবাদ", "translate translation english bangla pack download offline onubad")
         // ---- Typing & gestures
@@ -63,6 +64,7 @@ object SettingsIndex {
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Trackpad: change lines", "ট্র্যাকপ্যাডে লাইন বদল", "trackpad cursor move up down line space hold")
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Hold Enter for emoji", "এন্টার চেপে ধরলে ইমোজি", "enter return long press emoji")
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Hold Enter to select", "এন্টার চেপে ধরে সিলেক্ট", "enter return select text slide cursor")
+        s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Swipe typing", "সোয়াইপ করে লেখা", "glide typing gesture typing slide letters word swype")
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Predictive touch", "স্মার্ট টাচ", "touch accuracy tap target miss typo wrong key bigger keys")
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Learn my touch", "আমার টাচ শেখা", "touch calibration learn tap fingers thumb accuracy")
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Reset learned touch", "শেখা টাচ রিসেট", "reset forget touch calibration")
@@ -87,6 +89,8 @@ object SettingsIndex {
         s(sug, "Suggestions & spelling", "সাজেশন ও বানান", "Banglish model", "বাংলিশ মডেল", "ai model banglish")
         // ---- Clipboard
         val clip = Destination.CLIPBOARD_SETTINGS
+        s(clip, "Clipboard & snippets", "ক্লিপবোর্ড ও স্নিপেট", "Actions for selected text", "সিলেক্ট করা লেখার কাজ", "select phone number call message whatsapp link open email")
+        if (android.os.Build.VERSION.SDK_INT >= 30) s(clip, "Clipboard & snippets", "ক্লিপবোর্ড ও স্নিপেট", "Passwords and codes", "পাসওয়ার্ড ও কোড", "autofill password manager login otp code inline suggestions")
         s(clip, "Clipboard & snippets", "ক্লিপবোর্ড ও স্নিপেট", "Save clipboard history", "ক্লিপবোর্ডের ইতিহাস রাখুন", "clipboard history keep save copied text")
         s(clip, "Clipboard & snippets", "ক্লিপবোর্ড ও স্নিপেট", "Save copied images", "কপি করা ছবি রাখুন", "clipboard images pictures photos copied")
         s(clip, "Clipboard & snippets", "ক্লিপবোর্ড ও স্নিপেট", "Keep unpinned copies for", "পিন না করা কপি কতদিন থাকবে", "clipboard delete after days expire auto clear keep time pinned")

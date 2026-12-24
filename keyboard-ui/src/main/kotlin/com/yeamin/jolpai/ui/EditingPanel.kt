@@ -73,7 +73,7 @@ import kotlinx.coroutines.launch
  *   arrows extend the selection and the pad is outlined in the accent), line start / end in the
  *   top corners, word left / right in the lower corners, and Undo · Delete word · Redo below.
  * - Right, the clipboard column in a tinted colour: Select all, Copy, Cut, Paste.
- * - Below: Insert (date, time, Bangla date) and Style (type or restyle in bold, italic, script…).
+ * - Below: Find & replace, Insert (date, time, Bangla date) and Style (type or restyle in bold, italic, script…).
  *   The style row starts with the way back to the keys.
  *
  * Every tool has a Material Symbols icon (no text arrows or emoji), squashes a little and ticks
@@ -176,7 +176,11 @@ fun EditingPanel(
             }
         }
         // ---- insert
-        ChipRow({ RowTitle("Insert", colors) }) {
+        ChipRow({
+            Chip(R.drawable.ms_search, "Find & replace", false, colors) { onAction(KeyAction.StartFind) }
+            Spacer(Modifier.width(8.dp))
+            RowTitle("Insert", colors)
+        }) {
             Chip(R.drawable.ms_calendar_today, "Date", false, colors) { onAction(KeyAction.InsertDateTime(DateTimeKind.DATE)) }
             Chip(R.drawable.ms_schedule, "Time", false, colors) { onAction(KeyAction.InsertDateTime(DateTimeKind.TIME)) }
             Chip(R.drawable.ms_calendar_today, "বাংলা তারিখ", false, colors) { onAction(KeyAction.InsertDateTime(DateTimeKind.BANGLA_DATE)) }

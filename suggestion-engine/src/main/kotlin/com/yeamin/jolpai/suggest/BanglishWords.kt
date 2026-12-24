@@ -40,6 +40,18 @@ class BanglishWords private constructor(
     /** The swear words' Bangla spellings. */
     val offensiveBangla: List<String> get() = offensiveFlags.indices.filter { offensiveFlags[it] }.mapNotNull { banglaWords[it] }.distinct()
 
+    /** Every spelling that isn't offensive, with its frequency (for the swipe index). */
+    internal fun forEachWord(each: (index: Int, word: String, frequency: Int) -> Unit) {
+        for (i in 0 until size) if (!offensiveFlags[i]) each(i, spellings[i], frequencies[i].toInt() and 0xFF)
+    }
+
+    /** Every spelling that stands for a Bangla word and isn't offensive, with that word. */
+    internal fun forEachBangla(each: (spelling: String, bangla: String, frequency: Int) -> Unit) {
+        for (i in 0 until size) banglaWords[i]?.let { if (!offensiveFlags[i]) each(spellings[i], it, frequencies[i].toInt() and 0xFF) }
+    }
+
+    internal fun wordAt(index: Int): String = spellings[index]
+
     /** The entry spelled exactly [word] (ignoring case), or null. */
     fun lookup(word: String): Entry? = indexOf(word).takeIf { it >= 0 }?.let(::entry)
 

@@ -18,6 +18,7 @@ import com.yeamin.jolpai.core.model.HostCommand
 import com.yeamin.jolpai.core.model.KeyboardLayout
 import com.yeamin.jolpai.core.model.KeyboardPage
 import com.yeamin.jolpai.core.model.LayoutId
+import com.yeamin.jolpai.core.model.OpenTarget
 import com.yeamin.jolpai.core.model.ShiftState
 import com.yeamin.jolpai.core.settings.DEFAULT_LONG_PRESS_MS
 import com.yeamin.jolpai.core.settings.KeyboardSettings
@@ -36,6 +37,9 @@ import com.yeamin.jolpai.core.settings.VoiceLanguage
 import com.yeamin.jolpai.core.model.DateTimeKind
 import com.yeamin.jolpai.core.model.EditCommand
 import com.yeamin.jolpai.core.model.Panel
+import com.yeamin.jolpai.core.tools.AmountWords
+import com.yeamin.jolpai.core.tools.TextEntities
+import com.yeamin.jolpai.core.tools.TextFinder
 import com.yeamin.jolpai.core.tools.Calculator
 import com.yeamin.jolpai.core.tools.TextUnits
 import java.text.DateFormat
@@ -87,6 +91,24 @@ data class CheckUi(
     val text: String = "",
 )
 
+/**
+ * Find and replace: what is in the two boxes ([inReplacement]: the keys type into the second),
+ * how many places were found, and the number of the one selected in the app (0: none).
+ */
+data class FindUi(
+    val find: String,
+    val replacement: String,
+    val inReplacement: Boolean,
+    val count: Int,
+    val current: Int,
+    val wholeWords: Boolean,
+    /** How many places the last replace changed (0: nothing to report), and whether it can be undone. */
+    val replaced: Int = 0,
+    val canUndo: Boolean = false,
+    /** False when the app doesn't say where the cursor is, so its text can't be changed safely. */
+    val available: Boolean = true,
+)
+
 /** One entry in the suggestion strip; [longPress] is what holding it does, if anything. */
 data class StripItem(val label: String, val action: KeyAction, val emphasized: Boolean = false, val longPress: KeyAction? = null)
 
@@ -125,6 +147,8 @@ data class KeyboardUiState(
     val emojiTab: EmojiTab? = null,
     /** Next-letter probabilities for predictive touch targets, or null (off, or not ready). */
     val nextChars: NextChars? = null,
+    /** Swipe typing is possible here: sliding over letters types a word. */
+    val glide: Boolean = false,
     /** Learn this user's touch offsets now (setting on, not a private field). */
     val touchCalibration: Boolean = false,
     /** While non-null, the keys type into this panel's search box ([searchQuery]). */
@@ -133,6 +157,8 @@ data class KeyboardUiState(
     val translate: TranslateUi? = null,
     /** While non-null, the Check card (spelling, punctuation, grammar) is open above the toolbar. */
     val check: CheckUi? = null,
+    /** While non-null, find and replace is open above the toolbar and the keys type into it. */
+    val find: FindUi? = null,
     val searchQuery: String = "",
     /** The last search for the panel being shown ("" for none). */
     val panelQuery: String = "",
@@ -210,6 +236,9 @@ class KeyboardController(
     /** Called when the user explicitly picks a layout, so it can be saved as the last-used one. */
     var onLayoutChosen: ((LayoutId) -> Unit)? = null
 
+    /** The layout now used in an app (its package name) changed, to be saved. */
+    var onAppLayoutChosen: ((app: String, layout: LayoutId) -> Unit)? = null
+
     /** Called when an emoji is inserted, so it can be added to the recents. */
     var onEmojiUsed: ((String) -> Unit)? = null
 
@@ -246,6 +275,25 @@ class KeyboardController(
     private var translatedSource: String? = null
     private var translatedText: String? = null
 
+    // ------------------------------------------------------------------ find and replace
+
+    private var finding = false
+    private val findBuffer = InMemoryEditor()
+    private val replaceBuffer = InMemoryEditor()
+    private var inReplacement = false
+    private var wholeWords = false
+
+    /** The app's text as last read, where it starts (absolute position), and the places found in it. */
+    private var findText = ""
+    private var findBase = 0
+    private var findPlaces: List<IntRange> = emptyList()
+    private var findCurrent = -1
+    private var findAvailable = true
+
+    /** The last replacement, to take back while the text is still as it left it. */
+    private class Replaced(val textAfter: String, val base: Int, val places: List<IntRange>, val originals: List<String>)
+    private var lastReplaced: Replaced? = null
+
     // ------------------------------------------------------------------ check mode
 
     private var checking = false
@@ -260,13 +308,14 @@ class KeyboardController(
     private var checkText = ""
 
     /** Typing goes into one of the keyboard's own boxes, not the app. */
-    private val typingInBox: Boolean get() = searchPanel != null || translating
+    private val typingInBox: Boolean get() = searchPanel != null || translating || finding
 
     /** Where key presses go: the app's text field, a panel's search box, or the translate box. */
     private val editor: TextEditor
         get() = when {
             searchPanel != null -> searchBuffer
             translating -> translateBuffer
+            finding -> if (inReplacement) replaceBuffer else findBuffer
             else -> appEditor
         }
 
@@ -291,6 +340,10 @@ class KeyboardController(
 
     /** The layout the user chose. */
     private var userLayout = LayoutId.ENGLISH
+
+    /** The app being typed in (null: unknown), and the layout last used in each app. */
+    private var currentApp: String? = null
+    private val appLayouts = HashMap<String, LayoutId>()
 
     /** The layout the user was on before the current one (for double-tap on the language button). */
     private var lastLayout: LayoutId? = null
@@ -332,7 +385,10 @@ class KeyboardController(
     private var offerToAdd: Pair<String, Language>? = null
 
     /** Text just copied, offered for pasting until it is used, hidden or too old. */
-    private class Copied(val text: String, val id: Long, val until: Long)
+    private class Copied(val text: String, val id: Long, val until: Long) {
+        /** The useful parts of a longer text; none when the text is just that part. */
+        val pieces: List<TextEntities.Entity> = TextEntities.find(text, limit = 3).filter { it.text != text.trim() }
+    }
     private var copied: Copied? = null
     /** The last copy that was pasted or hidden, so it isn't offered again. */
     private var usedCopy: Long? = null
@@ -340,8 +396,15 @@ class KeyboardController(
     /** A suggested word the user held down: the strip asks whether to remove it. */
     private var removeOffer: Pair<String, Language>? = null
 
+    /** The word just swiped and the other words the swipe may have meant, until something else is typed. */
+    private class Glided(val word: String, val others: List<String>)
+    private var glided: Glided? = null
+
     /** A calculation typed before the cursor ("12*3="), offered in the strip. */
     private var calculation: Calculator.Result? = null
+
+    /** An amount typed before the cursor ("15000 tk"), offered in words and with commas. */
+    private var amounts: List<AmountWords.Offer> = emptyList()
 
     /** A snippet shortcut typed before the cursor, offered in the strip and expanded by space. */
     private var pendingSnippet: String? = null
@@ -401,8 +464,10 @@ class KeyboardController(
         settings = newSettings
         settingsLoaded = true
         if (layoutsChanged) layouts = layoutFactory(newSettings)
+        // After the first load this class knows best: a saved copy may be a switch behind.
+        if (!newSettings.layoutPerApp) appLayouts.clear() else if (first) newSettings.appLayouts.forEach { (app, id) -> appLayouts.putIfAbsent(app, id) }
         if (first || userLayout !in newSettings.enabledLayouts) {
-            userLayout = newSettings.startLayout
+            userLayout = layoutForApp() ?: newSettings.startLayout
         }
         if (first || activeLayout !in newSettings.enabledLayouts) {
             processor.finishComposing(editor)
@@ -413,13 +478,16 @@ class KeyboardController(
         publish()
     }
 
-    fun onStartInput(newField: FieldInfo, restarting: Boolean) {
+    fun onStartInput(newField: FieldInfo, restarting: Boolean, app: String? = null) {
         // Compose apps (Jolpai's own settings too) and WebViews host every text field in one
         // view, so moving from a text field to a number or phone field arrives as a *restart*
         // on that view. A different kind of field is a new field: it gets its own page (the
         // number pad) and layout, as if it had started fresh.
         val newFieldStarted = !restarting || newField.kind != editorField.kind || newField.isPassword != editorField.isPassword
         editorField = newField
+        currentApp = app
+        recase = null
+        glided = null
         suggestionGeneration++
         if (newFieldStarted) {
             speed.flush()
@@ -429,8 +497,11 @@ class KeyboardController(
             voiceComposing = false
             endTranslate()
             endCheck()
+            endFind()
+            selectedEntity = null
             processors.values.forEach { it.reset() }
             if (settingsLoaded && !settings.rememberLastLayout) userLayout = settings.startLayout
+            layoutForApp()?.let { userLayout = it }
             activeLayout = layoutForField(newField)
             page = when (newField.kind) {
                 FieldKind.NUMBER, FieldKind.DATETIME -> KeyboardPage.NUMBER
@@ -497,15 +568,32 @@ class KeyboardController(
         copied = null
     }
 
-    /** The chip that pastes the copied text, between words only. */
-    private fun copiedItem(): StripItem? {
-        val c = copied ?: return null
-        if (!settings.suggestCopiedText || clock() >= c.until || editorField.isPassword || typingInBox) return null
-        if (removeOffer != null || offerToAdd != null || pendingSnippet != null) return null
-        if (processor.composition != null || wordContext.current.isNotEmpty()) return null
-        val line = c.text.trim().replace(WHITESPACE, " ")
+    /**
+     * The chips that paste the copied text, between words only: all of it, and the code, phone
+     * number, link or email address in it (a code comes first: it is why the message was copied).
+     */
+    private fun copiedItems(): List<StripItem> {
+        val c = copied ?: return emptyList()
+        if (!settings.suggestCopiedText || clock() >= c.until || editorField.isPassword || typingInBox) return emptyList()
+        if (removeOffer != null || offerToAdd != null || pendingSnippet != null) return emptyList()
+        if (processor.composition != null || wordContext.current.isNotEmpty()) return emptyList()
+        val all = copiedChip("📋", c.text, c.text)
+        val (codes, others) = c.pieces.map { it.kind to copiedChip(iconOf(it.kind), it.text, if (it.kind == TextEntities.Kind.CODE) it.value else it.text) }
+            .partition { it.first == TextEntities.Kind.CODE }
+        return codes.map { it.second } + all + others.map { it.second }
+    }
+
+    private fun copiedChip(icon: String, shown: String, pasted: String): StripItem {
+        val line = shown.trim().replace(WHITESPACE, " ")
         val preview = if (line.length > COPIED_PREVIEW) line.take(COPIED_PREVIEW - 1) + "…" else line
-        return StripItem("📋 $preview", KeyAction.PasteText(c.text), emphasized = true, longPress = KeyAction.HideCopiedText)
+        return StripItem("$icon $preview", KeyAction.PasteText(pasted), emphasized = true, longPress = KeyAction.HideCopiedText)
+    }
+
+    private fun iconOf(kind: TextEntities.Kind): String = when (kind) {
+        TextEntities.Kind.CODE -> "🔑"
+        TextEntities.Kind.PHONE -> "📞"
+        TextEntities.Kind.LINK -> "🔗"
+        TextEntities.Kind.EMAIL -> "✉️"
     }
 
     /** Dictionaries finished loading: recompute suggestions for what is on screen. */
@@ -524,6 +612,13 @@ class KeyboardController(
      * cursor before deciding the user moved the cursor away.
      */
     fun onSelectionChanged(selStart: Int, selEnd: Int, composingStart: Int, composingEnd: Int) {
+        if (recase != null && selStart == selEnd) {
+            // The text Shift changed is no longer selected: its shift state goes with it.
+            recase = null
+            shift = ShiftState.OFF
+            shiftIsAutomatic = false
+            publish()
+        }
         val composition = processor.composition
         if (composition != null) {
             val consistent = selStart == selEnd && composingStart >= 0 && selEnd == composingEnd
@@ -541,10 +636,12 @@ class KeyboardController(
             }
             return
         }
+        val entityChanged = readSelectedEntity()
         val shiftChanged = updateAutoShift()
         val contextChanged = refreshSuggestions(force = false)
         if (contextChanged) removeOffer = null
-        if (shiftChanged || contextChanged) publish()
+        if (finding) readFindPlaces() // the user moved the cursor, or changed the text in the app
+        if (shiftChanged || contextChanged || entityChanged || finding) publish()
     }
 
     fun onKey(action: KeyAction) {
@@ -557,7 +654,16 @@ class KeyboardController(
         if (!isUndoRedo) history.before(undoKindOf(action), appEditor, clock())
         val undo = undoableCorrection
         undoableCorrection = null
+        if (action is KeyAction.Text || action == KeyAction.Space || action is KeyAction.Glide) noteAppLayout()
+        val swiped = glided
+        if (action != KeyAction.Shift && action !is KeyAction.Glide) glided = null
         if (action !is KeyAction.Shift && action !is KeyAction.SwitchPage) offerToAdd = null
+        // A swiped Bangla word is learned once something is typed after it, like a typed one.
+        if (swiped != null && activeLayout == LayoutId.AVRO && isAtEndOf(swiped) &&
+            (action is KeyAction.Text || action == KeyAction.Space || action == KeyAction.Enter || action is KeyAction.Glide)
+        ) {
+            banglaContextBefore().let { learn(Language.BANGLA, swiped.word, it.previous, it.secondPrevious()) }
+        }
         if (countStats) when (action) {
             is KeyAction.Text, KeyAction.Space, KeyAction.Enter -> speed.typed(clock())
             KeyAction.Delete -> speed.deleted(clock())
@@ -566,8 +672,12 @@ class KeyboardController(
 
         when (action) {
             is KeyAction.Text -> {
+                // A letter tapped after a swiped word starts the next word.
+                if (swiped != null && action.text.firstOrNull()?.isLetterOrDigit() == true && isAtEndOf(swiped)) spaceAfterGlide()
                 val style = textStyle
-                if (style == null || !styledTyping(style, action.text)) {
+                if (wrapSelection(action.text)) {
+                    // Handled: the mark went around the selected text.
+                } else if (style == null || !styledTyping(style, action.text)) {
                     if (endsWord(action.text)) finishWord(autoCorrect = true)
                     processor.onText(action.text, editor)
                 }
@@ -591,9 +701,12 @@ class KeyboardController(
                     undoableCorrection = correction
                 }
             }
+            is KeyAction.Glide -> glide(action.path)
             KeyAction.Delete -> {
                 if (undo != null && revert(undo)) {
                     // Handled: the autocorrection was undone.
+                } else if (swiped != null && isAtEndOf(swiped)) {
+                    editor.replaceBefore(swiped.word.length, "") // a wrong guess goes as a whole
                 } else {
                     processor.onDelete(editor)
                 }
@@ -605,6 +718,8 @@ class KeyboardController(
                 val source = translateBuffer.text
                 val text = translatedText?.takeIf { translatedSource == source && it.isNotBlank() }
                 if (text != null) commitTranslation(text)
+            } else if (finding) {
+                findNext(back = false)
             } else {
                 val composition = processor.composition
                 if (composition != null) {
@@ -695,6 +810,7 @@ class KeyboardController(
                 if (searchPanel != null) endSearch(keepQuery = false)
                 if (checking && action.panel != Panel.NONE) endCheck()
                 if (translating && action.panel != Panel.NONE) endTranslate()
+                if (finding && action.panel != Panel.NONE) endFind()
                 if (action.panel != Panel.NONE && !toggleOff) endComposing()
                 panel = if (toggleOff) Panel.NONE else action.panel
                 if (panel != Panel.EDITING) selecting = false
@@ -712,6 +828,7 @@ class KeyboardController(
             is KeyAction.StartSearch -> {
                 if (translating) endTranslate()
                 if (checking) endCheck()
+                endFind()
                 endComposing()
                 searchPanel = action.panel
                 searchBuffer.clear()
@@ -739,6 +856,7 @@ class KeyboardController(
             KeyAction.StartCheck -> {
                 if (searchPanel != null) endSearch(keepQuery = false)
                 if (translating) endTranslate()
+                endFind()
                 endComposing()
                 panel = Panel.NONE
                 checking = true
@@ -821,9 +939,27 @@ class KeyboardController(
                 processor.finishComposing(translateBuffer)
                 commitTranslation(action.text)
             }
+            KeyAction.StartFind -> startFind()
+            KeyAction.EndFind -> endFind()
+            is KeyAction.FindFocus -> if (finding) {
+                endComposing()
+                inReplacement = action.replacement
+            }
+            KeyAction.ClearFind -> if (finding) {
+                processors.values.forEach { it.reset() }
+                (if (inReplacement) replaceBuffer else findBuffer).clear()
+            }
+            is KeyAction.FindNext -> if (finding) findNext(action.back)
+            KeyAction.ToggleWholeWords -> wholeWords = !wholeWords
+            KeyAction.ReplaceOne -> if (finding) replaceOne()
+            KeyAction.ReplaceAll -> if (finding) replacePlaces(all = true)
+            KeyAction.UndoReplace -> if (finding) undoReplace()
+            is KeyAction.OpenWith -> Unit // carried out by the service
             is KeyAction.Host -> Unit // handled by the service before it reaches here
         }
         if (checking && !action.isCheckAction()) checkStale = true
+        if (finding) readFindPlaces()
+        readSelectedEntity()
         if (undoKindOf(action) != UndoHistory.Kind.OTHER || isUndoRedo) history.after(appEditor)
         updateAutoShift()
         refreshSuggestions(force = false)
@@ -866,11 +1002,12 @@ class KeyboardController(
     /** What kind of edit [action] makes in the app's field, for undo steps. */
     private fun undoKindOf(action: KeyAction): UndoHistory.Kind = when {
         typingInBox -> UndoHistory.Kind.OTHER // typing into a panel's search box or the translate box
+        action is KeyAction.Text && wrapped(action.text) != null -> UndoHistory.Kind.INSERT
         action is KeyAction.Text -> if (endsWord(action.text) || action.text.isBlank()) UndoHistory.Kind.WORD_END else UndoHistory.Kind.TYPE
         action == KeyAction.Space || action == KeyAction.Enter -> UndoHistory.Kind.WORD_END
         action == KeyAction.Delete -> UndoHistory.Kind.DELETE
         action is KeyAction.EndSelectBack -> if (action.delete) UndoHistory.Kind.DELETE else UndoHistory.Kind.OTHER
-        action is KeyAction.CommitCandidate || action is KeyAction.PasteText || action is KeyAction.InsertSnippet ||
+        action is KeyAction.Glide || action is KeyAction.CommitCandidate || action is KeyAction.PasteText || action is KeyAction.InsertSnippet ||
             action is KeyAction.ReplaceBefore || action is KeyAction.ExpandSnippet || action is KeyAction.InsertDateTime ||
             action is KeyAction.InsertEmoji || action is KeyAction.FixIssue || action is KeyAction.FixAllIssues ||
             action is KeyAction.CommitTranslation -> UndoHistory.Kind.INSERT
@@ -958,6 +1095,146 @@ class KeyboardController(
         appEditor.setSelection(cursor, cursor)
     }
 
+    /** Opens find and replace; a short selection in the app becomes what to find. */
+    private fun startFind() {
+        if (searchPanel != null) endSearch(keepQuery = false)
+        if (translating) endTranslate()
+        if (checking) endCheck()
+        endComposing()
+        val selected = if (finding || editorField.isPassword) "" else wholeSelection().orEmpty()
+        panel = Panel.NONE
+        selecting = false
+        finding = true
+        inReplacement = false
+        findBuffer.clear()
+        replaceBuffer.clear()
+        lastReplaced = null
+        findCurrent = -1
+        if (selected.length in 1..FIND_FROM_SELECTION && '\n' !in selected) findBuffer.commit(selected.trim())
+        page = KeyboardPage.LETTERS
+        shift = ShiftState.OFF
+        shiftIsAutomatic = false
+    }
+
+    private fun endFind() {
+        if (!finding) return
+        processor.finishComposing(editor)
+        processors.values.forEach { it.reset() }
+        finding = false
+        findBuffer.clear()
+        replaceBuffer.clear()
+        findText = ""
+        findPlaces = emptyList()
+        findCurrent = -1
+        lastReplaced = null
+        shift = ShiftState.OFF
+        shiftIsAutomatic = false
+        // A place left selected would be typed over by the next key: put the cursor after it.
+        val end = appEditor.selectionEnd()
+        if (appEditor.hasSelection() && end >= 0) appEditor.setSelection(end, end)
+        history.clear() // its steps may not fit the changed text
+    }
+
+    /** Reads the app's text again and looks for what is in the find box. */
+    private fun readFindPlaces() {
+        val start = appEditor.selectionStart()
+        val end = appEditor.selectionEnd()
+        val before = appEditor.textBeforeCursor(FIND_WINDOW).toString()
+        val selected = if (end > start) appEditor.selectedText(FIND_WINDOW).toString() else ""
+        findAvailable = !editorField.isPassword && start >= before.length && selected.length == end - start
+        if (!findAvailable) {
+            findPlaces = emptyList()
+            findCurrent = -1
+            return
+        }
+        findText = before + selected + appEditor.textAfterCursor(FIND_WINDOW)
+        findBase = start - before.length
+        findPlaces = TextFinder.find(findText, findBuffer.text.trim(), wholeWords)
+        val from = before.length
+        findCurrent = if (selected.isEmpty()) -1 else findPlaces.indexOfFirst { it.first == from && it.last + 1 == from + selected.length }
+    }
+
+    /** Selects the next place after the cursor in the app, going round at the end. */
+    private fun findNext(back: Boolean) {
+        readFindPlaces()
+        if (findPlaces.isEmpty()) return
+        val start = appEditor.selectionStart() - findBase
+        val end = appEditor.selectionEnd() - findBase
+        val next = if (back) findPlaces.lastOrNull { it.last < start } ?: findPlaces.last()
+        else findPlaces.firstOrNull { it.first >= end } ?: findPlaces.first()
+        appEditor.setSelection(findBase + next.first, findBase + next.last + 1)
+    }
+
+    /** Replaces the selected place and selects the next; with none selected, only selects one. */
+    private fun replaceOne() {
+        readFindPlaces()
+        if (findCurrent >= 0) replacePlaces(all = false)
+        findNext(back = false)
+    }
+
+    /** Replaces every place found, or the selected one: from last to first, so positions hold. */
+    private fun replacePlaces(all: Boolean) {
+        endComposing()
+        readFindPlaces()
+        val places = if (all) findPlaces else listOfNotNull(findPlaces.getOrNull(findCurrent))
+        if (places.isEmpty()) return
+        val with = replaceBuffer.text.trim()
+        val originals = places.map { findText.substring(it.first, it.last + 1) }
+        val cursor = appEditor.selectionStart() - findBase
+        val after = StringBuilder(findText)
+        appEditor.batch {
+            places.asReversed().forEach { p ->
+                after.replace(p.first, p.last + 1, with)
+                appEditor.setSelection(findBase + p.first, findBase + p.last + 1)
+                appEditor.commit(with)
+            }
+            // The cursor goes back to where it was in the sentence (after the place, if it was in one).
+            var moved = cursor
+            places.forEach { p -> if (p.first <= cursor) moved += if (p.last < cursor) with.length - (p.last + 1 - p.first) else p.first - cursor + with.length }
+            val at = findBase + moved.coerceIn(0, after.length)
+            appEditor.setSelection(at, at)
+        }
+        var shiftBy = 0
+        val now = places.map { p ->
+            val from = p.first + shiftBy
+            shiftBy += with.length - (p.last + 1 - p.first)
+            from until from + with.length
+        }
+        lastReplaced = Replaced(after.toString(), findBase, now, originals)
+        history.clear()
+    }
+
+    private fun undoReplace() {
+        endComposing()
+        readFindPlaces()
+        val r = lastReplaced ?: return
+        lastReplaced = null
+        // Only while the text is just as the replacement left it.
+        if (!findAvailable || r.base != findBase || r.textAfter != findText) return
+        val cursor = appEditor.selectionStart()
+        appEditor.batch {
+            r.places.indices.reversed().forEach { i ->
+                val p = r.places[i]
+                appEditor.setSelection(findBase + p.first, findBase + p.first + (p.last + 1 - p.first))
+                appEditor.commit(r.originals[i])
+            }
+            val end = findBase + r.textAfter.length + r.originals.sumOf { it.length } - r.places.sumOf { it.last + 1 - it.first }
+            appEditor.setSelection(cursor.coerceAtMost(end), cursor.coerceAtMost(end))
+        }
+    }
+
+    private fun findUi() = FindUi(
+        find = findBuffer.text,
+        replacement = replaceBuffer.text,
+        inReplacement = inReplacement,
+        count = findPlaces.size,
+        current = findCurrent + 1,
+        wholeWords = wholeWords,
+        replaced = lastReplaced?.takeIf { it.textAfter == findText }?.places?.size ?: 0,
+        canUndo = lastReplaced?.textAfter == findText,
+        available = findAvailable,
+    )
+
     private fun endCheck() {
         if (!checking) return
         checking = false
@@ -975,6 +1252,7 @@ class KeyboardController(
     private fun startTranslate(toBangla: Boolean) {
         if (searchPanel != null) endSearch(keepQuery = false)
         if (checking) endCheck()
+        endFind()
         endComposing()
         panel = Panel.NONE
         if (!translating) layoutBeforeTranslate = activeLayout
@@ -1068,7 +1346,7 @@ class KeyboardController(
      */
     private fun boxEdit(command: EditCommand) {
         val clip = boxClipboard ?: return
-        val box = if (searchPanel != null) searchBuffer else translateBuffer
+        val box = editor as? InMemoryEditor ?: return
         processor.finishComposing(box)
         when (command) {
             EditCommand.COPY -> box.text.takeIf { it.isNotBlank() }?.let { clip.copy(it) }
@@ -1186,6 +1464,17 @@ class KeyboardController(
         }
     }
 
+    /**
+     * With nothing selected, cut, copy and paste act on the whole text. Not in select mode (the
+     * app may not have reported the new selection yet) or when the cursor position is unknown
+     * (there may be a selection we cannot see). True when it selected everything.
+     */
+    private fun selectAllIfNone(): Boolean {
+        if (selecting || editor.hasSelection() || editor.selectionStart() < 0) return false
+        editor.run(EditorCommand.SELECT_ALL)
+        return true
+    }
+
     private fun edit(command: EditCommand) {
         if (typingInBox && (command == EditCommand.CUT || command == EditCommand.COPY || command == EditCommand.PASTE)) {
             boxEdit(command)
@@ -1194,12 +1483,19 @@ class KeyboardController(
         when (command) {
             EditCommand.TOGGLE_SELECT -> selecting = !selecting
             EditCommand.SELECT_ALL -> editor.run(EditorCommand.SELECT_ALL)
-            EditCommand.CUT -> { editor.run(EditorCommand.CUT); selecting = false }
-            EditCommand.COPY -> { editor.run(EditorCommand.COPY); selecting = false }
-            EditCommand.PASTE -> editor.run(EditorCommand.PASTE)
+            EditCommand.CUT -> { selectAllIfNone(); editor.run(EditorCommand.CUT); selecting = false }
+            EditCommand.COPY -> {
+                val cursor = editor.selectionStart()
+                val all = selectAllIfNone()
+                editor.run(EditorCommand.COPY)
+                // Put the cursor back: left selected, the next key would replace all the text.
+                if (all) editor.setSelection(cursor, cursor)
+                selecting = false
+            }
+            EditCommand.PASTE -> { selectAllIfNone(); editor.run(EditorCommand.PASTE) }
             // Our own history first (works in every app); otherwise ask the app (Ctrl+Z).
             EditCommand.UNDO -> {
-                lastUndoHandled = !typingInBox && history.undo(appEditor)
+                lastUndoHandled = !typingInBox && (undoRecase() || history.undo(appEditor))
                 if (!lastUndoHandled) editor.run(EditorCommand.UNDO)
             }
             EditCommand.REDO -> {
@@ -1334,8 +1630,9 @@ class KeyboardController(
 
     /** Whether the strip offers words: the field's [policy] and the user's setting. */
     private val suggestionsEnabled: Boolean
-        get() = if (translating) {
+        get() = if (translating || finding && activeLayout == LayoutId.AVRO) {
             // The translate box is plain text: suggestions help spell what is being translated.
+            // In find and replace Avro needs them too: ভালো is one of the words "valo" may be.
             searchPanel == null && suggester != null && !editorField.isPassword
         } else {
             !typingInBox && suggester != null && settings.showSuggestions && policy.words
@@ -1417,6 +1714,60 @@ class KeyboardController(
         if (word != rejectedWord) rejectedWord = null
         return correction
     }
+
+    // ------------------------------------------------------------------ swipe typing
+
+    /** English or Avro keys in a text field (or one of the keyboard's own boxes), with a word list to match. */
+    private val glideAllowed: Boolean
+        get() = settings.glideTyping && suggester != null && (activeLayout == LayoutId.ENGLISH || activeLayout == LayoutId.AVRO) && page == KeyboardPage.LETTERS &&
+            textStyle == null && !editorField.isPassword && (typingInBox || editorField.kind == FieldKind.TEXT)
+
+    /**
+     * Types the word a swipe most likely means, after a space when one is needed; the strip offers
+     * the others. No space follows: the next swipe or letter adds it, so punctuation fits.
+     */
+    private fun glide(path: com.yeamin.jolpai.suggest.GlidePath) {
+        glided = null
+        if (!glideAllowed) return
+        // Read before typing the space: the word before it belongs to the sentence as well.
+        val ctx = readContext()
+        val sentence = if (ctx.current.isEmpty() || editor.hasSelection()) ctx.sentence else ctx.sentence + ctx.current
+        val options = suggestOptions("", ctx).copy(limit = GLIDE_CHOICES, context = sentence)
+        val found = if (activeLayout == LayoutId.AVRO) suggester!!.glideBangla(path, options) else suggester!!.glide(path, options)
+        if (found.isEmpty()) return
+        val last = editor.textBeforeCursor(1).lastOrNull()
+        if (last != null && !editor.hasSelection() && needsSpaceAfter(last)) spaceAfterGlide()
+        val cased = found.map {
+            when (shift) {
+                ShiftState.LOCKED -> it.uppercase()
+                ShiftState.ON -> it.replaceFirstChar { c -> c.uppercaseChar() }
+                ShiftState.OFF -> it
+            }
+        }.distinct()
+        endComposing()
+        editor.commit(cased.first())
+        glided = Glided(cased.first(), cased.drop(1))
+        rejectedWord = cased.first() // chosen already: space must not autocorrect it
+        if (countStats) speed.typed(clock(), cased.first().length)
+        if (shift == ShiftState.ON) {
+            shift = ShiftState.OFF
+            shiftIsAutomatic = false
+        }
+    }
+
+    private fun isAtEndOf(g: Glided): Boolean =
+        !editor.hasSelection() && editor.textBeforeCursor(g.word.length).toString() == g.word
+
+    /** Finishes the word before the cursor (learning it) with a space, as if it had been typed. */
+    private fun spaceAfterGlide() {
+        finishWord(autoCorrect = false)
+        editor.commit(" ")
+        updateAutoShift()
+    }
+
+    /** A word swiped after [c] is a new word: after a letter or closing mark, not after a space, ( or @. */
+    private fun needsSpaceAfter(c: Char): Boolean =
+        !c.isWhitespace() && (c.isLetterOrDigit() || c in ".,!?;:।)]}…%" || c in 'ঀ'..'৿' || c.isSurrogate())
 
     /** Backspace right after an autocorrection: put back what the user typed. */
     private fun revert(c: AutoCorrection): Boolean {
@@ -1516,13 +1867,15 @@ class KeyboardController(
         val before: CharSequence = if (readText && textPage && composition == null) editor.textBeforeCursor(CONTEXT_CHARS) else ""
         val oldCalculation = calculation
         val oldSnippet = pendingSnippet
+        val oldAmounts = amounts
         calculation = if (toolsAllowed && before.isNotEmpty()) Calculator.resultFor(before) else null
         pendingSnippet = when {
             !toolsAllowed || !textPage -> null
             composition != null -> composition.roman.takeIf { snippetFor(it) != null }
             else -> TextUnits.lastToken(before).takeIf { it.length >= 2 && snippetFor(it) != null }
         }
-        val toolsChanged = calculation != oldCalculation || pendingSnippet != oldSnippet
+        amounts = if (calculation == null && pendingSnippet == null) readAmounts(composition) else emptyList()
+        val toolsChanged = amounts != oldAmounts || calculation != oldCalculation || pendingSnippet != oldSnippet
 
         val s = suggester
         if (s == null || !suggestionsEnabled || !textPage) {
@@ -1609,6 +1962,17 @@ class KeyboardController(
         )
     }
 
+    /** Also on the number pad and while Avro is still composing the digits or the word টাকা. */
+    private fun readAmounts(composition: Composition?): List<AmountWords.Offer> {
+        if (!toolsAllowed || editorField.kind != FieldKind.TEXT) return emptyList()
+        val text = editor.textBeforeCursor(CONTEXT_CHARS).toString()
+        // "tk" is no Bangla word: Avro shows letters for it, so read it as the currency.
+        val shown = composition?.takeIf { it.roman.lowercase() in AVRO_TAKA }?.bangla?.takeIf { text.endsWith(it) }
+            ?: return AmountWords.offersFor(text, english = activeLayout == LayoutId.ENGLISH)
+        return AmountWords.offersFor(text.dropLast(shown.length) + TAKA, english = false)
+            .map { it.copy(replace = it.replace - TAKA.length + shown.length) }
+    }
+
     /** Calculator and snippets, even with suggestions turned off. */
     private val toolsAllowed: Boolean
         get() = !typingInBox && policy.tools
@@ -1617,7 +1981,7 @@ class KeyboardController(
     private fun buildStrip(): List<StripItem> {
         val items = stripItems()
         val style = textStyle ?: return items
-        if (panel != Panel.NONE || searchPanel != null || translating || checking) return items
+        if (panel != Panel.NONE || searchPanel != null || translating || checking || finding) return items
         return listOf(StripItem("${style.sample} ✕", KeyAction.SetTextStyle(null), emphasized = true)) + items.take(2)
     }
 
@@ -1636,13 +2000,45 @@ class KeyboardController(
             ) + results
         }
         if (panel != Panel.NONE) return emptyList()
+        selectedEntity?.let { return entityItems(it) }
         calculation?.let { c ->
             val insert = if (c.replace > 0) KeyAction.ReplaceBefore(c.replace, c.value) else KeyAction.PasteText(c.value)
             return listOf(StripItem("= ${c.value}", insert, emphasized = true))
         }
+        if (amounts.isNotEmpty() && removeOffer == null) {
+            return amounts.map { StripItem(it.text, KeyAction.ReplaceBefore(it.replace, it.text)) } + typingItems()
+        }
         val words = typingItems()
-        val paste = copiedItem() ?: return words
-        return listOf(paste) + words.take(2)
+        val paste = copiedItems()
+        if (paste.isEmpty()) return words
+        return paste + words.take(if (paste.size > 1) 1 else 2)
+    }
+
+    /** Whether WhatsApp is on this phone (the service knows). */
+    var hasWhatsApp: () -> Boolean = { false }
+
+    /** The phone number, link or email address selected in the app's text, or null. */
+    private var selectedEntity: TextEntities.Entity? = null
+
+    /** Looks at what is selected now. True when the strip has to change. */
+    private fun readSelectedEntity(): Boolean {
+        val length = editor.selectionEnd() - editor.selectionStart()
+        val found = if (!settings.textActions || length !in 5..MAX_SELECTED_ENTITY) null else wholeSelection()?.let(TextEntities::whole)
+        if (found == selectedEntity) return false
+        selectedEntity = found
+        return true
+    }
+
+    private fun entityItems(e: TextEntities.Entity): List<StripItem> = when (e.kind) {
+        TextEntities.Kind.PHONE -> listOfNotNull(
+            StripItem("📞 Call", KeyAction.OpenWith(OpenTarget.CALL, e.value), emphasized = true),
+            StripItem("💬 Message", KeyAction.OpenWith(OpenTarget.MESSAGE, e.value)),
+            TextEntities.whatsAppNumber(e.value)?.takeIf { hasWhatsApp() }
+                ?.let { StripItem("WhatsApp", KeyAction.OpenWith(OpenTarget.WHATSAPP, it)) },
+        )
+        TextEntities.Kind.LINK -> listOf(StripItem("🔗 Open link", KeyAction.OpenWith(OpenTarget.LINK, e.value), emphasized = true))
+        TextEntities.Kind.EMAIL -> listOf(StripItem("✉️ Write email", KeyAction.OpenWith(OpenTarget.EMAIL, e.value), emphasized = true))
+        TextEntities.Kind.CODE -> emptyList()
     }
 
     /** What the strip holds for the text being typed: snippets, questions and word suggestions. */
@@ -1666,6 +2062,9 @@ class KeyboardController(
         }
         if (snippetItem != null) return listOf(snippetItem)
         val typed = wordContext.current
+        glided?.takeIf { it.word == typed }?.let { g ->
+            return (listOf(g.word) + g.others).mapIndexed { i, w -> wordItem(w, KeyAction.CommitCandidate(w), emphasized = i == 0) }
+        }
         if (typed.isEmpty()) {
             // At a sentence start (shift is on) the words are offered with a capital, as they'd be typed.
             val capital = activeLayout == LayoutId.ENGLISH && shift == ShiftState.ON
@@ -1726,7 +2125,77 @@ class KeyboardController(
 
     // ------------------------------------------------------------------ layout, shift
 
+    /** Selected text whose case Shift changed, to put back on Undo. */
+    private class Recase(val original: String, val current: String)
+    private var recase: Recase? = null
+
+    /** The selected text when all of it can be read and replaced safely, or null. */
+    private fun wholeSelection(): String? {
+        if (typingInBox || editorField.isPassword || !editor.hasSelection() || editor.selectionStart() < 0) return null
+        val text = editor.selectedText().toString()
+        return text.takeIf { it.length == editor.selectionEnd() - editor.selectionStart() }
+    }
+
+    /** Shift with English text selected: the next case, still selected so it can be pressed again. */
+    private fun recaseSelection(): Boolean {
+        if (activeLayout != LayoutId.ENGLISH) return false
+        val selected = wholeSelection() ?: return false
+        val (text, case) = com.yeamin.jolpai.core.tools.LetterCase.next(selected) ?: return false
+        val original = recase?.takeIf { it.current == selected }?.original ?: selected
+        editor.replaceSelected(text)
+        recase = Recase(original, text)
+        // The key shows the new case, so a letter typed over the selection follows it.
+        shift = if (case == com.yeamin.jolpai.core.tools.LetterCase.Case.LOWER) ShiftState.OFF else ShiftState.ON
+        shiftIsAutomatic = false
+        lastShiftTap = Long.MIN_VALUE
+        return true
+    }
+
+    private fun undoRecase(): Boolean {
+        val r = recase ?: return false
+        if (wholeSelection() != r.current) return false
+        editor.replaceSelected(r.original)
+        recase = null
+        shift = ShiftState.OFF
+        shiftIsAutomatic = false
+        return true
+    }
+
+    /** The selected text with [mark] around it, or null when typing [mark] should just replace it. */
+    private fun wrapped(mark: String): String? {
+        if (mark.length != 1 || mark[0].isLetterOrDigit() || editorField.kind != FieldKind.TEXT) return null
+        return wholeSelection()?.let { com.yeamin.jolpai.core.tools.SelectionWrap.wrap(mark, it) }
+    }
+
+    private fun wrapSelection(mark: String): Boolean {
+        val text = wrapped(mark) ?: return false
+        endComposing()
+        editor.commit(text) // the cursor goes after the closing mark, ready to type on
+        return true
+    }
+
+    // ------------------------------------------------------------------ a layout for each app
+
+    private val KeyboardSettings.layoutPerApp: Boolean get() = rememberLastLayout && rememberLayoutPerApp
+
+    private fun layoutForApp(): LayoutId? =
+        if (!settings.layoutPerApp) null else currentApp?.let { appLayouts[it] }?.takeIf { it in settings.enabledLayouts }
+
+    /**
+     * Remembers the layout being used in this app: when it is picked, and when something is typed
+     * (so an app used without ever switching keeps its layout after a switch elsewhere). Not for
+     * fields that open in English by themselves, the keyboard's own boxes or private fields.
+     */
+    private fun noteAppLayout() {
+        val app = currentApp ?: return
+        if (!settingsLoaded || !settings.layoutPerApp || typingInBox || editorField.isSensitive || editorField.kind != FieldKind.TEXT) return
+        if (appLayouts[app] == activeLayout) return
+        appLayouts[app] = activeLayout
+        onAppLayoutChosen?.invoke(app, activeLayout)
+    }
+
     private fun onShift() {
+        if (recaseSelection()) return
         val now = clock()
         val doubleTap = lastShiftTap != Long.MIN_VALUE && now - lastShiftTap <= DOUBLE_TAP_MS
         shift = when {
@@ -1755,6 +2224,7 @@ class KeyboardController(
         shiftIsAutomatic = false
         rejectedWord = null
         onLayoutChosen?.invoke(id)
+        noteAppLayout()
         refreshSuggestions(force = true)
     }
 
@@ -1862,9 +2332,11 @@ class KeyboardController(
             .takeIf { !editorField.isPassword && !typingInBox },
         emojiTab = emojiTab.takeIf { panel == Panel.EMOJI },
         nextChars = nextChars,
+        glide = glideAllowed,
         touchCalibration = settings.touchCalibration && !editorField.isSensitive,
         search = searchPanel,
         searchQuery = if (searchPanel != null) searchBuffer.text else "",
+        find = if (finding) findUi() else null,
         check = if (checking) CheckUi(checkIssues, checkStale, checkFixed, checkEmpty, checkText) else null,
         translate = if (translating) {
             val source = translateBuffer.text
@@ -1885,6 +2357,10 @@ class KeyboardController(
 
     private companion object {
         /** Panels that a second "open" closes again. */
+        /** The swiped word and the other words offered for it. */
+        const val GLIDE_CHOICES = 4
+        const val TAKA = "টাকা"
+        val AVRO_TAKA = setOf("tk", "taka")
         val TOGGLE_PANELS = setOf(Panel.EMOJI, Panel.CLIPBOARD)
 
         const val DOUBLE_TAP_MS = 350L
@@ -1900,6 +2376,15 @@ class KeyboardController(
         /** Text read on each side of the cursor for the Enter slide (enough for several lines). */
         const val SLIDE_CHARS = 4000
         const val SEARCH_RESULTS = 16
+
+        /** Characters read on each side of the cursor for find and replace. */
+        const val FIND_WINDOW = 50_000
+
+        /** A longer selection isn't taken as the word to find. */
+        const val FIND_FROM_SELECTION = 60
+
+        /** Selections longer than this are not looked at for a phone number or link. */
+        const val MAX_SELECTED_ENTITY = 500
 
         /** Characters read on each side of the cursor for the Check card. */
         const val CHECK_WINDOW = 1500

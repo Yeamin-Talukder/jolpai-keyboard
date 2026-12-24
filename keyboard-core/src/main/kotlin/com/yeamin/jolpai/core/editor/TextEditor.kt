@@ -33,6 +33,16 @@ interface TextEditor {
 
     fun setSelection(start: Int, end: Int)
 
+    /** Replaces the selected text with [text] and keeps it selected (the position must be known). */
+    fun replaceSelected(text: CharSequence) {
+        val start = selectionStart()
+        commit(text)
+        setSelection(start, start + text.length)
+    }
+
+    /** Runs several edits that the app should show as one. */
+    fun batch(edits: () -> Unit) = edits()
+
     /** Inserts [text] at the cursor, replacing the composing text if there is any. */
     fun commit(text: CharSequence)
 

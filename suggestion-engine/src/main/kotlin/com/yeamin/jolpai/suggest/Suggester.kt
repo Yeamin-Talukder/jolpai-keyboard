@@ -649,6 +649,93 @@ class Suggester(
         }
     }
 
+    // ------------------------------------------------------------------ swipe typing
+
+    private var glideDecoder: GlideDecoder? = null
+    private var glideEnglish: EnglishDictionary? = null
+    private var glideBanglish: BanglishWords? = null
+    private var glideBangla: GlideDecoder? = null
+    private var glideBanglaFrom: BanglaDictionary? = null
+    private var glideBanglaList: BanglishWords? = null
+
+    /** Builds the swipe index for the lists loaded so far. Call from a background thread. */
+    fun prepareGlide() {
+        val b = banglish()
+        bangla()?.let { d ->
+            if (lock.withLock { glideBangla != null && glideBanglaFrom === d && glideBanglaList === b }) return@let
+            val built = GlideDecoder.buildBangla(d, b)
+            lock.withLock { glideBangla = built; glideBanglaFrom = d; glideBanglaList = b }
+        }
+        val e = english() ?: return
+        if (lock.withLock { glideDecoder != null && glideEnglish === e && glideBanglish === b }) return
+        val built = GlideDecoder.build(e, b)
+        lock.withLock { glideDecoder = built; glideEnglish = e; glideBanglish = b }
+    }
+
+    /**
+     * The words a swipe over the English keys may mean, best first: how well each fits the path,
+     * how common it is, how well it fits the sentence, and how often the user types it. Banglish
+     * words rank as they do for tapped typing: with English ones in a Banglish sentence, below
+     * them in an English one. Empty until [prepareGlide] has run, or when nothing fits.
+     */
+    fun glide(path: GlidePath, options: SuggestOptions = SuggestOptions()): List<String> {
+        val decoder = lock.withLock { glideDecoder } ?: return emptyList()
+        val dict = english() ?: return emptyList()
+        val bw = if (options.banglish) banglish() else null
+        val found = decoder.decode(path, GLIDE_MATCHES, extra = ownWords(path, dict)).filter { bw != null || !it.banglish }
+        if (found.isEmpty()) return emptyList()
+        val banglishHere = bw != null && isBanglishSentence(options.context)
+        val p = if (options.useModel && options.useEnglishModel) lm.predict(options.context) else null
+        val pBanglish = if (bw != null && banglishHere) banglishGuess(bw, options.context, options.useModel && options.useBanglishModel, options.useModel && options.useBanglaModel) else null
+        val penalty = when {
+            banglishHere -> -BANGLISH_SENTENCE_BONUS
+            options.context.isEmpty() -> BANGLISH_NEUTRAL_PENALTY
+            else -> BANGLISH_ENGLISH_PENALTY
+        }
+        val scores = LinkedHashMap<String, Float>()
+        for (m in found) {
+            val fits = if (m.banglish) {
+                blendBanglish(BanglishWords.Entry(m.word, m.frequency, null, false), pBanglish) - penalty
+            } else {
+                // A swipe has no capitals to tell a name by: haven, not Haven.
+                blend(m.word, m.frequency, p) - if (m.word[0].isUpperCase() && dict.contains(m.word) && !m.word.startsWith("I'")) GLIDE_NAME_PENALTY else 0f
+            }
+            val score = fits + 25f * ln(1f + history.count(Language.ENGLISH, m.word)) - decoder.pointsPerCost * m.cost
+            if (score > (scores[m.word] ?: Float.NEGATIVE_INFINITY)) scores[m.word] = score
+        }
+        return scores.entries.sortedByDescending { it.value }.take(options.limit).map { it.key }
+    }
+
+    /**
+     * The Bangla words a swipe over the Avro keys may mean, best first, for the word's spelling in
+     * English letters (valobashi → ভালোবাসি): by fit, how common the word is, the sentence, and
+     * how often the user types it. Empty until [prepareGlide] has run, or when nothing fits.
+     */
+    fun glideBangla(path: GlidePath, options: SuggestOptions = SuggestOptions()): List<String> {
+        val decoder = lock.withLock { glideBangla } ?: return emptyList()
+        val dict = bangla() ?: return emptyList()
+        val p = if (options.useModel && options.useBanglaModel) lmBangla.predict(options.context.map(BanglaNextWords::normalize)) else null
+        val scores = LinkedHashMap<String, Float>()
+        for (m in decoder.decode(path, GLIDE_MATCHES_BANGLA)) {
+            val f = if (p == null) m.frequency.toFloat() else blendBangla(m.word, m.frequency, p)
+            val score = f + 25f * ln(1f + history.count(Language.BANGLA, m.word)) - decoder.pointsPerCost * m.cost
+            if (score > (scores[m.word] ?: Float.NEGATIVE_INFINITY)) scores[m.word] = score
+        }
+        return scores.entries.sortedByDescending { it.value }.take(options.limit).map { it.key }
+    }
+
+    /** The user's own words and contact names that could start this path and aren't in the word list. */
+    private fun ownWords(path: GlidePath, dict: EnglishDictionary): List<Pair<String, Int>> {
+        val out = ArrayList<Pair<String, Int>>()
+        for (c in path.startLetters()) {
+            history.wordsWithPrefix(Language.ENGLISH, c.toString(), OWN_WORDS).forEach { w ->
+                if (!dict.contains(w) && (history.isKnown(Language.ENGLISH, w) || history.isPersonal(Language.ENGLISH, w))) out += w to OWN_WORD_FREQUENCY
+            }
+            contacts.completions(c.toString(), OWN_WORDS).forEach { w -> if (!dict.contains(w)) out += w to CONTACT_FREQUENCY }
+        }
+        return out
+    }
+
     /** The word before [previous] in the sentence, when [context] ends with [previous]. */
     private fun secondPrevious(previous: String?, context: List<String>): String? {
         if (previous.isNullOrBlank() || context.size < 2 || !context.last().equals(previous, ignoreCase = true)) return null
@@ -656,6 +743,17 @@ class Suggester(
     }
 
     companion object {
+        /** Swipe typing: words the path is matched to before the sentence decides between them. */
+        private const val GLIDE_MATCHES = 24
+        /** More for Bangla: several spellings lead to one word. */
+        private const val GLIDE_MATCHES_BANGLA = 48
+        private const val GLIDE_NAME_PENALTY = 12f
+
+        /** Swipe typing: the user's own words and contact names tried per first letter, and what they count as. */
+        private const val OWN_WORDS = 200
+        private const val OWN_WORD_FREQUENCY = 140
+        private const val CONTACT_FREQUENCY = 110
+
         /** Banglish words fetched per typed word (variants of one word count once). */
         private const val BANGLISH_COMPLETIONS = 4
 

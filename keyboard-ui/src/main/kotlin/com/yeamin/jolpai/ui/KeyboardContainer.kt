@@ -145,6 +145,11 @@ class KeyboardContainer(
         override fun onAiApply(original: String, replacement: String) = onAction(KeyAction.ApplyRewrite(original, replacement))
     })
     private var checkUi: com.yeamin.jolpai.core.CheckUi? = null
+
+    /** Find and replace, above the toolbar. */
+    private val findCard = FindCardView(context, palette) { onAction(it) }
+    private var findUi: com.yeamin.jolpai.core.FindUi? = null
+    private var shownFinding = false
     private var shownChecking = false
     private var translateStatus = TranslateStatus.CHECKING
     private var translateBusy = false
@@ -290,7 +295,7 @@ class KeyboardContainer(
     private fun keyFromKeyboard(action: KeyAction) {
         val opensSomething = action is KeyAction.ShowPanel || action is KeyAction.OpenEmojiTab ||
             action is KeyAction.StartSearch || action is KeyAction.Host || action is KeyAction.StartTranslate ||
-            action is KeyAction.StartCheck
+            action is KeyAction.StartCheck || action is KeyAction.StartFind
         if (upperOpen && uiState.value?.search == null && !opensSomething) onAction(KeyAction.ShowPanel(Panel.NONE))
         onAction(action)
     }
@@ -511,6 +516,39 @@ class KeyboardContainer(
         isFillViewport = true
         addView(stripRow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         visibility = View.GONE
+    }
+
+    // ---- the password manager's suggestions (see [InlineAutofill])
+
+    private val inlineRow = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    private val inlineScroll = HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        addView(inlineRow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        visibility = View.GONE
+        viewTreeObserver.addOnScrollChangedListener(::clipInline)
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clipInline() }
+    }
+
+    /** Shows the password manager's [views] in place of the suggestions, or none. */
+    fun showInline(views: List<View>) {
+        inlineRow.removeAllViews()
+        views.forEach { v ->
+            (v.parent as? android.view.ViewGroup)?.removeView(v)
+            inlineRow.addView(v, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = (6 * density).toInt() })
+        }
+        inlineScroll.scrollTo(0, 0)
+        if (views.isNotEmpty()) toolsWhileTyping = false
+        applyStripMode(shownStrip.isNotEmpty())
+    }
+
+    /** These views draw on layers of their own, over the keyboard: cut them where the bar ends. */
+    private fun clipInline() {
+        val from = inlineScroll.scrollX
+        val to = from + inlineScroll.width
+        for (i in 0 until inlineRow.childCount) {
+            val v = inlineRow.getChildAt(i)
+            v.clipBounds = android.graphics.Rect((from - v.left).coerceIn(0, v.width), 0, (to - v.left).coerceIn(0, v.width), v.height)
+        }
     }
 
     private val popupView = KeyPopupView(context, palette)
@@ -749,6 +787,7 @@ class KeyboardContainer(
         val middle = FrameLayout(context).apply {
             addView(idleRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             addView(stripScroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            addView(inlineScroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
         val toolbar = SwipeToolbar().apply {
             orientation = LinearLayout.HORIZONTAL
@@ -766,6 +805,7 @@ class KeyboardContainer(
         }
         column.addView(swipeable(translateCard) { onAction(KeyAction.EndTranslate) }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         column.addView(swipeable(checkCard) { onAction(KeyAction.EndCheck) }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        column.addView(swipeable(findCard) { onAction(KeyAction.EndFind) }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         column.addView(searchView, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         column.addView(
             SwipeDownToClose(context) { onAction(KeyAction.ShowPanel(Panel.NONE)) }.apply {
@@ -1058,6 +1098,7 @@ class KeyboardContainer(
         keyboardView.enterHold = state.enterHold
         toolbarGestures = state.gestures
         keyboardView.nextChars = state.nextChars
+        keyboardView.glide = state.glide
         keyboardView.learnTouches = state.touchCalibration
         keyboardView.calibration = if (state.touchCalibration) touchCalibration else null
         lastLayoutState = state.lastLayout
@@ -1115,12 +1156,14 @@ class KeyboardContainer(
         val items = if (state.field.isPassword) state.toolbar.filter { it == ToolbarItem.EDIT || it == ToolbarItem.NUMBER_PAD } else state.toolbar
         val translating = state.translate != null
         val checking = state.check != null
+        val finding = state.find != null
         val numberPad = state.page == com.yeamin.jolpai.core.model.KeyboardPage.NUMBER
-        if (items != shownToolbar || state.panel != shownPanel || translating != shownTranslating || checking != shownChecking || numberPad != shownNumberPad) {
+        if (items != shownToolbar || state.panel != shownPanel || translating != shownTranslating || checking != shownChecking || finding != shownFinding || numberPad != shownNumberPad) {
             shownToolbar = items
             shownPanel = state.panel
             shownTranslating = translating
             shownChecking = checking
+            shownFinding = finding
             shownNumberPad = numberPad
             renderToolbar(items, state.panel, translating, checking, numberPad)
         }
@@ -1133,6 +1176,10 @@ class KeyboardContainer(
                 if (!checkCard.isShowing) checkCard.show()
                 checkCard.render(c)
             }
+        }
+        if (state.find != findUi) {
+            findUi = state.find
+            state.find?.let(findCard::render) ?: findCard.hide()
         }
         if (state.translate != translateUi) {
             translateUi = state.translate
@@ -1150,10 +1197,12 @@ class KeyboardContainer(
 
     /** Suggestions or tools in the top bar; the lead button switches while suggestions exist. */
     private fun applyStripMode(hasStrip: Boolean) {
-        val showStrip = hasStrip && !toolsWhileTyping
-        stripScroll.visibility = if (showStrip) View.VISIBLE else View.GONE
+        val inline = inlineRow.childCount > 0
+        val showStrip = (hasStrip || inline) && !toolsWhileTyping
+        inlineScroll.visibility = if (showStrip && inline) View.VISIBLE else View.GONE
+        stripScroll.visibility = if (showStrip && !inline) View.VISIBLE else View.GONE
         idleRow.visibility = if (showStrip) View.GONE else View.VISIBLE
-        leadButton.visibility = if (hasStrip) View.VISIBLE else View.GONE
+        leadButton.visibility = if (hasStrip || inline) View.VISIBLE else View.GONE
         leadButton.setImageDrawable(if (showStrip) appsIcon else backIcon)
         leadButton.contentDescription = if (showStrip) "Show tools" else "Back to suggestions"
     }
@@ -1173,6 +1222,7 @@ class KeyboardContainer(
             val active = when (item) {
                 ToolbarItem.TRANSLATE -> translating
                 ToolbarItem.CHECK -> checking
+                ToolbarItem.FIND -> shownFinding
                 ToolbarItem.NUMBER_PAD -> numberPad && open == Panel.NONE
                 else -> item.panel == open
             }
@@ -1187,6 +1237,10 @@ class KeyboardContainer(
                     // Opens the Check card above the toolbar with what is wrong in the text.
                     toolbarButton(iconFor(item), description, active) {
                         onAction(if (active) KeyAction.EndCheck else KeyAction.StartCheck)
+                    }
+                } else if (item == ToolbarItem.FIND) {
+                    toolbarButton(iconFor(item), description, active) {
+                        onAction(if (active) KeyAction.EndFind else KeyAction.StartFind)
                     }
                 } else if (item == ToolbarItem.NUMBER_PAD) {
                     // The number pad in any field; tap again (or its ABC key) for the letters.
@@ -1215,6 +1269,7 @@ class KeyboardContainer(
         ToolbarItem.EDIT -> KeyboardIcon.EDIT
         ToolbarItem.TRANSLATE -> KeyboardIcon.TRANSLATE
         ToolbarItem.CHECK -> KeyboardIcon.SPELLCHECK
+        ToolbarItem.FIND -> KeyboardIcon.SEARCH
         ToolbarItem.NUMBER_PAD -> KeyboardIcon.NUMBERS
     }
 
@@ -1258,7 +1313,7 @@ class KeyboardContainer(
 
     /** Toolbar swipes count while the tools show, or suggestions that don't scroll sideways. */
     private fun toolbarSwipeAllowed(): Boolean =
-        stripScroll.visibility != View.VISIBLE || stripRow.width <= stripScroll.width
+        inlineScroll.visibility != View.VISIBLE && (stripScroll.visibility != View.VISIBLE || stripRow.width <= stripScroll.width)
 
     /**
      * The top bar, with swipe shortcuts (by default left = Undo, right = Redo) that show what they

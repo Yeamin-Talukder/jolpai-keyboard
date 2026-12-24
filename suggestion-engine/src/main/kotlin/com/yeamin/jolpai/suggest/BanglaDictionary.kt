@@ -48,6 +48,12 @@ class BanglaDictionary private constructor(
         return whole
     }
 
+    /** Every word with a frequency; [inList]: also in the dictionary (else only seen in subtitles). */
+    internal fun forEachEveryday(each: (word: String, frequency: Int, inList: Boolean) -> Unit) {
+        for (i in 0 until words.size) if (weights[i] != 0.toByte()) each(words.wordAt(i), weights[i].toInt() and 0xFF, true)
+        for (i in 0 until otherWords.size) if (otherWeights[i] != 0.toByte()) each(otherWords.wordAt(i), otherWeights[i].toInt() and 0xFF, false)
+    }
+
     fun contains(word: String): Boolean {
         val i = words.lowerBound(word)
         return i < words.size && words.equalsAt(i, word)
