@@ -58,7 +58,7 @@ Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin
 
 [![Jolpai for Mac: .dmg, 11 MB](https://img.shields.io/badge/Download%20for%20Mac-.dmg%20·%2011%20MB-B5C94A?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg)
 
-macOS 12 or newer · Apple silicon and Intel · test release · [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [how to install](#-jolpai-for-mac)
+macOS 12 or newer · Apple silicon (M1 to M5) and Intel · test release · [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [how to install](#-jolpai-for-mac)
 
 ### 🪟 Jolpai for Windows 0.1.0
 
@@ -680,7 +680,7 @@ everything on your device, with an offline Bangla and English writing check, off
 full clipboard manager and 195 themes.
 
 **Is there a Bangla keyboard for Mac?**
-Yes. [Jolpai for Mac](#-jolpai-for-mac) is a free Bangla input method for macOS 12 or newer, on Apple silicon and Intel.
+Yes. [Jolpai for Mac](#-jolpai-for-mac) is a free Bangla input method for macOS 12 or newer, on Apple silicon (M1 to M5) and Intel. It is tested on M1 and M5.
 It types Unicode Bangla in every Mac app with **Avro phonetic** (`ami` → আমি), ranked by the same on-device Bangla AI
 as the Android keyboard, and a **Bijoy-style** layout. [Download the .dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.0/Jolpai-0.1.0.dmg) or read the [Mac page](https://yeamin-talukder.github.io/jolpai-keyboard/mac/).
 

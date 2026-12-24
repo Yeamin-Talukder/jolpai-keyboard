@@ -60,7 +60,7 @@ No password and no Terminal: Jolpai installs itself for your account.
 |---|---|
 | **Version** | 0.1.0 (test release) |
 | **Download** | 11 MB disk image; about 21 MB installed |
-| **Needs** | macOS 12 Monterey or newer, Apple silicon (M1 and later) or Intel |
+| **Needs** | macOS 12 Monterey or newer, Apple silicon (M1 to M5; tested on M1 and M5) or Intel |
 | **Keyboards** | Jolpai Avro (phonetic) and Jolpai Bijoy-style, both Unicode |
 | **AI** | Jolpai's own on-device Bangla next-word model ranks Avro's choices |
 | **Works in** | Every app: Notes, Pages, Word, browsers, chat and email |

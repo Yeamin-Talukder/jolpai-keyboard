@@ -7,8 +7,8 @@ How suggestions work: Jolpai combines its dictionary, on-device AI and the words
 ## Pages
 
 - [Jolpai Keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/): features, demo, download (Android 8.0+)
-- [Jolpai for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/): Bangla keyboard for macOS 12+, Avro phonetic and Bijoy-style, install guide
-- [Jolpai for Windows](https://yeamin-talukder.github.io/jolpai-keyboard/pc/): Bangla keyboard for Windows 10 and 11 (test release), Avro phonetic and Bijoy-style, install guide; Linux coming soon
+- [Jolpai for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/): Bangla keyboard for macOS 12+ on Apple silicon (M1 to M5, tested on M1 and M5) and Intel; Avro phonetic with AI suggestions that read the sentence, and Bijoy-style; install guide
+- [Jolpai for Windows](https://yeamin-talukder.github.io/jolpai-keyboard/pc/): Bangla keyboard for Windows 10 and 11 (test release); Avro phonetic with AI suggestions that read the sentence, and Bijoy-style; install guide; Linux coming soon
 - [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/): comparison guide
 - [Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/)
 - [About Jolpai Bangla Keyboard](https://yeamin-talukder.github.io/jolpai-keyboard/bangla-keyboard/)
