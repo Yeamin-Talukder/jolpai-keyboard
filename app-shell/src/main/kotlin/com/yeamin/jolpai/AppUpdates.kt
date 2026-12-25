@@ -38,6 +38,15 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.17.1", "25 Dec 2026",
+            listOf(
+                "10 new themes in place of older ones: Black ice, Clear ice, Terracotta, Plum dusk, Butter, Apricot, Cherry blush, Cobalt ink, Marina and Pine & cream",
+                "iPhone green redrawn: the iPhone dark look with a green Enter key",
+                "If you used a replaced theme, Jolpai moves you to the new one by itself",
+                "Clearer keys on dark and festival themes, a stronger Enter key on light ones, and easier-to-read corner symbols on dark glass",
+            ),
+        ),
+        ChangelogRelease(
             "0.17.0", "25 Dec 2026",
             listOf(
                 "Swipe typing in English, Banglish and Bangla: slide over a word's letters on the English or Avro keyboard (Typing & gestures → Swipe typing)",
