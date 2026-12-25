@@ -45,8 +45,8 @@ class CardColorsTest {
     }
 
     @Test fun `see-through white keys no longer make a white card under white text`() {
-        // The reported kind of failure: Glass and Nebula have translucent white keys and white text.
-        listOf(BuiltInThemes.GLASS, BuiltInThemes.NEBULA, BuiltInThemes.SUNSET, BuiltInThemes.CHAMELEON).forEach { t ->
+        // The reported kind of failure: Nebula and Twilight have translucent white keys and white text.
+        listOf(BuiltInThemes.TWILIGHT, BuiltInThemes.NEBULA, BuiltInThemes.AURORA, BuiltInThemes.CHAMELEON).forEach { t ->
             val old = t.key or (0xFF shl 24) // what the cards used to draw
             assertTrue("${t.name} was unreadable before", c(t.text, old) < 2.0)
             val cc = CardColors.of(t)

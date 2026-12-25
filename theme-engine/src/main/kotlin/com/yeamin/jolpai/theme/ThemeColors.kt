@@ -146,7 +146,14 @@ object ThemeColors {
         // Small hints on a key, however the panel under it looks.
         var step = 0
         fun hintLow(): Boolean = BACKDROPS.any { back ->
-            listOfNotNull(th.background, th.backgroundEnd).any { bg -> contrast(th.hint, over(th.key, over(bg, back))) < 3.0 }
+            listOfNotNull(th.background, th.backgroundEnd).any { bg ->
+                val panel = over(bg, back)
+                // Under the brightest glow too, and through the shine across the top of a glass key.
+                (listOf(panel) + th.glows.map { over(it.color, panel) }).any { p ->
+                    val key = over(th.key, p)
+                    contrast(th.hint, if (th.glass) over(GLASS_SHINE, key) else key) < 3.0
+                }
+            }
         }
         while (hintLow() && step < 12) {
             th = th.copy(hint = mix(th.hint, th.text or OPAQUE, 0.12f))
@@ -154,6 +161,9 @@ object ThemeColors {
         }
         return th
     }
+
+    /** About how much white the shine of a glass key adds where the small hints sit. */
+    private const val GLASS_SHINE = 0x33FFFFFF
     private const val OPAQUE = 0xFF shl 24
     private const val WHITE = -1
     private const val BLACK = OPAQUE

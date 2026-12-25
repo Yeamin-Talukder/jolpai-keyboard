@@ -1,5 +1,6 @@
 package com.yeamin.jolpai.core.settings
 
+import com.yeamin.jolpai.theme.BuiltInThemes
 import com.yeamin.jolpai.theme.KeyboardTheme
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -110,7 +111,7 @@ data class KeyboardSettings(
     val gifSearch: Boolean = true,
     /** Optional: the user's own GIPHY API key, used instead of the built-in KLIPY. Stored only on the device. */
     val giphyApiKey: String = "",
-    /** "system" (Material You, light/dark with the phone), a built-in id ("builtin:ocean") or "custom:<n>". Default: Olive night. */
+    /** "system" (Material You, light/dark with the phone), a built-in id ("builtin:marina") or "custom:<n>". Default: Olive night. */
     val themeId: String = KeyboardTheme.DEFAULT_ID,
     /** On festival days (Pohela Boishakh, 21 February, Eid, Ramadan, 26 March, 16 December) use that day's theme. */
     val festivalThemes: Boolean = true,
@@ -396,7 +397,7 @@ class KeyboardSettingsRepository @Inject constructor(
                 voiceLanguage = VoiceLanguage.fromStorageKey(p[VOICE_LANGUAGE]),
                 gifSearch = p[GIF_SEARCH] ?: true,
                 giphyApiKey = p[GIPHY_KEY].orEmpty(),
-                themeId = p[THEME_ID] ?: KeyboardTheme.DEFAULT_ID,
+                themeId = p[THEME_ID]?.let(BuiltInThemes::currentId) ?: KeyboardTheme.DEFAULT_ID,
                 festivalThemes = p[FESTIVAL_THEMES] ?: true,
                 skippedFestivals = p[SKIPPED_FESTIVALS] ?: emptySet(),
                 heightPortrait = (p[HEIGHT_PORTRAIT] ?: 100).coerceIn(70, 140),

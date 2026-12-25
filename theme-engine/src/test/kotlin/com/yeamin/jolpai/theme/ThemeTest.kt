@@ -10,13 +10,14 @@ class ThemeTest {
     @Test fun `built-in themes have unique ids and readable labels`() {
         val ids = BuiltInThemes.all.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
-        BuiltInThemes.all.forEach { t ->
-            // Key labels must stay readable on the key as actually seen (see-through keys over
-            // either end of a gradient): WCAG contrast of at least 3:1, the large-text level.
-            listOfNotNull(t.background, t.backgroundEnd).forEach { bg ->
-                val keySeen = over(t.key, bg)
-                val ratio = contrast(t.text, keySeen)
-                assertTrue("${t.name}: contrast %.2f".format(ratio), ratio >= 3.0)
+        (BuiltInThemes.all + BuiltInThemes.festivals).filter { it.live !is LiveStyle.AppColour }.forEach { t ->
+            // Letters and hints must read on the keys as actually seen: over both ends of a
+            // gradient and, for a see-through panel, over a white, black or grey app.
+            panels(t).forEach { panel ->
+                fun check(what: String, ratio: Double, min: Double) = assertTrue("${t.name}: $what %.2f".format(ratio), ratio >= min)
+                check("letters", contrast(t.text, over(t.key, panel)), 4.5)
+                check("other keys", contrast(t.text, over(t.functionKey, panel)), 4.5)
+                check("hints", contrast(t.hint, over(t.key, panel)), 3.0)
             }
         }
         assertEquals(BuiltInThemes.DARK, BuiltInThemes.byId("builtin:dark"))
@@ -36,10 +37,26 @@ class ThemeTest {
     }
 
     @Test fun `enter and caps lock icons are readable on the accent colour`() {
-        BuiltInThemes.all.forEach { t ->
+        (BuiltInThemes.all + BuiltInThemes.festivals).forEach { t ->
             val ratio = contrast(t.onAccent, t.accent)
-            assertTrue("${t.name}: accent contrast %.2f".format(ratio), ratio >= 3.0)
+            assertTrue("${t.name}: accent contrast %.2f".format(ratio), ratio >= 4.5)
         }
+    }
+
+    @Test fun `a replaced theme leads to the one that took its place`() {
+        val old = listOf("slate", "ocean", "forest", "mango", "sunset", "glass", "lemonade", "tangerine", "bubblegum", "fx-glass-sheen").map { "builtin:$it" }
+        old.forEach { id ->
+            assertTrue("$id is gone", BuiltInThemes.all.none { it.id == id })
+            assertTrue("$id has a successor", BuiltInThemes.all.any { it.id == BuiltInThemes.currentId(id) })
+            assertEquals(BuiltInThemes.currentId(id), BuiltInThemes.byId(id)?.id)
+        }
+        // Everything else, custom themes and "system" included, keeps its id.
+        (BuiltInThemes.all.map { it.id } + listOf(KeyboardTheme.SYSTEM_ID, "custom:3")).forEach { assertEquals(it, BuiltInThemes.currentId(it)) }
+    }
+
+    /** What the panel can look like: both ends of its gradient, over any app if it is see-through. */
+    private fun panels(t: KeyboardTheme): List<Int> = listOfNotNull(t.background, t.backgroundEnd).flatMap { bg ->
+        listOf(0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0xFF808080.toInt()).map { over(bg, it) }
     }
 
     @Test fun `key preview and long-press menu are readable`() {
@@ -58,7 +75,7 @@ class ThemeTest {
     private fun contrast(a: Int, b: Int) = ThemeColors.contrast(a, b)
 
     @Test fun `json round trip`() {
-        val t = BuiltInThemes.SUNSET.copy(id = "custom:7", name = "Mine", labelScale = 1.2f, boldLabels = true)
+        val t = BuiltInThemes.PLUM_DUSK.copy(id = "custom:7", name = "Mine", labelScale = 1.2f, boldLabels = true)
         val back = ThemeCodec.decode(ThemeCodec.encode(t), "custom:9")
         assertEquals(t.copy(id = "custom:9"), back)
     }

@@ -630,7 +630,7 @@ private val ThemeType.galleryNote: String?
         "Classic dark" -> tr("Warm and deep darks", "উষ্ণ ও গভীর গাঢ় রং")
         "Jewel tones" -> tr("Rich, bright darks", "ঝলমলে গাঢ় রং")
         "Light & pastel" -> tr("Soft light colours, easy on the eyes", "চোখে আরামের নরম, হালকা রং")
-        "Bright & colourful" -> tr("Bright light colours", "ঝলমলে হালকা রং")
+        "Bright & colourful" -> tr("Lively light colours, or a calm one with a bold Enter", "প্রাণবন্ত হালকা রং, বা শান্ত রঙে উজ্জ্বল এন্টার")
         "Gradient & glass" -> tr("Colour blends, see-through and glowing keys", "রঙের মিশেল, স্বচ্ছ ও জ্বলজ্বলে কী")
         "Glow" -> tr("Soft lights behind see-through keys", "স্বচ্ছ কী-এর পেছনে নরম আলো")
         "Spotlight" -> tr("Near-black, lit from one edge like a stage", "প্রায় কালো, মঞ্চের মতো এক পাশ থেকে আলো")

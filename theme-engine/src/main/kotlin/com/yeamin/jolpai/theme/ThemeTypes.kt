@@ -34,7 +34,7 @@ object ThemeTypes {
     val all: List<ThemeType> = listOf(
         ThemeType(
             "Essentials", ThemeFamily.BASICS, "Plain, wallpaper-coloured and high-contrast",
-            listOf(b.LIGHT, b.DARK, b.AMOLED, b.MATERIAL_YOU_LIGHT, b.MATERIAL_YOU_DARK, b.MINIMAL, b.SLATE, b.HIGH_CONTRAST),
+            listOf(b.LIGHT, b.DARK, b.AMOLED, b.MATERIAL_YOU_LIGHT, b.MATERIAL_YOU_DARK, b.MINIMAL, b.COBALT_INK, b.HIGH_CONTRAST),
         ),
         ThemeType(
             "Tinted dark", ThemeFamily.CHAMELEON, "Dark glows, washes and glass in the app's colour",
@@ -66,11 +66,11 @@ object ThemeTypes {
         ),
         ThemeType(
             "Classic dark", ThemeFamily.DARK, "Warm and deep darks",
-            listOf(b.GRAPHITE, b.LILAC_DUSK, b.BERRY, b.DUSK_ROSE, b.DEEP_SEA, b.MIDNIGHT, b.MOCHA, b.EMBER, b.MOSS, b.FROST, b.OCEAN, b.FOREST),
+            listOf(b.GRAPHITE, b.LILAC_DUSK, b.BERRY, b.DUSK_ROSE, b.DEEP_SEA, b.MIDNIGHT, b.MOCHA, b.EMBER, b.MOSS, b.FROST, b.MARINA, b.PINE_CREAM),
         ),
         ThemeType(
             "Jewel tones", ThemeFamily.DARK, "Rich, saturated darks",
-            listOf(b.GRAPE, b.EMERALD, b.SAPPHIRE, b.RUBY, b.TEAL, b.LIME, b.MANGO),
+            listOf(b.GRAPE, b.EMERALD, b.SAPPHIRE, b.RUBY, b.TEAL, b.LIME, b.TERRACOTTA),
         ),
         ThemeType(
             "Light & pastel", ThemeFamily.LIGHT, "Soft, low-glare light colours",
@@ -80,12 +80,12 @@ object ThemeTypes {
             ),
         ),
         ThemeType(
-            "Bright & colourful", ThemeFamily.LIGHT, "Saturated light colours",
-            listOf(b.TANGERINE, b.LEMONADE, b.BUBBLEGUM, b.AZURE, b.CANDY),
+            "Bright & colourful", ThemeFamily.LIGHT, "Lively light colours, or a calm one with a single bold key",
+            listOf(b.APRICOT, b.BUTTER, b.CHERRY_BLUSH, b.AZURE, b.CANDY),
         ),
         ThemeType(
             "Gradient & glass", ThemeFamily.AMBIENT, "Colour gradients, see-through and glowing keys",
-            listOf(b.TWILIGHT, b.COSMIC, b.AURORA, b.SUNSET, b.GLASS, b.NEON),
+            listOf(b.TWILIGHT, b.COSMIC, b.AURORA, b.PLUM_DUSK, b.CLEAR_ICE, b.NEON),
         ),
         ThemeType(
             "Glow", ThemeFamily.AMBIENT, "Soft lights behind lightly see-through keys",
@@ -105,7 +105,7 @@ object ThemeTypes {
         ThemeType(
             "Key glow effects", ThemeFamily.DYNAMIC,
             "The key you press lights up, ripples, glints or bounces, quickly and softly, never covering the next key. Try them on the keyboard above",
-            listOf(b.NEON_HALO, b.BACKLIT, b.TEAL_INK, b.BOUNCE, b.GLASS_SHEEN, b.RAINDROP, b.NEON_LINE),
+            listOf(b.NEON_HALO, b.BACKLIT, b.TEAL_INK, b.BOUNCE, b.BLACK_ICE, b.RAINDROP, b.NEON_LINE),
         ),
         ThemeType(
             "Bouncy dark", ThemeFamily.DYNAMIC,
