@@ -29,7 +29,7 @@ with suggestions that read your sentence, on Windows 10 and 11.
 [![Downloads](https://img.shields.io/github/downloads/Yeamin-Talukder/jolpai-keyboard/total?label=downloads&color=6E8A2C&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases)
 [![Views](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard.svg?label=views&color=6E8A2C)](https://hits.sh/github.com/Yeamin-Talukder/jolpai-keyboard/)
 [![Stars](https://img.shields.io/github/stars/Yeamin-Talukder/jolpai-keyboard?style=flat&color=B5C94A&logo=github)](https://github.com/Yeamin-Talukder/jolpai-keyboard/stargazers)
-[![Version](https://img.shields.io/badge/version-0.16.12-B5C94A)](docs/ROADMAP.md)
+[![Version](https://img.shields.io/badge/version-0.17.0-B5C94A)](docs/ROADMAP.md)
 [![License: Apache-2.0](https://img.shields.io/github/license/Yeamin-Talukder/jolpai-keyboard?color=4E6120)](LICENSE)
 <br>
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)](#requirements)
@@ -44,17 +44,17 @@ with suggestions that read your sentence, on Windows 10 and 11.
 
 **[🌐 Website](https://yeamin-talukder.github.io/jolpai-keyboard/)** · [What's new](#-whats-new-in-0160) · [Mac](#-jolpai-for-mac) · [Windows](#-jolpai-for-windows) · [Linux](#-jolpai-for-linux) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
 
-### ⬇️ Download Jolpai 0.16.12 (ডাউনলোড)
+### ⬇️ Download Jolpai 0.17.0 (ডাউনলোড)
 
-[![Most Android phones: arm64-v8a, 33 MB](https://img.shields.io/badge/Most%20Android%20phones-arm64--v8a%20·%2033%20MB-6E8A2C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/jolpai-keyboard-0.16.12-arm64-v8a.apk)
-[![Older or budget phones: armeabi-v7a, 32 MB](https://img.shields.io/badge/Older%20%2F%20budget%20phones-armeabi--v7a%20·%2032%20MB-4E6120?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/jolpai-keyboard-0.16.12-armeabi-v7a.apk)
+[![Most Android phones: arm64-v8a, 33 MB](https://img.shields.io/badge/Most%20Android%20phones-arm64--v8a%20·%2033%20MB-6E8A2C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.17.0/jolpai-keyboard-0.17.0-arm64-v8a.apk)
+[![Older or budget phones: armeabi-v7a, 32 MB](https://img.shields.io/badge/Older%20%2F%20budget%20phones-armeabi--v7a%20·%2032%20MB-4E6120?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.17.0/jolpai-keyboard-0.17.0-armeabi-v7a.apk)
 <br>
-[![Chromebooks, emulators, Intel 64-bit: x86_64, 33 MB](https://img.shields.io/badge/Chromebook%20%2F%20emulator-x86__64%20·%2033%20MB-55701F?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/jolpai-keyboard-0.16.12-x86_64.apk)
-[![Old Intel 32-bit tablets: x86, 33 MB](https://img.shields.io/badge/Old%20Intel%2032--bit-x86%20·%2033%20MB-3B4F10?style=for-the-badge&logo=intel&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/jolpai-keyboard-0.16.12-x86.apk)
+[![Chromebooks, emulators, Intel 64-bit: x86_64, 33 MB](https://img.shields.io/badge/Chromebook%20%2F%20emulator-x86__64%20·%2033%20MB-55701F?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.17.0/jolpai-keyboard-0.17.0-x86_64.apk)
+[![Old Intel 32-bit tablets: x86, 33 MB](https://img.shields.io/badge/Old%20Intel%2032--bit-x86%20·%2033%20MB-3B4F10?style=for-the-badge&logo=intel&logoColor=white)](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.17.0/jolpai-keyboard-0.17.0-x86.apk)
 
 **Not sure which one?** Almost every phone from 2017 onwards (Samsung, Xiaomi, Realme, vivo, OPPO, Pixel…) needs
 **arm64-v8a**. If Android says *"App not installed"* or *"not compatible"*, use **armeabi-v7a** instead.
-Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.16.12/SHA256SUMS.txt) · [how to install](#-download--install)
+Android 8.0 or newer · free, no ads · [all versions](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases) · [checksums](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/v0.17.0/SHA256SUMS.txt) · [how to install](#-download--install)
 
 ### 💻 Jolpai for Mac 0.1.1
 
@@ -86,7 +86,7 @@ Ubuntu 22.04, Debian 12, Fedora or newer · IBus and Fcitx5 · [ARM .deb](https:
 
 | Platform | Status | Keyboards | On-device AI | Get it |
 |---|---|---|---|---|
-| 🤖 **Android** 8.0+ | ✅ Available (0.16.12) | Avro, National (জাতীয়), প্রভাত, English, Banglish | বাংলা, Banglish, English | [APK](#-download--install) |
+| 🤖 **Android** 8.0+ | ✅ Available (0.17.0) | Avro, National (জাতীয়), প্রভাত, English, Banglish | বাংলা, Banglish, English | [APK](#-download--install) |
 | 🍎 **macOS** 12+ | 🆕 Test release (0.1.1) | Avro, Bijoy-style | বাংলা | [.dmg](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/mac-v0.1.1/Jolpai-0.1.1.dmg) |
 | 🪟 **Windows** 10 / 11 (PC, laptop) | 🆕 Test release (0.1.1) | Avro, Bijoy-style | বাংলা | [.exe](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/windows-v0.1.1/Jolpai-0.1.1-Setup.exe) |
 | 🐧 **Linux** (Ubuntu, Debian, Fedora) | 🆕 Test release (0.1.0) | Avro, Bijoy-style | বাংলা | [.deb](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai_0.1.0_amd64.deb) · [.rpm](https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/download/linux-v0.1.0/jolpai-0.1.0-1.x86_64.rpm) · [ARM](#-jolpai-for-linux) |
@@ -317,6 +317,7 @@ Many Bangla words are typed with the same letters in Avro. Jolpai reads your sen
 - **Learns your phrases**: which word you type after one word and after two words, and old habits fade (half the weight every 30 days unused), so new ones take over.
 - **Personal dictionary**: add words so they are never "corrected".
 - **Emoji suggestions** for the word you type, in English and Bangla. The models also pick emoji by meaning, in English ("so tired" → 😴, "my dog is sick" → 🐶), Bangla (আমি খুব নিরাশ → 😔) and Banglish ("ami haspatale" → 🏥).
+- **Swipe typing** in English, Banglish and Bangla: slide over a word's letters on the English or Avro keyboard (on Avro, `valobashi` → ভালোবাসি).
 - **Phrases:** when the model is sure, a short phrase follows the next words, in Bangla and English ("please let" → "me know").
 - **Predictive touch**: likely next keys get a slightly larger tap area (invisible), and it learns where you tap.
 - **Bangla word frequencies**: common Bangla words come first in completions, Avro candidates and spelling fixes (মানষ → মানুষ).
@@ -347,6 +348,8 @@ Many Bangla words are typed with the same letters in Avro. Jolpai reads your sen
 - **Clipboard history** (text and images), with pins, folders and **automatic categories** (links, emails, OTP codes, phone numbers, addresses, code).
 - **Snippets / text expansion**: type `@addr` + space to insert your address. Snippets can hold `{date}`, `{bangla_date}`, `{day}`, `{time}`, `{clipboard}` and `{cursor}`; ready-made packs of everyday messages and Islamic greetings (`@salam` → আসসালামু আলাইকুম).
 - **Editing panel**: select, cut/copy/paste, arrow keys, word delete, undo/redo, date & time, and **বাংলা তারিখ** (today's Bangla calendar date, e.g. ২৩ কার্তিক ১৪৩৩).
+- **Find and replace** in your own text, with Undo.
+- **Smart actions**: select a phone number, link or email address to call, open or write to it; a code or number in a copied message gets its own paste button; `15000 tk` offers পনেরো হাজার টাকা.
 - **Text styles**: 𝐁𝐨𝐥𝐝, 𝐼𝑡𝑎𝑙𝑖𝑐, 𝓢𝓬𝓻𝓲𝓹𝓽, 𝔊𝔬𝔱𝔥𝔦𝔠, 𝕆𝕦𝕥𝕝𝕚𝕟𝕖, 𝙼𝚘𝚗𝚘, Ⓒⓘⓡⓒⓛⓔ, Sᴍᴀʟʟ ᴄᴀᴘs, S̶t̶r̶i̶k̶e̶ and more for Facebook, WhatsApp and bios: restyle a selection, or type in a style.
 - **Learn gestures:** a card at the top of the app's home page opens animated lessons and a practice pad for every gesture.
 - **Language button gestures:** swipe for the next or previous layout, hold and slide to pick one, double-tap to jump back.
@@ -434,7 +437,7 @@ Many Bangla words are typed with the same letters in Avro. Jolpai reads your sen
 
 ## 📥 Download & install
 
-> **Current version: v0.16.12.** All seven development phases are built and 650+ unit tests pass. The app runs
+> **Current version: v0.17.0.** All seven development phases are built and 650+ unit tests pass. The app runs
 > daily on a Pixel 7 Pro (Android 17); testing on more phones is ongoing. See the [roadmap](docs/ROADMAP.md)
 > for exactly what works and what is pending.
 
