@@ -43,7 +43,7 @@
    "description": "Free AI Bangla keyboard for Ubuntu, Debian and Fedora. Avro phonetic that reads your sentence, plus Bijoy-style Unicode. For IBus and Fcitx5. Works offline.",
    "inLanguage": "en",
    "datePublished": "2026-12-24",
-   "dateModified": "2026-12-24",
+   "dateModified": "2026-12-25",
    "about": [
     {
      "@id": "https://yeamin-talukder.github.io/jolpai-keyboard/linux/#app"
@@ -244,6 +244,7 @@
   header nav a { color: var(--muted); text-decoration: none; transition: color .2s; }
   header nav a:hover { color: var(--text); }
   header nav .btn { color: #18200b; }
+  @media (max-width: 980px) { header nav .hide-md { display: none; } header nav { gap: 14px; } }
 
   /* Jolpai's mark, as on the home page: pops in, and lives while hovered */
   .jl { display: block; flex: none; overflow: visible; }
@@ -791,10 +792,11 @@
   <div class="wrap">
     <a class="brand" href="../" title="Jolpai Keyboard home"><svg class="jl jl-in" viewBox="-6.857 -7.429 45.714 45.714" aria-hidden="true"><rect class="jl-tile" x="-6.857" y="-7.429" width="45.714" height="45.714" rx="10.714"/><g class="jl-mark"><path fill-rule="evenodd" d="M7.2 9H24.8A5.2 5.2 0 0 1 30 14.2V23.8A5.2 5.2 0 0 1 24.8 29H7.2A5.2 5.2 0 0 1 2 23.8V14.2A5.2 5.2 0 0 1 7.2 9ZM6.2 12.6H7.4A1 1 0 0 1 8.4 13.6V14.8A1 1 0 0 1 7.4 15.8H6.2A1 1 0 0 1 5.2 14.8V13.6A1 1 0 0 1 6.2 12.6ZM10.8 12.6H12A1 1 0 0 1 13 13.6V14.8A1 1 0 0 1 12 15.8H10.8A1 1 0 0 1 9.8 14.8V13.6A1 1 0 0 1 10.8 12.6ZM15.4 12.6H16.6A1 1 0 0 1 17.6 13.6V14.8A1 1 0 0 1 16.6 15.8H15.4A1 1 0 0 1 14.4 14.8V13.6A1 1 0 0 1 15.4 12.6ZM20 12.6H21.2A1 1 0 0 1 22.2 13.6V14.8A1 1 0 0 1 21.2 15.8H20A1 1 0 0 1 19 14.8V13.6A1 1 0 0 1 20 12.6ZM24.6 12.6H25.8A1 1 0 0 1 26.8 13.6V14.8A1 1 0 0 1 25.8 15.8H24.6A1 1 0 0 1 23.6 14.8V13.6A1 1 0 0 1 24.6 12.6ZM6.2 17.4H7.4A1 1 0 0 1 8.4 18.4V19.6A1 1 0 0 1 7.4 20.6H6.2A1 1 0 0 1 5.2 19.6V18.4A1 1 0 0 1 6.2 17.4ZM10.8 17.4H12A1 1 0 0 1 13 18.4V19.6A1 1 0 0 1 12 20.6H10.8A1 1 0 0 1 9.8 19.6V18.4A1 1 0 0 1 10.8 17.4ZM20 17.4H21.2A1 1 0 0 1 22.2 18.4V19.6A1 1 0 0 1 21.2 20.6H20A1 1 0 0 1 19 19.6V18.4A1 1 0 0 1 20 17.4ZM24.6 17.4H25.8A1 1 0 0 1 26.8 18.4V19.6A1 1 0 0 1 25.8 20.6H24.6A1 1 0 0 1 23.6 19.6V18.4A1 1 0 0 1 24.6 17.4ZM10.6 22.2H21.4A1 1 0 0 1 22.4 23.2V24.2A1 1 0 0 1 21.4 25.2H10.6A1 1 0 0 1 9.6 24.2V23.2A1 1 0 0 1 10.6 22.2ZM13.6 19A2.4 2.4 0 1 0 18.4 19A2.4 2.4 0 1 0 13.6 19Z"/><rect class="jl-tap" style="--k:7" x="5.7" y="13.1" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:0" x="10.3" y="13.1" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:9" x="14.9" y="13.1" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:2" x="19.5" y="13.1" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:5" x="24.1" y="13.1" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:4" x="5.7" y="17.9" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:6" x="10.3" y="17.9" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:1" x="19.5" y="17.9" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:8" x="24.1" y="17.9" width="2.2" height="2.2" rx=".6"/><rect class="jl-tap" style="--k:3" x="10.1" y="22.7" width="11.8" height="2" rx=".6"/><path class="jl-olive" d="M14.7 19A1.3 1.6 0 1 0 17.3 19A1.3 1.6 0 1 0 14.7 19Z"/><path class="jl-leaf" d="M21.4 9.8C21.2 5 24.6 2 29.6 1.9C29.7 6.7 26.4 9.8 21.4 9.8Z"/></g></svg><span>Jolpai <small>for Linux</small></span></a>
     <nav aria-label="Main">
-      <a class="hide-sm" href="#ai">AI</a>
-      <a class="hide-sm" href="#keyboards">Keyboards</a>
-      <a class="hide-sm" href="#install">Install</a>
-      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="hide-sm hide-md" href="#ai">AI</a>
+      <a class="hide-sm hide-md" href="#keyboards">Keyboards</a>
+      <a class="hide-sm hide-md" href="#install">Install</a>
+      <a class="hide-sm hide-md" href="#faq">FAQ</a>
+      <a class="hide-sm" href="../features/">Features</a>
       <a class="hide-sm" href="../">Android</a>
       <a class="hide-sm" href="../mac/">Mac</a>
       <a class="hide-sm" href="../pc/">Windows</a>
@@ -1035,6 +1037,7 @@
         <tr><th scope="row">Needs</th><td>Ubuntu 22.04, Debian 12, Fedora or newer, with IBus or Fcitx5; 64-bit Intel, AMD or ARM</td></tr>
         <tr><th scope="row">Keyboards</th><td>Jolpai Avro (phonetic) and Jolpai Bijoy-style, both Unicode</td></tr>
         <tr><th scope="row">AI</th><td>Dictionary, on-device Bangla AI and your own typing rank Avro's choices</td></tr>
+        <tr><th scope="row">Compared with Android</th><td><a href="../features/#compare">See which features are on each system</a></td></tr>
         <tr><th scope="row">Price and licence</th><td>Free, open source, Apache License 2.0</td></tr>
         <tr><th scope="row">SHA-256</th><td>In the <a class="js-notes" href="https://github.com/Yeamin-Talukder/jolpai-keyboard/releases/tag/linux-v0.1.0">release notes</a>, for each package</td></tr>
       </table>
@@ -1099,7 +1102,7 @@
         <a class="btn btn-primary" href="#install"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Linux</a>
         <a class="btn btn-ghost" href="https://github.com/Yeamin-Talukder/jolpai-keyboard"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>View on GitHub</a>
       </div>
-      <p class="small reveal">Also: <a href="../">Jolpai Keyboard for Android</a> · <a href="../mac/">Jolpai for Mac</a> · <a href="../pc/">Jolpai for Windows</a> · <a href="https://yeamin-talukder.github.io/jolpai-typing/" target="_blank" rel="noopener">Jolpai Typing (practise Bangla touch typing)</a></p>
+      <p class="small reveal">Also: <a href="../features/">All Jolpai features</a> · <a href="../">Jolpai Keyboard for Android</a> · <a href="../mac/">Jolpai for Mac</a> · <a href="../pc/">Jolpai for Windows</a> · <a href="https://yeamin-talukder.github.io/jolpai-typing/" target="_blank" rel="noopener">Jolpai Typing (practise Bangla touch typing)</a></p>
     </div>
   </section>
 </main>
@@ -1107,7 +1110,11 @@
 <footer>
   <div class="wrap">
     © 2026 <a href="https://github.com/Yeamin-Talukder">Md Yeamin Talukder</a> · Apache License 2.0 · Made in Bangladesh 🇧🇩 ·
-    <a href="../privacy.html">Privacy policy</a> · <a href="https://github.com/Yeamin-Talukder/jolpai-keyboard/releases">Releases</a>
+    <a href="../privacy.html">Privacy policy</a> · <a href="https://github.com/Yeamin-Talukder/jolpai-keyboard/releases">Releases</a> ·<br>
+    <a href="../features/">All features</a> ·
+    <a href="../bangla-keyboard/">Bangla keyboard for Android</a> ·
+    <a href="../mac/">Bangla keyboard for Mac</a> ·
+    <a href="../pc/">Bangla keyboard for Windows</a>
   </div>
 </footer>
 

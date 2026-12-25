@@ -79,7 +79,7 @@ Ubuntu 22.04, Debian 12, Fedora or newer · IBus and Fcitx5 · [ARM .deb](https:
 
 ---
 
-**Guides:** [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Bangla keyboard for Windows PC](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [Bangla keyboard for Linux](https://yeamin-talukder.github.io/jolpai-keyboard/linux/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
+**Guides:** [All features](https://yeamin-talukder.github.io/jolpai-keyboard/features/) · [Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/bangla-keyboard/) · [Best Bangla keyboard for Android](https://yeamin-talukder.github.io/jolpai-keyboard/best-bangla-keyboard/) · [A modern Ridmik Keyboard alternative](https://yeamin-talukder.github.io/jolpai-keyboard/ridmik-keyboard-alternative/) · [Bangla keyboard for Mac](https://yeamin-talukder.github.io/jolpai-keyboard/mac/) · [Bangla keyboard for Windows PC](https://yeamin-talukder.github.io/jolpai-keyboard/pc/) · [Bangla keyboard for Linux](https://yeamin-talukder.github.io/jolpai-keyboard/linux/) · [Website](https://yeamin-talukder.github.io/jolpai-keyboard/)
 · Learn touch typing: [Jolpai Typing](https://yeamin-talukder.github.io/jolpai-typing/) (Bijoy lessons, Bangla typing test, English practice)
 
 ### Where Jolpai runs
