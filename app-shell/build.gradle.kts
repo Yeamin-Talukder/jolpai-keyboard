@@ -23,8 +23,8 @@ android {
         applicationId = "com.yeamin.jolpai"
         minSdk = 26
         targetSdk = 37
-        versionCode = 28
-        versionName = "0.16.12"
+        versionCode = 29
+        versionName = "0.17.0"
     }
 
     signingConfigs {

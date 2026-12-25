@@ -38,6 +38,22 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.17.0", "25 Dec 2026",
+            listOf(
+                "Swipe typing in English, Banglish and Bangla: slide over a word's letters on the English or Avro keyboard (Typing & gestures → Swipe typing)",
+                "Short phrases in the suggestion bar when Jolpai is sure what comes next, in Bangla and English",
+                "Emoji that fit the meaning in Bangla and Banglish too, worked out on your phone",
+                "Find and replace in your own text, with Undo: in the editing tools, or added to the top bar",
+                "Select a phone number, link or email address to call, message, open or write to it",
+                "A code, phone number, link or email address in a message you copied gets its own paste button",
+                "Amounts in words: 15000 tk offers পনেরো হাজার টাকা",
+                "Hold an emoji to send it as a sticker; swipe left and right between emoji categories",
+                "Your password manager's suggestions above the keys (Android 11 or newer)",
+                "Each app opens with the layout you last used there (Languages & layouts → Remember for each app)",
+                "Hold X, C or V with nothing selected to cut, copy or paste over the whole text; with text selected, Shift changes its case and brackets or quotes wrap it",
+            ),
+        ),
+        ChangelogRelease(
             "0.16.12", "21 Dec 2026",
             listOf(
                 "The same look on every phone: keys, panels and settings follow the screen's width, so narrow phones no longer get tall, thin keys",
