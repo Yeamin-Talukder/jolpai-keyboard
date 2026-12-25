@@ -571,7 +571,7 @@
     .hero .demo { margin-top: 28px; }
   }
 
-  /* Static keyboards: the three layouts and the theme gallery (same keys and icons as the demo) */
+  /* Static keyboards: the four layouts (same keys and icons as the demo) */
   .kbtheme { --kb-bg: #1b1e16; --kb-key: #2b3024; --kb-press: #3e4534; --kb-fn: #23271d; --kb-text: #eef0e4; --kb-hint: #a5ad8e; --kb-accent: #b5c94a; --kb-on-accent: #1f2608; }
   .layouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 26px; max-width: 900px; margin: 0 auto; }
   .lay h3 { margin: 14px 0 2px; text-align: center; font-size: 19px; color: var(--text); }
@@ -581,19 +581,9 @@
   .mfield { margin: 6px 12px 8px; border: 1.5px solid var(--kb-accent); border-radius: 14px; padding: 9px 12px; font-size: 17px; min-height: 46px; color: var(--kb-text); background: rgba(0,0,0,.18); white-space: pre-wrap; }
   .mfield .comp { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--kb-accent); }
   .mini .key { font-size: 17px; }
-  .themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }
-  .tcard { text-align: center; color: var(--muted); font-size: 15px; }
-  .tmini { border-radius: 16px; padding: 7px 4px; background: var(--kb-bg); display: grid; gap: 5px; margin-bottom: 8px; }
-  .tmini .krow { gap: 3px; padding: 0 1px; }
-  .tmini .krow.mid { padding: 0 8px; }
-  .tmini .key { height: 28px; font-size: 12.5px; border-radius: var(--kb-r); background: var(--kb-key); color: var(--kb-text); box-shadow: inset 0 0 0 1px var(--kb-border); }
-  .tmini .key.fn { background: var(--kb-fn); font-size: 10.5px; }
-  .tmini .key.enter { background: var(--kb-accent); color: var(--kb-on-accent); }
   @media (max-width: 980px) {
     .layouts { grid-template-columns: minmax(0, 1fr); max-width: 420px; margin: 0 auto; }
-    .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 720px) { .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* Sections */
   section { padding: 76px 0; }
@@ -1015,16 +1005,14 @@
     .steps li { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 14px; padding: 16px 16px 18px; }
     .steps li::before { grid-row: span 2; margin: 0; }
 
-    /* Swipeable rows: the three layouts and the theme gallery */
-    .layouts, .themes {
+    /* Swipeable row: the layouts */
+    .layouts {
       display: grid; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
       margin: 0 -20px; padding: 2px 20px 10px; scroll-padding: 0 20px; scrollbar-width: none; max-width: none;
     }
-    .layouts::-webkit-scrollbar, .themes::-webkit-scrollbar { display: none; }
+    .layouts::-webkit-scrollbar { display: none; }
     .layouts { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 88%; gap: 14px; }
     .lay { scroll-snap-align: start; }
-    .themes { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: auto auto; grid-auto-columns: 46%; gap: 16px 12px; }
-    .tcard { scroll-snap-align: start; }
     .swipe { display: block; text-align: center; color: var(--dim); font-size: 14px; margin: 6px 0 0; }
 
     /* Demo: one scrolling row of tabs, a slightly shorter phone */
@@ -1542,6 +1530,99 @@
   @media (max-width: 980px) { .hero { padding: 36px 0 32px; } }
   @media (max-width: 720px) { .hero { padding: 24px 0 28px; } }
 
+  /*ts*/
+  /* Theme showcase (theme-show.js) */
+  .ts-sec { overflow: hidden; }
+  .ts { --ts-accent: #b5c94a; position: relative; display: grid; grid-template-columns: 218px minmax(0, 432px) minmax(0, 1fr); gap: 0 44px; align-items: start; }
+  .ts-tabs { display: grid; gap: 2px; position: relative; }
+  .ts-tabs button { font: inherit; text-align: left; color: var(--muted); background: none; border: 0; border-radius: 14px; padding: 9px 16px 10px; cursor: pointer; transition: background .25s, color .25s; }
+  .ts-tabs b { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .ts-tabs span { display: block; font-size: 14px; color: var(--dim); line-height: 1.35; }
+  .ts-tabs button:hover { color: var(--text); background: rgba(255,255,255,.03); }
+  .ts-tabs button[aria-pressed="true"] { color: var(--text); background: var(--card-2); }
+  .ts-tabs button[aria-pressed="true"] span { color: var(--muted); }
+  .ts-stage { position: relative; }
+  .ts-stage::before { content: ""; position: absolute; inset: 12% -45% -12%; background: radial-gradient(closest-side, var(--ts-accent), transparent); opacity: .17; pointer-events: none; transition: opacity .6s; }
+  .ts-phone { --kbh: 260px; --blur: 0px; position: relative; height: calc(var(--kbh) + 250px); border-radius: 34px; overflow: hidden; isolation: isolate; background: #0f1116; box-shadow: 0 0 0 1px var(--line-2), 0 0 0 8px #050604, 0 0 0 9px var(--line-2), 0 50px 90px -40px #000; }
+  .ts-phone[data-dark="0"] { background: #fff; }
+  .ts-phone canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; aspect-ratio: 412 / 256; display: block; touch-action: pan-y; cursor: pointer; -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); -webkit-user-select: none; user-select: none; }
+  .ts-chat, .ts-sky, .ts-fest { position: absolute; inset: 0; }
+  .ts-roll { position: absolute; left: 0; right: 0; top: 0; padding: 22px 16px; display: flex; flex-direction: column; gap: 9px; align-items: flex-start; }
+  .ts-roll i { font-style: normal; font-size: 16px; line-height: 1.4; padding: 7px 14px; border-radius: 18px 18px 18px 5px; background: #22262f; color: #eef0f4; }
+  .ts-roll .out { align-self: flex-end; border-radius: 18px 18px 5px 18px; background: #35506e; }
+  .ts-phone[data-dark="0"] .ts-roll i { background: #eceef2; color: #1b1d21; }
+  .ts-phone[data-dark="0"] .ts-roll .out { background: #d3e5fb; }
+  .ts-roll .pic { width: 62%; height: 150px; padding: 0; display: none; }
+  .ts-phone[data-fam="glass"] .ts-roll .pic { display: block; }
+  .ts-phone .ts-roll .p1 { background: radial-gradient(circle at 74% 28%, #fff3b8 0 9%, transparent 10%), linear-gradient(#ff9a5a, #e8507a 55%, #51307a 56%) !important; }
+  .ts-phone .ts-roll .p2 { background: radial-gradient(circle at 30% 110%, #0b7a4b 0 45%, transparent 46%), radial-gradient(circle at 80% 120%, #12a05e 0 48%, transparent 49%), linear-gradient(#58b7f0, #c9ecff) !important; }
+  .ts-phone .ts-roll .p3 { background: radial-gradient(circle at 25% 40%, #ffd23f 0 16%, transparent 17%), radial-gradient(circle at 60% 60%, #ff5d73 0 20%, transparent 21%), radial-gradient(circle at 86% 26%, #37c5b0 0 13%, transparent 14%), #3c2a78 !important; }
+  .ts-phone .ts-roll .p4 { background: linear-gradient(115deg, #006a4e 0 100%) !important; background: radial-gradient(circle at 46% 50%, #f42a41 0 26%, transparent 27%), #006a4e !important; }
+  .ts-phone[data-fam="glass"].on:not(.paused) .ts-roll { animation: ts-roll 17s ease-in-out infinite alternate; }
+  @keyframes ts-roll { to { transform: translateY(-46%); } }
+  .ts-phone:not([data-fam="glass"]) .ts-chat { bottom: calc(var(--kbh) + 70px); overflow: hidden; }
+  .ts-phone:not([data-fam="glass"]) .ts-roll { top: auto; bottom: 0; padding-bottom: 6px; }
+  .ts-phone:not([data-fam="glass"]) .ts-roll i:nth-child(n + 6) { display: none; }
+  .ts-sky, .ts-fest { opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .ts-phone[data-fam="time"] .ts-sky, .ts-phone[data-fam="fest"] .ts-fest { opacity: 1; }
+  .ts-sky { --day: 0; --dusk: 0; --x: 50%; --y: 50%; bottom: var(--kbh); background: radial-gradient(1px 1px at 18% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 72% 14%, #fff, transparent), radial-gradient(1px 1px at 44% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 88% 46%, #fff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), linear-gradient(#0a1030, #1d2a55); }
+  .ts-sky::before, .ts-sky::after { content: ""; position: absolute; inset: 0; }
+  .ts-sky::before { background: linear-gradient(#4aa3ea, #cfeaff); opacity: var(--day); }
+  .ts-sky::after { background: linear-gradient(#5a3b86, #f0846a 70%, #ffc48a); opacity: var(--dusk); }
+  .ts-sky i { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #ffd75e; box-shadow: 0 0 60px 14px rgba(255, 205, 90, .55); }
+  .ts-sky.moon i { background: #eef1ff; box-shadow: inset -9px -5px 0 #c3cbe8, 0 0 40px 6px rgba(200, 212, 255, .35); }
+  .ts-fest { bottom: var(--kbh); display: grid; place-content: center; text-align: center; padding-bottom: 54px; }
+  .ts-fest b { font-size: 38px; font-weight: 700; line-height: 1.3; }
+  .ts-fest span { font-size: 18px; opacity: .85; }
+  .ts-fest::before { content: ""; width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 50%; background: repeating-conic-gradient(var(--fa) 0 15deg, transparent 15deg 30deg); -webkit-mask: radial-gradient(circle, #000 0 24%, transparent 25% 34%, #000 35% 100%); mask: radial-gradient(circle, #000 0 24%, transparent 25% 34%, #000 35% 100%); }
+  .ts-phone.on:not(.paused) .ts-fest::before { animation: ts-spin 40s linear infinite; }
+  @keyframes ts-spin { to { transform: rotate(1turn); } }
+  .ts-field { position: absolute; left: 12px; right: 12px; bottom: calc(var(--kbh) + 11px); min-height: 48px; display: flex; align-items: center; padding: 8px 18px; border-radius: 24px; font-size: 19px; line-height: 1.4; background: #1d212a; color: #f3f4f7; box-shadow: 0 0 0 1px rgba(255,255,255,.1); white-space: pre; }
+  .ts-phone[data-dark="0"] .ts-field { background: #fff; color: #15171b; box-shadow: 0 0 0 1px rgba(0,0,0,.13); }
+  .ts-field .caret { background: var(--ts-accent); }
+  .ts-time { position: absolute; left: 12px; right: 12px; bottom: calc(var(--kbh) + 70px); display: flex; align-items: center; gap: 12px; padding: 4px 18px; border-radius: 24px; background: rgba(8, 12, 26, .62); color: #fff; font-size: 15px; }
+  .ts-time[hidden] { display: none; }
+  .ts-time input { flex: 1; min-width: 0; height: 28px; accent-color: #ffd75e; cursor: pointer; }
+  .ts-time output { min-width: 5em; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+  .ts-side { position: relative; min-width: 0; min-height: 752px; }
+  .ts-name { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 3vw, 40px); line-height: 1.15; margin: 4px 0 8px; }
+  .ts-name:lang(bn) { font-family: var(--font); }
+  .ts-line { color: var(--muted); font-size: 17px; margin: 0 0 24px; min-height: 3.1em; max-width: 34ch; }
+  .ts-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; position: relative; }
+  .ts-sw { font: inherit; font-size: 14.5px; line-height: 1.3; color: var(--muted); text-align: left; background: none; border: 0; padding: 0; cursor: pointer; animation: ts-in .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 35ms); }
+  .ts-sw canvas { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: 5px; box-shadow: 0 0 0 1px var(--line-2); transition: box-shadow .2s, transform .25s; }
+  .ts-sw:hover canvas { transform: translateY(-2px); }
+  .ts-sw[aria-pressed="true"] { color: var(--text); }
+  .ts-sw[aria-pressed="true"] canvas { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--olive); }
+  @keyframes ts-in { from { opacity: 0; transform: translateY(8px); } }
+  .ts-play { font: inherit; font-size: 15px; font-weight: 600; margin-top: 20px; display: inline-flex; align-items: center; gap: 9px; color: var(--muted); background: none; border: 1px solid var(--line-2); border-radius: 99px; padding: 7px 17px; cursor: pointer; }
+  .ts-play[hidden] { display: none; }
+  .ts-play:hover { color: var(--text); }
+  .ts-play i { width: 10px; height: 12px; border: solid currentColor; border-width: 0 3px; }
+  .ts-play[aria-pressed="true"] i { border: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .ts-tabs button:focus-visible, .ts-sw:focus-visible, .ts-play:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+  .ts-foot { position: relative; text-align: center; color: var(--dim); font-size: 15px; margin: 44px 0 0; }
+  @media (max-width: 1080px) {
+    .ts { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 26px 36px; justify-content: center; }
+    .ts-tabs { grid-column: 1 / -1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 3px 20px; min-width: 0; }
+    .ts-tabs::-webkit-scrollbar { display: none; }
+    .ts-tabs button { flex: none; padding: 8px 16px; border-radius: 99px; }
+    .ts-tabs b { font-size: 16px; }
+    .ts-tabs span { display: none; }
+    .ts-side { min-height: 690px; }
+  }
+  @media (max-width: 720px) {
+    .ts { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .ts-phone { max-width: 420px; margin: 0 auto; height: calc(var(--kbh) + 205px); border-radius: 28px; }
+    .ts-side { text-align: center; min-height: 0; }
+    .ts-name { margin-top: 14px; }
+    .ts-line { margin: 0 auto 16px; }
+    .ts-rail { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 132px; overflow-x: auto; margin: 0 -20px; padding: 5px 20px 8px; scrollbar-width: none; }
+    .ts-rail::-webkit-scrollbar { display: none; }
+    .ts-play { margin-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ts-sw { animation: none; } .ts-sky, .ts-fest, .ts-sw canvas { transition: none; } }
+  /*/ts*/
 </style>
 </head>
 <body>
@@ -2059,13 +2140,53 @@
         </figure>
       </div>
       <p class="swipe">Swipe for more layouts →</p>
-      <figure class="reveal" style="margin:48px 0 0">
-        <div class="themes" id="themes" role="img" aria-label="20 Jolpai Keyboard themes: Material You, light pastel themes and soft dark themes for the Android Bangla keyboard"></div>
-        <p class="swipe">Swipe to see all 20 →</p>
-        <figcaption>20 of the 195 built-in themes. Material You follows your wallpaper colours.</figcaption>
-      </figure>
     </div>
   </section>
+
+  <!--ts-->
+  <!-- Themes: theme-show.js draws the keyboard with the app's own colours and effects -->
+  <section id="themes" class="ts-sec" aria-labelledby="themes-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Themes</p>
+        <h2 id="themes-title">Themes that move, bounce and glow</h2>
+        <p>195 themes, all free. Pick one, then press the keys to feel how it answers.</p>
+      </div>
+      <div class="ts reveal" id="themeShow">
+        <div class="ts-tabs" role="group" aria-label="Kinds of theme">
+          <button type="button" data-fam="light" aria-pressed="true"><b>Moving light</b><span>Glows that drift</span></button>
+          <button type="button" data-fam="keys" aria-pressed="false"><b>Key effects</b><span>Hearts, ripples, sparks</span></button>
+          <button type="button" data-fam="bounce" aria-pressed="false"><b>Bouncy keys</b><span>Squash and spring back</span></button>
+          <button type="button" data-fam="glass" aria-pressed="false"><b>Glass</b><span>See the app behind</span></button>
+          <button type="button" data-fam="time" aria-pressed="false"><b>Time of day</b><span>Follows the clock</span></button>
+          <button type="button" data-fam="dark" aria-pressed="false"><b>Dark</b><span>Deep and low-glare</span></button>
+          <button type="button" data-fam="pale" aria-pressed="false"><b>Light</b><span>Soft pastels</span></button>
+          <button type="button" data-fam="fest" aria-pressed="false"><b>Festivals</b><span>Change on the day</span></button>
+        </div>
+        <div class="ts-stage">
+          <div class="ts-phone" data-fam="light" data-dark="1">
+            <div class="ts-chat" aria-hidden="true"><div class="ts-roll">
+              <i class="in">কেমন আছো?</i><i class="pic p1"></i><i class="out">খুব ভালো! তুমি?</i><i class="in">আজ কী করছো?</i><i class="out pic p2"></i><i class="in">দারুণ ছবি!</i><i class="pic p3"></i><i class="out">দেখা হবে কাল</i><i class="in">ঠিক আছে</i><i class="out pic p4"></i>
+            </div></div>
+            <div class="ts-sky" aria-hidden="true"><i></i></div>
+            <div class="ts-fest" lang="bn" aria-hidden="true"><b></b><span></span></div>
+            <div class="ts-time" hidden><label for="tsTime">Time</label><input id="tsTime" type="range" min="0" max="1430" step="10" value="330"><output for="tsTime"></output></div>
+            <div class="ts-field" aria-hidden="true"><span class="ts-text"></span><span class="caret"></span></div>
+            <canvas role="img" aria-label="A Jolpai keyboard typing Bangla in the chosen theme"></canvas>
+          </div>
+        </div>
+        <div class="ts-side">
+          <h3 class="ts-name"></h3>
+          <p class="ts-line"></p>
+          <div class="ts-rail" role="group" aria-label="Themes of this kind"></div>
+          <button type="button" class="ts-play" aria-pressed="false"><i aria-hidden="true"></i><span>Pause</span></button>
+        </div>
+      </div>
+      <p class="ts-foot">Colours and effects are the app's own. Drifting lights and the clock run faster here than on your phone. <a href="features/#themes">More about themes</a></p>
+      <noscript><img src="images/themes.png" alt="Jolpai Bangla keyboard themes: light, dark, gradient and Material You designs" loading="lazy" style="width:100%;height:auto;border-radius:18px"></noscript>
+    </div>
+  </section>
+  <!--/ts-->
 
   <!-- Spell check -->
   <section id="check" aria-labelledby="c-title">
@@ -3849,7 +3970,7 @@
     }
   }
 
-  // ---- static keyboards: the layouts section and the theme gallery (same keys and icons as the demo)
+  // ---- static keyboards: the layouts section (same keys and icons as the demo)
   function keyRows(name, o = {}) {
     const L = LAYOUTS[name], z = o.icon || 20;
     let h = '';
@@ -3875,13 +3996,6 @@
       <div class="tb"><div class="tb-lead">${ic('grid_view', 19)}</div><div class="tb-mid"><div class="tb-layer strip"><span>${a}</span><b>${b}</b><span>${c}</span></div></div><div class="lang">${ic('language', 14)}<span>${L.pill}</span></div></div>
       <div class="kb${L.rows[0].length > 10 ? ' k12' : ''}">${keyRows(d.layout)}</div>`;
   });
-  // Colours from theme-engine KeyboardTheme. Material You follows the wallpaper; a green one is shown.
-  const THEMES = [{"n":"Material You","bg":"#e9efdc","k":"#fbfdf5","f":"#d6e0c2","t":"#1a1c16","h":"#6b7560","a":"#4c662b","o":"#ffffff","b":"transparent","r":12},{"n":"Light","bg":"#e8ebef","k":"#ffffff","f":"#d0d5dd","t":"#1b1d21","h":"#7b818b","a":"#0b57d0","o":"#ffffff","b":"transparent","r":8},{"n":"Cloud","bg":"#f2f4f8","k":"#ffffff","f":"#e6eaf1","t":"#1f2430","h":"#8a93a6","a":"#5b6cf0","o":"#ffffff","b":"transparent","r":16},{"n":"Peach","bg":"#fbe9e0","k":"#ffffff","f":"#f5d9cc","t":"#3b2620","h":"#a07a6c","a":"#c8553d","o":"#ffffff","b":"transparent","r":14},{"n":"Sky","bg":"linear-gradient(160deg, #e3f2fd, #d3e6fa)","k":"#ffffff","f":"#cfe3f7","t":"#13263a","h":"#5f7a94","a":"#2f6fb5","o":"#ffffff","b":"transparent","r":14},{"n":"Pistachio","bg":"#eaf4dc","k":"#fbfef6","f":"#dcebc8","t":"#1f3311","h":"#6b8656","a":"#4c7a26","o":"#ffffff","b":"transparent","r":16},{"n":"Sakura","bg":"linear-gradient(160deg, #fce4ec, #f6cfdc)","k":"#ffffff","f":"#f7d3df","t":"#3d1f2b","h":"#9c6b7d","a":"#c93d67","o":"#ffffff","b":"transparent","r":14},{"n":"Lemonade","bg":"linear-gradient(160deg, #fff59d, #e6f59a)","k":"#fffde7","f":"#f7ee8a","t":"#2f2a05","h":"#857a20","a":"#5e8c12","o":"#ffffff","b":"transparent","r":16},{"n":"Olive night","bg":"#1b1e16","k":"#2b3024","f":"#23271d","t":"#eef0e4","h":"#a5ad8e","a":"#b5c94a","o":"#1f2608","b":"transparent","r":12},{"n":"Misty blue","bg":"linear-gradient(160deg, #1c2230, #232b3c)","k":"#2a3344","f":"#232a39","t":"#e4eaf5","h":"#98a6bf","a":"#9bb8e8","o":"#14223a","b":"transparent","r":12},{"n":"Moonlight","bg":"linear-gradient(160deg, #161a2b, #252b45)","k":"#ffffff1f","f":"#ffffff12","t":"#f0f2fa","h":"#b4bad6","a":"#c9d3ff","o":"#1a2048","b":"#ffffff1a","r":14},{"n":"Arctic night","bg":"#182327","k":"#24343a","f":"#1e2b30","t":"#e2f1f3","h":"#93b2b8","a":"#8fd9d9","o":"#0d2e30","b":"transparent","r":12},{"n":"Sage night","bg":"#1c2421","k":"#2a3531","f":"#232c29","t":"#e5efea","h":"#9db2a8","a":"#9fd3be","o":"#12302a","b":"transparent","r":12},{"n":"Aurora","bg":"linear-gradient(160deg, #0f2027, #1f3f47)","k":"#ffffff26","f":"#ffffff14","t":"#ffffff","h":"#b5e3d8","a":"#4fe3b5","o":"#07261e","b":"#ffffff2e","r":12},{"n":"Cosmic","bg":"linear-gradient(160deg, #0d0b26, #2a1450)","k":"#ffffff29","f":"#ffffff14","t":"#ffffff","h":"#c7bdf2","a":"#9d7bff","o":"#14073a","b":"#ffffff24","r":14},{"n":"Sunset","bg":"linear-gradient(160deg, #7b2d8e, #b83b6b)","k":"#ffffff33","f":"#00000022","t":"#ffffff","h":"#ffe3ee","a":"#ffd166","o":"#4a1a55","b":"transparent","r":12},{"n":"Grape","bg":"linear-gradient(160deg, #2d0f4a, #4a1673)","k":"#4b2470","f":"#3b1a5b","t":"#f6edff","h":"#c9a8ec","a":"#ffc94d","o":"#3a2000","b":"transparent","r":14},{"n":"Emerald","bg":"#04342a","k":"#0b5244","f":"#074437","t":"#e6fff7","h":"#88d9c0","a":"#2ee6a8","o":"#00281c","b":"transparent","r":12},{"n":"Frost","bg":"#2e3440","k":"#3b4252","f":"#343a47","t":"#eceff4","h":"#a3abba","a":"#88c0d0","o":"#2e3440","b":"transparent","r":10},{"n":"Neon","bg":"#050508","k":"#0d0d14","f":"#08080d","t":"#e9fbff","h":"#6fe9ff","a":"#00e5ff","o":"#001a1f","b":"#00a8c2","r":10}];
-  const gallery = document.getElementById('themes');
-  if (gallery) {
-    gallery.innerHTML = THEMES.map(t => `<div class="tcard"><div class="tmini" style="--kb-bg:${t.bg};--kb-key:${t.k};--kb-fn:${t.f};--kb-text:${t.t};--kb-hint:${t.h};--kb-accent:${t.a};--kb-on-accent:${t.o};--kb-border:${t.b};--kb-r:${Math.round(t.r * 0.6)}px">${keyRows('en', { icon: 15, hints: false, space: false })}</div>${t.n}</div>`).join('');
-  }
-
   applyLayout('en'); setText(''); render();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     applyLayout('avro'); setText('আমি ভালো আছি'); bar('strip', ['আছে', 'আছি', 'achhi']);
@@ -4068,5 +4182,6 @@
 })();
 </script>
 <script src="presence.js" defer></script>
+<script src="theme-show.js" defer></script>
 </body>
 </html>
