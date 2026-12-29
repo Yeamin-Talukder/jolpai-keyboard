@@ -39,6 +39,9 @@ readable. The key never leaves the phone and is not backed up; uninstalling Jolp
 minute after it was copied, unless you pin it.
 
 ## What Jolpai sends over the internet
+The version on F-Droid has no offline translation, Gemini Nano proofreading, KLIPY or in-app updates,
+so what is said about those below applies only to the version from GitHub.
+
 - **Nothing while you type.** Jolpai has no account, no analytics, no crash reporting service and no ads.
 - **GIFs**, only when you open the GIF tab in the emoji panel (you can turn GIF search off in
   Emoji, GIFs & stickers): the app asks KLIPY (built in) for trending GIFs or for the words you
@@ -56,7 +59,7 @@ minute after it was copied, unless you pin it.
   and can be deleted there. When translation is used, the ML Kit library may send Google
   diagnostic data about the library itself (app and phone model, Android version, how long
   translation took, a per-install identifier); it does not send the text.
-- **Check for updates** (About screen), only when you tap it: the app asks GitHub's public
+- **Check for updates** (on the home page), only when you tap it: the app asks GitHub's public
   API for the latest Jolpai release (`api.github.com`). The request carries the app version
   in its User-Agent and, like any web request, your IP address; nothing you type is sent.
   **Update**, only when you tap it, downloads the new APK and its checksum file from the

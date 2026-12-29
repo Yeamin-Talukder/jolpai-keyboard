@@ -14,12 +14,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,58 +47,110 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.util.Locale
 import com.yeamin.jolpai.ui.R as UiR
 
+/** Whether this build can update itself; false in the F-Droid build (src/fdroid). */
+const val IN_APP_UPDATES = true
+
 /**
- * "Check for updates" in About: a plain row while checking or offering an update, and an
- * animated card while an update downloads, is checked and installs.
+ * Updates on the home page: "Check for updates" beside [newsTile] ("What's new"). Once a check
+ * finds a new version, one card offers it, and an animated card shows it download, being checked
+ * and install. [onNews] opens what the new version changes.
  */
 @Composable
-fun UpdateSection(state: UpdateState, version: String) {
+fun UpdateSection(version: String, onNews: (LatestRelease) -> Unit, newsTile: @Composable (Modifier) -> Unit) {
+    val context = LocalContext.current
+    val state by AppUpdater.state.collectAsState()
+    // Back from Android's "Install unknown apps" page: carry on with the update if allowed.
+    LifecycleResumeEffect(Unit) {
+        AppUpdater.onResume(context)
+        onPauseOrDispose { }
+    }
+    UpdateSection(state, version, onNews, newsTile)
+}
+
+@Composable
+internal fun UpdateSection(state: UpdateState, version: String, onNews: (LatestRelease) -> Unit, newsTile: @Composable (Modifier) -> Unit) {
     when (state) {
-        UpdateState.Idle, UpdateState.Checking, is UpdateState.UpToDate, is UpdateState.Available ->
-            UpdateRow(state, version)
-        is UpdateState.Failed -> if (state.release == null) UpdateRow(state, version) else UpdateCard(state)
+        UpdateState.Idle, UpdateState.Checking, is UpdateState.UpToDate -> CheckRow(state, version, newsTile)
+        is UpdateState.Available -> OfferCard(state.release, onNews)
+        is UpdateState.Failed -> if (state.release == null) CheckRow(state, version, newsTile) else UpdateCard(state)
         else -> UpdateCard(state)
     }
 }
 
+/** "What's new" and "Check for updates" side by side, with the reason below if a check failed. */
 @Composable
-private fun UpdateRow(state: UpdateState, version: String) {
+private fun CheckRow(state: UpdateState, version: String, newsTile: @Composable (Modifier) -> Unit) {
     val context = LocalContext.current
-    SettingsItem(
-        if (state is UpdateState.Available) {
-            tr("Update available: ${state.release.version}", "আপডেট আছে: ${state.release.version.digits()}")
-        } else {
-            tr("Check for updates", "আপডেট আছে কি না দেখুন")
-        },
-        when (state) {
-            UpdateState.Checking -> tr("Checking GitHub…", "GitHub-এ দেখা হচ্ছে…")
-            is UpdateState.UpToDate -> tr("You have the latest version ($version)", "সর্বশেষ ভার্সনই আছে (${version.digits()})")
-            is UpdateState.Available -> listOfNotNull(
-                state.release.apkSize.takeIf { it > 0 }?.let(::megabytes),
-                tr("downloads and installs here", "এখানেই ডাউনলোড ও ইনস্টল হবে"),
-            ).joinToString(" · ")
-            is UpdateState.Failed -> failureText(state)
-            else -> tr("Version $version · asks GitHub only when you tap", "ভার্সন ${version.digits()} · ট্যাপ করলে তবেই GitHub-এ দেখে")
-        },
-        UiR.drawable.ms_system_update,
-        showChevron = false,
-        trailing = {
-            when (state) {
-                UpdateState.Checking -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                is UpdateState.Available -> FilledTonalButton(onClick = { AppUpdater.download(context, state.release) }) {
-                    Text(tr("Update", "আপডেট"))
-                }
-                else -> Unit
-            }
-        },
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            newsTile(Modifier.weight(0.88f).fillMaxHeight())
+            SmallTile(
+                tr("Check for updates", "আপডেট দেখুন"),
+                when (state) {
+                    UpdateState.Checking -> tr("Checking…", "দেখা হচ্ছে…")
+                    is UpdateState.UpToDate -> tr("You have the latest", "সর্বশেষ ভার্সনই আছে")
+                    is UpdateState.Failed -> tr("Couldn't check", "দেখা গেল না")
+                    else -> tr("You have $version", "আপনার ভার্সন ${version.digits()}")
+                },
+                if (state is UpdateState.UpToDate) UiR.drawable.ms_check_circle_fill else UiR.drawable.ms_system_update,
+                GroupTone.PRIMARY,
+                Modifier.weight(1.12f).fillMaxHeight(),
+                leading = if (state is UpdateState.Checking) {
+                    { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.5.dp) }
+                } else {
+                    null
+                },
+            ) { AppUpdater.check(context, version) }
+        }
+        if (state is UpdateState.Failed) SettingsNote(failureText(state))
+    }
+}
+
+/** A new version is out: what it changes, and one button to download and install it here. */
+@Composable
+private fun OfferCard(release: LatestRelease, onNews: (LatestRelease) -> Unit) {
+    val context = LocalContext.current
+    Surface(
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        if (state is UpdateState.Available) AppUpdater.download(context, state.release) else AppUpdater.check(context, version)
+        Column(Modifier.highlight(tr("Check for updates", "আপডেট দেখুন"), corner = 26).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(
+                    UiR.drawable.ms_system_update,
+                    container = MaterialTheme.colorScheme.primaryContainer,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                    Text(tr("Version ${release.version} is out", "ভার্সন ${release.version.digits()} এসেছে"), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        listOfNotNull(
+                            release.apkSize.takeIf { it > 0 }?.let(::megabytes),
+                            tr("your words and settings stay", "আপনার শব্দ ও সেটিংস থাকবে"),
+                        ).joinToString(" · ").replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilledTonalButton(onClick = { onNews(release) }, modifier = Modifier.weight(1f)) { Text(tr("What's new", "নতুন কী আছে"), maxLines = 1) }
+                Button(onClick = { AppUpdater.download(context, release) }, modifier = Modifier.weight(1f)) { Text(tr("Update", "আপডেট করুন"), maxLines = 1) }
+            }
+        }
     }
 }
 
@@ -107,7 +164,7 @@ private fun UpdateCard(state: UpdateState) {
         shape = RoundedCornerShape(24.dp),
         color = if (problem) scheme.errorContainer else scheme.primaryContainer,
         contentColor = if (problem) scheme.onErrorContainer else scheme.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).animateContentSize(),
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

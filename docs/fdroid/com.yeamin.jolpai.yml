@@ -1,0 +1,30 @@
+# Draft recipe for https://gitlab.com/fdroid/fdroiddata (metadata/com.yeamin.jolpai.yml).
+# Replace the three values marked TODO with those of the first release that has the fdroid flavor.
+AntiFeatures:
+  NonFreeNet:
+    en-US: GIF search uses GIPHY, with the user's own API key.
+Categories:
+  - Keyboard & IME
+License: Apache-2.0
+AuthorName: Md Yeamin Talukder
+SourceCode: https://github.com/Yeamin-Talukder/jolpai-keyboard
+IssueTracker: https://github.com/Yeamin-Talukder/jolpai-keyboard/issues
+Changelog: https://github.com/Yeamin-Talukder/jolpai-keyboard/releases
+
+AutoName: Jolpai Keyboard
+
+RepoType: git
+Repo: https://github.com/Yeamin-Talukder/jolpai-keyboard.git
+
+Builds:
+  - versionName: TODO
+    versionCode: TODO
+    commit: TODO
+    subdir: app-shell
+    gradle:
+      - fdroid
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+CurrentVersion: TODO
+CurrentVersionCode: TODO

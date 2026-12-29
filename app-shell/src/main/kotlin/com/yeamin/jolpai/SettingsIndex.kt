@@ -14,14 +14,20 @@ data class SettingEntry(
     /** Other words for it, in English, Bangla and Banglish (Bangla in English letters). */
     val keywords: String,
     val isScreen: Boolean = false,
-)
+    /** The row's title on its page when it isn't the entry's own name ("Keyboard height" is under "Height"). */
+    val rowEn: String = en,
+    val rowBn: String = bn,
+) {
+    /** The title of the row to point out on the page, in the app's language. */
+    val row: String get() = tr(rowEn, rowBn)
+}
 
 object SettingsIndex {
 
     val entries: List<SettingEntry> = buildList {
         fun screen(d: Destination, en: String, bn: String, kw: String) = add(SettingEntry(en, bn, "", "", d, kw, isScreen = true))
-        fun s(d: Destination, secEn: String, secBn: String, en: String, bn: String, kw: String) =
-            add(SettingEntry(en, bn, secEn, secBn, d, kw))
+        fun s(d: Destination, secEn: String, secBn: String, en: String, bn: String, kw: String, rowEn: String = en, rowBn: String = bn) =
+            add(SettingEntry(en, bn, secEn, secBn, d, kw, rowEn = rowEn, rowBn = rowBn))
 
         // ---- whole screens
         screen(Destination.LANGUAGES, "Languages & layouts", "ভাষা ও লেআউট", "language layout bangla english avro national jatiya probhat keyboard type bhasha layout")
@@ -42,18 +48,22 @@ object SettingsIndex {
         screen(Destination.MEDIA, "Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার", "emoji gif sticker skin tone giphy klipy kaomoji")
         screen(Destination.PRIVACY, "Privacy", "গোপনীয়তা", "privacy private learning data delete clear incognito secret")
         screen(Destination.BACKUP, "Backup & restore", "ব্যাকআপ ও রিস্টোর", "backup restore save export import transfer move phone")
-        screen(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "about version update new release info help")
+        screen(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "about version info help")
         screen(Destination.STATS, "Typing stats", "টাইপিংয়ের হিসাব", "stats statistics speed wpm accuracy count words typed gati")
         screen(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "easy setup quick start welcome ridmik gboard old keyboard style classic simple modern")
         screen(Destination.REPORT_BUG, "Report a problem", "সমস্যা জানান", "bug problem report issue feedback complaint error shomoshya email mail contact facebook instagram linkedin developer")
 
+        // ---- Home
+        if (IN_APP_UPDATES) s(Destination.HOME, "Home", "হোম", "Check for updates", "আপডেট দেখুন", "update upgrade version new release download latest")
+        s(Destination.HOME, "Home", "হোম", "What's new", "নতুন কী আছে", "changelog release notes changes version update")
+
         // ---- Languages & layouts
         val lang = Destination.LANGUAGES
-        s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Bangla layouts", "বাংলা লেআউট", "avro phonetic national jatiya probhat probhat english qwerty banglish bijoy turn on off enable disable")
+        s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Bangla layouts", "বাংলা লেআউট", "avro phonetic national jatiya probhat probhat english qwerty banglish bijoy turn on off enable disable", "Layouts", "লেআউট")
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Remember last layout", "শেষ লেআউট মনে রাখুন", "start default language first layout remember last used")
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Remember for each app", "প্রতিটি অ্যাপে আলাদা মনে রাখুন", "per app language layout each app messenger gmail remember")
         s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Default layout", "ডিফল্ট লেআউট", "always start with default first language")
-        s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Offline translation", "অফলাইন অনুবাদ", "translate translation english bangla pack download offline onubad")
+        if (com.yeamin.jolpai.ui.OfflineTranslator.AVAILABLE) s(lang, "Languages & layouts", "ভাষা ও লেআউট", "Offline translation", "অফলাইন অনুবাদ", "translate translation english bangla pack download offline onubad")
         // ---- Typing & gestures
         val typ = Destination.TYPING
         s(typ, "Typing & gestures", "টাইপিং ও জেসচার", "Automatic capitals", "নিজে থেকে বড় হাতের অক্ষর", "auto capital capitalise capitalize uppercase shift sentence start big letter")
@@ -99,14 +109,14 @@ object SettingsIndex {
         s(Destination.TOOLBAR, "Top bar & panels", "ওপরের বার ও প্যানেল", "Top bar tools", "ওপরের বারের টুল", "toolbar buttons reorder move add remove tools translate check voice number pad")
         // ---- Voice
         val vo = Destination.VOICE
-        s(vo, "Voice typing", "ভয়েস টাইপিং", "Voice typing language", "ভয়েস টাইপিংয়ের ভাষা", "voice speech language bangla english listen")
+        s(vo, "Voice typing", "ভয়েস টাইপিং", "Voice typing language", "ভয়েস টাইপিংয়ের ভাষা", "voice speech language bangla english listen", "Language", "ভাষা")
         s(vo, "Voice typing", "ভয়েস টাইপিং", "Spoken punctuation", "মুখে বলা যতিচিহ্ন", "say comma full stop question mark punctuation speak")
         s(vo, "Voice typing", "ভয়েস টাইপিং", "Offline on this phone", "এই ফোনে অফলাইন", "voice offline download pack internet")
         // ---- Media
         val med = Destination.MEDIA
         s(med, "Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার", "Emoji skin tone", "ইমোজির গায়ের রং", "emoji skin colour color tone dark light hand")
         s(med, "Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার", "GIF search", "GIF খোঁজা", "gif search animated internet turn off")
-        s(med, "Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার", "Your own GIPHY key", "নিজের GIPHY কী", "giphy key api gif")
+        s(med, "Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার", "Your own GIPHY key", "নিজের GIPHY কী", "giphy key api gif", "Your own GIPHY key (optional)", "নিজের GIPHY কী (ঐচ্ছিক)")
         s(med, "Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার", "Stickers", "স্টিকার", "sticker pictures add own images")
         // ---- Key font
         s(Destination.KEY_FONT, "Key font", "কী-এর ফন্ট", "Mix fonts", "দুই ফন্ট মেশান", "font english bangla different separate two")
@@ -133,7 +143,7 @@ object SettingsIndex {
         s(th, "Themes", "থিম", "Dark theme", "গাঢ় থিম", "dark mode night amoled black")
         // ---- Size & layout
         val sz = Destination.SIZE
-        s(sz, "Size & layout", "আকার ও লেআউট", "Keyboard height", "কীবোর্ডের উচ্চতা", "height tall short big small portrait landscape resize size")
+        s(sz, "Size & layout", "আকার ও লেআউট", "Keyboard height", "কীবোর্ডের উচ্চতা", "height tall short big small portrait landscape resize size", "Height", "উচ্চতা")
         s(sz, "Size & layout", "আকার ও লেআউট", "Number row", "সংখ্যার সারি", "digits numbers top row numeric 123")
         s(sz, "Size & layout", "আকার ও লেআউট", "Floating keyboard", "ভাসমান কীবোর্ড", "float move window small drag")
         s(sz, "Size & layout", "আকার ও লেআউট", "One-handed", "এক হাতে", "one hand left right thumb small side")
@@ -143,7 +153,7 @@ object SettingsIndex {
         val so = Destination.SOUND
         s(so, "Sound & vibration", "শব্দ ও ভাইব্রেশন", "Vibrate on key press", "কী চাপলে ভাইব্রেশন", "vibration haptic feedback buzz strength light medium strong tap")
         s(so, "Sound & vibration", "শব্দ ও ভাইব্রেশন", "Key sounds", "কী-এর শব্দ", "click sound tap noise audio typing")
-        s(so, "Sound & vibration", "শব্দ ও ভাইব্রেশন", "Sound volume", "শব্দের ভলিউম", "volume loud quiet")
+        s(so, "Sound & vibration", "শব্দ ও ভাইব্রেশন", "Sound volume", "শব্দের ভলিউম", "volume loud quiet", "Volume", "ভলিউম")
         s(so, "Sound & vibration", "শব্দ ও ভাইব্রেশন", "Sound style", "শব্দের ধরন", "click style type typewriter pack")
         // ---- Privacy / backup / about / easy setup
         s(Destination.PRIVACY, "Privacy", "গোপনীয়তা", "Learn from my typing", "আমার টাইপিং থেকে শেখা", "learning learn remember words history personal privacy")
@@ -151,16 +161,19 @@ object SettingsIndex {
         s(Destination.BACKUP, "Backup & restore", "ব্যাকআপ ও রিস্টোর", "Save a backup", "ব্যাকআপ নিন", "backup export save file settings words")
         s(Destination.BACKUP, "Backup & restore", "ব্যাকআপ ও রিস্টোর", "Restore from a file", "ফাইল থেকে রিস্টোর করুন", "restore import load file settings new phone")
         s(Destination.BACKUP, "Backup & restore", "ব্যাকআপ ও রিস্টোর", "Include learned words", "শেখা শব্দও রাখুন", "backup words learned dictionary include")
-        s(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "Check for updates", "আপডেট দেখুন", "update upgrade version new release download latest")
-        s(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "What's new", "নতুন কী আছে", "changelog release notes changes version")
         s(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "Share Jolpai", "জলপাই শেয়ার করুন", "share send link friend invite")
         s(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "Permissions", "অনুমতি", "permission microphone internet access allow")
         s(Destination.ABOUT, "About Jolpai", "জলপাই সম্পর্কে", "Source code", "সোর্স কোড", "github open source code star developer")
-        s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Set up like Ridmik Keyboard", "রিদমিক কীবোর্ডের মতো সাজান", "ridmik classic old keyboard copy same switch from")
-        s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Set up like Gboard", "জিবোর্ডের মতো সাজান", "gboard google simple style switch from")
-        s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Keyboard style", "কীবোর্ডের স্টাইল", "style classic simple modern look")
+        s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Set up like Ridmik Keyboard", "রিদমিক কীবোর্ডের মতো সাজান", "ridmik classic old keyboard copy same switch from", "Ridmik Keyboard", "রিদমিক কীবোর্ড")
+        s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Set up like Gboard", "জিবোর্ডের মতো সাজান", "gboard google simple style switch from", "Gboard", "জিবোর্ড")
+        s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Keyboard style", "কীবোর্ডের স্টাইল", "style classic simple modern look", "Style", "স্টাইল")
         s(Destination.QUICK_SETUP, "Easy setup", "সহজ সেটআপ", "Show the welcome again", "স্বাগতম পাতা আবার দেখুন", "welcome tips intro tutorial first run again")
     }
+
+    /** What people look for most, shown before anything is typed. */
+    val popular: List<SettingEntry> =
+        listOf("Themes", "Keyboard height", "Number row", "Vibrate on key press", "Autocorrect", "Bangla layouts", "Save a backup")
+            .mapNotNull { name -> entries.firstOrNull { it.en == name } }
 
     /** Settings that match [query], best first; empty for a blank query. */
     fun search(query: String, limit: Int = 25): List<SettingEntry> {
@@ -181,7 +194,7 @@ object SettingsIndex {
         val section = tokens(e.sectionEn + " " + e.sectionBn)
         var total = 0
         for (q in query) {
-            val s = maxOf(best(q, title, 10, 8, 6), best(q, keys, 6, 5, 3), best(q, section, 3, 2, 1))
+            val s = maxOf(best(q, title, 10, 8, 6), best(q, keys, 7, 5, 3), best(q, section, 3, 2, 1))
             if (s == 0) return 0 // every word typed has to match something
             total += s
         }

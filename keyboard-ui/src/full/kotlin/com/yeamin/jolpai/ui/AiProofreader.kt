@@ -12,9 +12,6 @@ import com.google.mlkit.genai.proofreading.Proofreading
 import com.google.mlkit.genai.proofreading.ProofreadingRequest
 import java.util.concurrent.Executor
 
-/** Whether on-device AI proofreading can run on this phone. */
-enum class AiStatus { UNAVAILABLE, DOWNLOADABLE, DOWNLOADING, AVAILABLE }
-
 /**
  * Deeper English proofreading with Google's on-device AI (Gemini Nano through the phone's AICore
  * app, ML Kit GenAI Proofreading, beta). Only some newer phones have it; everywhere else

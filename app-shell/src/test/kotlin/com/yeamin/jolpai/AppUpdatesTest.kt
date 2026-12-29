@@ -85,6 +85,30 @@ class AppUpdatesTest {
         assertNull(AppUpdates.releaseFromTag("v0.10.0", listOf("mips")).apkUrl)
     }
 
+    @Test fun `release notes become plain lines without the download part`() {
+        val md = """
+            ## Jolpai Keyboard 0.8.0: faster
+
+            ### ⚡ Faster
+            - **Hold time now goes down to 40 ms**, in steps of `10 ms`: Typing → **Hold time**.
+            * See [the guide](https://example.com/a_(b)) first
+
+            Some closing words.
+
+            ### Download
+            | Phone | File |
+            - arm64-v8a: most phones
+        """.trimIndent()
+        assertEquals(
+            listOf("Hold time now goes down to 40 ms, in steps of 10 ms: Typing → Hold time.", "See the guide first"),
+            AppUpdates.notesFrom(md.replace("a_(b)", "a")),
+        )
+        assertEquals(emptyList<String>(), AppUpdates.notesFrom("Jolpai Keyboard 0.8.0"))
+        // GitHub's reply carries them; one without a body still gives the release.
+        assertEquals(listOf("One", "Two"), AppUpdates.parseLatest("""{"tag_name":"v0.8.0","html_url":"https://x","assets":[],"body":"- One\r\n- Two\r\n"}""", listOf("arm64-v8a"))!!.notes)
+        assertEquals(emptyList<String>(), AppUpdates.parseLatest(release, listOf("arm64-v8a"))!!.notes)
+    }
+
     @Test fun `bad or empty replies give no release`() {
         assertNull(AppUpdates.parseLatest("not json", listOf("arm64-v8a")))
         assertNull(AppUpdates.parseLatest("""{"message":"Not Found"}""", listOf("arm64-v8a")))

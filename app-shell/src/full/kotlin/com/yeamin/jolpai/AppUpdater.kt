@@ -28,7 +28,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** Where an in-app update stands. The About screen draws one card for each. */
+/** Where an in-app update stands. The home page draws a card or tile for each. */
 sealed interface UpdateState {
     data object Idle : UpdateState
     data object Checking : UpdateState
@@ -56,7 +56,7 @@ sealed interface UpdateState {
     data class Failed(val reason: UpdateFailure, val release: LatestRelease?, val detail: String? = null) : UpdateState
 }
 
-/** Why an update stopped. The About screen words it while drawing, in the app's language. */
+/** Why an update stopped. The home page words it while drawing, in the app's language. */
 enum class UpdateFailure {
     /** Couldn't connect to GitHub at all. */
     OFFLINE,
@@ -94,7 +94,7 @@ enum class UpdateFailure {
  *    Android itself refuses an APK from a different signer, so this can't replace Jolpai with
  *    something else.
  *
- * The state lives here, not in the screen, so a download keeps going if the user leaves About.
+ * The state lives here, not in the screen, so a download keeps going if the user opens another page.
  */
 object AppUpdater {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

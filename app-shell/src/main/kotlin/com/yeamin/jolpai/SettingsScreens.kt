@@ -62,6 +62,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yeamin.jolpai.core.model.LayoutId
 import com.yeamin.jolpai.core.model.ToolbarItem
+import com.yeamin.jolpai.ui.inThisBuild
 import com.yeamin.jolpai.core.settings.KeyboardSettings
 import com.yeamin.jolpai.data.ClipRetention
 import com.yeamin.jolpai.ui.R as UiR
@@ -82,9 +83,9 @@ fun TextBadge(text: String) {
 
 private fun layoutHint(id: LayoutId): String = when (id) {
     LayoutId.ENGLISH -> tr("QWERTY · hold a letter for é, ñ", "QWERTY · অক্ষর চেপে ধরলে é, ñ")
-    LayoutId.AVRO -> tr("Type how it sounds: ami → আমি · reph: rr", "উচ্চারণ মতো লিখুন: ami → আমি · রেফ: rr")
-    LayoutId.NATIONAL -> tr("Same as Ridmik · hold a key for its corner letter", "রিদমিকের মতো · কোণের অক্ষর পেতে কী চেপে ধরুন")
-    LayoutId.PROBHAT -> tr("As on a computer · corners show the Shift letter", "কম্পিউটারের মতো · কোণে শিফটের অক্ষর")
+    LayoutId.AVRO -> tr("Type how it sounds: ami → আমি", "উচ্চারণ মতো লিখুন: ami → আমি")
+    LayoutId.NATIONAL -> tr("Bangla letters, like Ridmik", "বাংলা অক্ষর, রিদমিকের মতো")
+    LayoutId.PROBHAT -> tr("Same as on a computer", "কম্পিউটারের মতো")
 }
 
 /** Which layouts are on, which one to start with, and how to switch. */
@@ -116,15 +117,15 @@ fun LanguagesScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () ->
         }
         SettingsNote(
             tr(
-                "At least one layout stays on. Tap 🌐 to switch layout; hold it for the list and other keyboards.",
-                "অন্তত একটি লেআউট চালু থাকবে। লেআউট বদলাতে 🌐 চাপুন; তালিকা ও অন্য কীবোর্ড পেতে চেপে ধরুন।",
+                "At least one layout stays on. Tap 🌐 to switch layout; hold it for the list and other keyboards. In অভ্র, rr types a reph.",
+                "অন্তত একটি লেআউট চালু থাকবে। লেআউট বদলাতে 🌐 চাপুন; তালিকা ও অন্য কীবোর্ড পেতে চেপে ধরুন। অভ্রতে রেফ দিতে rr লিখুন।",
             ),
         )
 
         SettingsGroup(tr("Starting layout", "শুরুর লেআউট")) {
             SettingsSwitch(
                 tr("Remember last layout", "শেষ লেআউট মনে রাখুন"),
-                tr("Start with the layout you used last", "শেষবার যে লেআউটে ছিলেন, সেটিতেই শুরু"),
+                tr("Start with the one you used last", "শেষবার যেটি ব্যবহার করেছেন"),
                 settings.rememberLastLayout,
                 vm::setRememberLastLayout,
                 UiR.drawable.ms_history,
@@ -132,7 +133,7 @@ fun LanguagesScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () ->
             if (settings.rememberLastLayout) {
                 SettingsSwitch(
                     tr("Remember for each app", "প্রতিটি অ্যাপে আলাদা মনে রাখুন"),
-                    tr("Bangla in Messenger, English in Gmail: each app opens the way you left it", "মেসেঞ্জারে বাংলা, জিমেইলে ইংরেজি: যে অ্যাপে যেটি ব্যবহার করেছেন, সেটিই খুলবে"),
+                    tr("Each app keeps its own layout", "প্রতিটি অ্যাপে নিজের লেআউট থাকে"),
                     settings.rememberLayoutPerApp,
                     vm::setRememberLayoutPerApp,
                     UiR.drawable.ms_keyboard,
@@ -148,15 +149,17 @@ fun LanguagesScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () ->
             )
         }
 
-        SettingsGroup(tr("Offline translation", "অফলাইন অনুবাদ"), tone = GroupTone.TERTIARY) {
-            OfflineTranslationSetting()
+        if (com.yeamin.jolpai.ui.OfflineTranslator.AVAILABLE) {
+            SettingsGroup(tr("Offline translation", "অফলাইন অনুবাদ"), tone = GroupTone.TERTIARY) {
+                OfflineTranslationSetting()
+            }
+            SettingsNote(
+                tr(
+                    "Tap Translate in the top bar, type, and insert the translation. It runs on your phone; only the pack is downloaded from Google.",
+                    "ওপরের বারে অনুবাদ চাপুন, লিখুন, তারপর অনুবাদটি বসান। অনুবাদ ফোনেই হয়; শুধু প্যাকটি Google থেকে ডাউনলোড হয়।",
+                ),
+            )
         }
-        SettingsNote(
-            tr(
-                "Tap Translate in the top bar, type, and insert the translation. It runs on your phone; only the pack is downloaded from Google.",
-                "ওপরের বারে অনুবাদ চাপুন, লিখুন, তারপর অনুবাদটি বসান। অনুবাদ ফোনেই হয়; শুধু প্যাকটি Google থেকে ডাউনলোড হয়।",
-            ),
-        )
     }
 }
 
@@ -202,8 +205,8 @@ private fun OfflineTranslationSetting() {
 fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Unit) {
     SettingsScaffold(tr("Typing & gestures", "টাইপিং ও জেসচার"), onBack) {
         SettingsGroup(tr("Typing", "টাইপিং")) {
-            SettingsSwitch(tr("Automatic capitals", "নিজে থেকে বড় হাতের অক্ষর"), tr("Capital letter at the start of each English sentence", "ইংরেজি বাক্যের শুরুতে বড় হাতের অক্ষর"), settings.autoCapitalize, vm::setAutoCapitalize, UiR.drawable.ms_text_fields)
-            SettingsSwitch(tr("Double-space full stop", "দুই স্পেসে দাঁড়ি"), tr("Two spaces type “. ” in English and “। ” in Bangla", "দুবার স্পেস দিলে বাংলায় “। ”, ইংরেজিতে “. ”"), settings.doubleSpacePeriod, vm::setDoubleSpacePeriod, UiR.drawable.ms_space_bar)
+            SettingsSwitch(tr("Automatic capitals", "নিজে থেকে বড় হাতের অক্ষর"), tr("At the start of English sentences", "ইংরেজি বাক্যের শুরুতে"), settings.autoCapitalize, vm::setAutoCapitalize, UiR.drawable.ms_text_fields)
+            SettingsSwitch(tr("Double-space full stop", "দুই স্পেসে দাঁড়ি"), tr("Two spaces type “. ” or “। ”", "দুবার স্পেস দিলে “। ” বা “. ”"), settings.doubleSpacePeriod, vm::setDoubleSpacePeriod, UiR.drawable.ms_space_bar)
             SettingsSwitch(
                 tr("Fix vowel signs", "কার নিজে থেকে ঠিক হবে"),
                 tr(
@@ -220,8 +223,8 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
             SettingsSwitch(
                 tr("Swipe typing", "সোয়াইপ করে লেখা"),
                 tr(
-                    "Slide over a word's letters without lifting your finger, on the English and Avro keyboards. On Avro, valobashi gives ভালোবাসি.",
-                    "ইংরেজি ও অভ্র কীবোর্ডে আঙুল না তুলে শব্দের অক্ষরগুলোর ওপর দিয়ে টেনে নিন। অভ্রতে valobashi টানলে ভালোবাসি।",
+                    "Slide across a word's letters, in English and অভ্র",
+                    "শব্দের অক্ষরগুলোর ওপর আঙুল টেনে লিখুন, ইংরেজি ও অভ্রতে",
                 ),
                 settings.glideTyping,
                 vm::setGlideTyping,
@@ -230,8 +233,8 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
             SettingsSwitch(
                 tr("Swipe gestures", "সোয়াইপ জেসচার"),
                 tr(
-                    "Slide on the space bar to move the cursor; slide left from backspace to delete words.",
-                    "স্পেস বারে সোয়াইপ করে কার্সর সরান; ব্যাকস্পেস থেকে বাঁয়ে সোয়াইপ করে শব্দ মুছুন।",
+                    "Slide on space for the cursor, left from backspace to delete words",
+                    "স্পেসে টেনে কার্সর সরান, ব্যাকস্পেস থেকে বাঁয়ে টেনে শব্দ মুছুন",
                 ),
                 settings.cursorSwipe,
                 vm::setCursorSwipe,
@@ -240,8 +243,8 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
             SettingsSwitch(
                 tr("Trackpad: change lines", "ট্র্যাকপ্যাডে লাইন বদল"),
                 tr(
-                    "Hold the space bar to move the cursor; up and down change lines too.",
-                    "স্পেস বার চেপে ধরে কার্সর সরান; ওপর-নিচে সরালে লাইনও বদলাবে।",
+                    "Hold space, then slide up or down",
+                    "স্পেস চেপে ধরে ওপর-নিচে টানুন",
                 ),
                 settings.trackpadVertical,
                 vm::setTrackpadVertical,
@@ -253,8 +256,8 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
                     tr("Hold Enter and let go without sliding to open emoji.", "এন্টার চেপে ধরে না সরিয়ে ছেড়ে দিলে ইমোজি খুলবে।")
                 } else {
                     tr(
-                        "Hold Enter to open emoji. A tap works as usual. Choose another shortcut or the hold time in Custom gestures.",
-                        "ইমোজি খুলতে এন্টার চেপে ধরুন। সাধারণ চাপ আগের মতোই কাজ করবে। অন্য শর্টকাট বা কতক্ষণ ধরবেন, নিজের মতো জেসচারে বদলান।",
+                        "A normal tap works as before. Change it in Custom gestures.",
+                        "সাধারণ চাপ আগের মতোই কাজ করে। বদলাতে “নিজের মতো জেসচার”-এ যান।",
                     )
                 },
                 settings.enterHoldEmoji,
@@ -286,8 +289,8 @@ fun TypingScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Un
             SettingsSwitch(
                 tr("Learn my touch", "আমার টাচ শেখা"),
                 tr(
-                    "Learns where you tap each key. Never in password or private fields.",
-                    "আপনি কী-এর কোথায় চাপেন তা শেখে। পাসওয়ার্ড বা প্রাইভেট ঘরে কখনো নয়।",
+                    "Learns where you tap. Never in password or private fields.",
+                    "কোথায় চাপেন তা শেখে। পাসওয়ার্ড বা প্রাইভেট ঘরে নয়।",
                 ),
                 settings.touchCalibration,
                 vm::setTouchCalibration,
@@ -317,7 +320,7 @@ private fun LongPressSetting(current: Int, onChange: (Int) -> Unit) {
     val shown = dragging?.let { snap(it) } ?: current
     // Slider, labels and presets line up with the title, past the icon badge (40 dp + 16 dp gap).
     val indent = Modifier.padding(start = 56.dp)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.highlight(tr("Hold time", "চেপে ধরার সময়")).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconBadge(UiR.drawable.ms_touch_long)
             Spacer(Modifier.width(16.dp))
@@ -431,17 +434,18 @@ fun SuggestionsScreen(vm: MainViewModel, settings: KeyboardSettings, personalWor
     SettingsScaffold(tr("Suggestions & spelling", "সাজেশন ও বানান"), onBack) {
         SettingsGroup(tr("Basics", "মূল")) {
             SettingsSwitch(tr("Show suggestions", "সাজেশন দেখান"), tr("Word choices above the keys", "কী-গুলোর ওপরে শব্দের সাজেশন"), settings.showSuggestions, vm::setShowSuggestions, UiR.drawable.ms_lightbulb)
-            SettingsSwitch(tr("Autocorrect", "অটোকারেক্ট"), tr("Fixes English typos when you press space. Backspace undoes it.", "স্পেস চাপলে ইংরেজি ভুল বানান ঠিক করে। ব্যাকস্পেস চাপলে আগের মতো হয়।"), settings.autoCorrect, vm::setAutoCorrect, UiR.drawable.ms_spellcheck, enabled = settings.showSuggestions)
-            SettingsSwitch(tr("Next-word suggestions", "পরের শব্দের সাজেশন"), tr("Suggests the word you'll likely type next", "পরে যে শব্দ লিখতে পারেন, তার সাজেশন"), settings.nextWordPrediction, vm::setNextWordPrediction, UiR.drawable.ms_auto_awesome, enabled = settings.showSuggestions)
+            SettingsSwitch(tr("Autocorrect", "অটোকারেক্ট"), tr("Fixes English typos on space. Backspace undoes it.", "স্পেস চাপলে ইংরেজি ভুল ঠিক করে। ব্যাকস্পেসে আগের মতো হয়।"), settings.autoCorrect, vm::setAutoCorrect, UiR.drawable.ms_spellcheck, enabled = settings.showSuggestions)
+            SettingsSwitch(tr("Next-word suggestions", "পরের শব্দের সাজেশন"), tr("Guesses what you type next", "পরে যে শব্দ লিখতে পারেন"), settings.nextWordPrediction, vm::setNextWordPrediction, UiR.drawable.ms_auto_awesome, enabled = settings.showSuggestions)
         }
+        if (!settings.showSuggestions) SettingsNote(tr("Turn on suggestions to use the rest.", "বাকিগুলো পেতে সাজেশন চালু করুন।"))
         SettingsGroup(tr("Extras", "আরও")) {
             SettingsSwitch(tr("Emoji suggestions", "ইমোজি সাজেশন"), "pizza → 🍕, হাসি → 😄", settings.emojiSuggestions, vm::setEmojiSuggestions, UiR.drawable.ms_mood, enabled = settings.showSuggestions)
             ContactNamesSetting(vm, settings)
             SettingsSwitch(
                 tr("On-device AI predictions", "ফোনেই এআই সাজেশন"),
                 tr(
-                    "Smarter suggestions in English and Bangla. Runs only on this phone.",
-                    "ইংরেজি ও বাংলায় আরও ভালো সাজেশন। শুধু এই ফোনেই চলে।",
+                    "Smarter, and runs only on this phone",
+                    "আরও ভালো, শুধু এই ফোনেই চলে",
                 ),
                 settings.smartPredictions, vm::setSmartPredictions, UiR.drawable.ms_auto_awesome, enabled = settings.showSuggestions,
             )
@@ -453,7 +457,7 @@ fun SuggestionsScreen(vm: MainViewModel, settings: KeyboardSettings, personalWor
                 ),
                 settings.banglishSuggestions, vm::setBanglishSuggestions, UiR.drawable.ms_spellcheck, enabled = settings.showSuggestions,
             )
-            SettingsSwitch(tr("Block offensive words", "খারাপ শব্দ বাদ দিন"), tr("Never suggested, but you can still type them", "সাজেশনে আসবে না, তবে নিজে লিখতে পারবেন"), settings.blockOffensiveWords, vm::setBlockOffensiveWords, UiR.drawable.ms_block, enabled = settings.showSuggestions)
+            SettingsSwitch(tr("Block offensive words", "খারাপ শব্দ বাদ দিন"), tr("You can still type them", "নিজে লিখতে পারবেন"), settings.blockOffensiveWords, vm::setBlockOffensiveWords, UiR.drawable.ms_block, enabled = settings.showSuggestions)
         }
         SettingsGroup(tr("AI models", "এআই মডেল")) {
             val modelsOn = settings.showSuggestions && settings.smartPredictions
@@ -568,12 +572,13 @@ private fun toolbarIcon(item: ToolbarItem): Int = when (item) {
 /** Which tools appear above the keys, and in what order. */
 @Composable
 fun ToolbarScreen(
-    items: List<ToolbarItem>,
+    toolbar: List<ToolbarItem>,
     onChange: (List<ToolbarItem>) -> Unit,
     onBack: () -> Unit,
     placement: com.yeamin.jolpai.core.settings.PanelPlacement,
     onPlacement: (com.yeamin.jolpai.core.settings.PanelPlacement) -> Unit,
 ) {
+    val items = toolbar.inThisBuild()
     SettingsScaffold(tr("Top bar & panels", "ওপরের বার ও প্যানেল"), onBack) {
         SettingsNote(tr("Easy setup on Home sets all of this in one tap.", "হোম পাতার “সহজ সেটআপ” থেকে এক ট্যাপে সব ঠিক করা যায়।"))
         SettingsGroup {
@@ -588,7 +593,7 @@ fun ToolbarScreen(
         }
         SettingsNote(tr("Tools above the keys. While suggestions show, tap the grid button to see them.", "কী-গুলোর ওপরের টুল। সাজেশন দেখালে গ্রিড বোতাম চেপে টুলগুলো দেখুন।"))
         SettingsGroup {
-            val ordered = items + ToolbarItem.entries.filter { it !in items }
+            val ordered = items + ToolbarItem.entries.inThisBuild().filter { it !in items }
             ordered.forEach { item ->
                 val on = item in items
                 val index = items.indexOf(item)
@@ -622,6 +627,7 @@ fun ToolbarScreen(
 @Composable
 fun PrivacyScreen(vm: MainViewModel, settings: KeyboardSettings, learnedWordCount: Int, onBack: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
+    val messages = LocalMessages.current
     SettingsScaffold(tr("Privacy", "গোপনীয়তা"), onBack) {
         SettingsNote(
             tr(
@@ -657,7 +663,7 @@ fun PrivacyScreen(vm: MainViewModel, settings: KeyboardSettings, learnedWordCoun
             },
             confirmButton = {
                 TextButton(onClick = {
-                    vm.clearLearnedData()
+                    vm.clearLearnedData { undo -> messages.say(tr("Learned words cleared", "শেখা শব্দ মুছে ফেলা হয়েছে"), undo) }
                     confirm = false
                 }) { Text(tr("Clear", "মুছে ফেলুন")) }
             },

@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -36,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -62,17 +62,30 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.delay
 import com.yeamin.jolpai.ui.R as UiR
 
 /*
  * Jolpai's settings design system: Material 3 with Material Symbols (Rounded) icons, the same
  * icon files the keyboard draws (keyboard-ui/res/drawable/ms_*.xml).
  *
- * Every screen is a SettingsScaffold (large collapsing title, round back button) holding
+ * Every screen is a SettingsScaffold (title beside the back button) holding
  * SettingsGroups: rounded cards of rows, each row led by a tinted icon badge.
  */
 
@@ -82,9 +95,48 @@ fun MsIcon(@DrawableRes res: Int, contentDescription: String?, modifier: Modifie
     Icon(painterResource(res), contentDescription, modifier, tint)
 
 /**
- * A settings screen: large title that collapses as you scroll, back arrow, and [content]
- * in a column with the standard side margins. [scrollable] false lets the content hold its
- * own lazy list (give that list `Modifier.weight(1f)`).
+ * The setting the search box just opened: its row scrolls into view and is tinted for a moment,
+ * so nobody has to hunt for it on the page. [title] is the row's title in the app's language.
+ */
+class Highlight {
+    var title by mutableStateOf<String?>(null)
+}
+
+val LocalHighlight = staticCompositionLocalOf { Highlight() }
+
+/** How long a found setting stays tinted. */
+const val HIGHLIGHT_MS = 2600L
+
+/** Tints this row and brings it into view while it is the one search opened (see [Highlight]). */
+@Composable
+fun Modifier.highlight(title: String?, corner: Int = 20): Modifier {
+    val on = title != null && LocalHighlight.current.title == title
+    val requester = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+    if (on) {
+        LaunchedEffect(title) {
+            delay((PAGE_MS + PAGE_DELAY_MS).toLong()) // once the page has slid in
+            // Some room above and below, so the row is clear of the title and the floating button.
+            requester.bringIntoView(with(density) { Rect(0f, -96.dp.toPx(), 1f, 170.dp.toPx()) })
+        }
+    }
+    val tint by animateColorAsState(
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (on) 1f else 0f),
+        tween(400),
+        label = "highlight",
+    )
+    return this.bringIntoViewRequester(requester).background(tint, RoundedCornerShape(corner.dp))
+}
+
+/** Whether the window is tall enough to keep the keyboard preview in view above a page's settings. */
+@Composable
+fun canPinPreview(): Boolean =
+    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } >= 640.dp
+
+/**
+ * A settings screen: title beside the back arrow, and [content] in a column with the standard
+ * side margins. [pinned] stays in view above it while it scrolls (the keyboard preview).
+ * [scrollable] false lets the content hold its own lazy list (give that list `Modifier.weight(1f)`).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,18 +144,19 @@ fun SettingsScaffold(
     title: String,
     onBack: (() -> Unit)?,
     scrollable: Boolean = true,
+    pinned: (@Composable ColumnScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            TopAppBar(
+                title = { Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) { MsIcon(UiR.drawable.ms_arrow_back, tr("Back", "পেছনে")) }
@@ -113,23 +166,26 @@ fun SettingsScaffold(
                 scrollBehavior = scroll,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    // Over a pinned preview the bar keeps the page's colour: only what is under both scrolls.
+                    scrolledContainerColor = if (pinned == null) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface,
                 ),
             )
         },
     ) { inner ->
-        Column(
-            Modifier
-                .padding(inner)
-                .imePadding()
-                .fillMaxSize()
-                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            content()
-            // Room under the last row for the floating "try the keyboard" button.
-            if (scrollable) Spacer(Modifier.height(FabClearance))
+        Column(Modifier.padding(inner).imePadding().fillMaxSize()) {
+            if (pinned != null) Column(Modifier.padding(horizontal = 16.dp), content = pinned)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                content()
+                // Room under the last row for the floating "try the keyboard" button.
+                if (scrollable) Spacer(Modifier.height(FabClearance))
+            }
         }
     }
 }
@@ -156,7 +212,7 @@ private fun GroupBody(title: String?, content: @Composable ColumnScope.() -> Uni
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.padding(vertical = 6.dp), content = content)
+            Column(Modifier.highlight(title, corner = 24).padding(vertical = 6.dp), content = content)
         }
     }
 }
@@ -167,7 +223,7 @@ enum class GroupTone { PRIMARY, SECONDARY, TERTIARY }
 val LocalGroupTone = compositionLocalOf { GroupTone.SECONDARY }
 
 @Composable
-private fun toneColors(tone: GroupTone): Pair<Color, Color> = with(MaterialTheme.colorScheme) {
+internal fun toneColors(tone: GroupTone): Pair<Color, Color> = with(MaterialTheme.colorScheme) {
     when (tone) {
         GroupTone.PRIMARY -> primaryContainer to onPrimaryContainer
         GroupTone.SECONDARY -> secondaryContainer to onSecondaryContainer
@@ -214,10 +270,12 @@ private fun RowBody(
     summary: String?,
     enabled: Boolean,
     modifier: Modifier,
+    summaryLines: Int = Int.MAX_VALUE,
     trailing: @Composable (() -> Unit)?,
 ) {
     Row(
         modifier
+            .highlight(title)
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -231,7 +289,13 @@ private fun RowBody(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal))
             if (!summary.isNullOrEmpty()) {
-                Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = summaryLines,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         if (trailing != null) {
@@ -241,7 +305,7 @@ private fun RowBody(
     }
 }
 
-/** A row that opens something: icon badge, title, summary and a chevron. */
+/** A row that opens something: icon badge, title, summary (at most [summaryLines] lines) and a chevron. */
 @Composable
 fun SettingsItem(
     title: String,
@@ -249,6 +313,7 @@ fun SettingsItem(
     @DrawableRes icon: Int? = null,
     enabled: Boolean = true,
     showChevron: Boolean = true,
+    summaryLines: Int = Int.MAX_VALUE,
     trailing: @Composable (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -260,6 +325,7 @@ fun SettingsItem(
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(20.dp))
             .clickable(interactionSource = source, indication = ripple(), enabled = enabled, onClick = onClick),
+        summaryLines,
         trailing ?: if (showChevron) {
             { MsIcon(UiR.drawable.ms_chevron_right, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
@@ -291,8 +357,8 @@ fun SettingsSwitch(
 
 /**
  * One choice of a few, in a single row: icon, title and a short explanation, with the choices as
- * chips underneath (segmented buttons when there are three or fewer short ones). It replaces a
- * group of radio rows plus a separate note, so a page shows the same options in less space.
+ * buttons underneath across the whole card (equal widths when there are three or fewer short ones).
+ * It replaces a group of radio rows plus a separate note, so a page shows the same options in less space.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -307,6 +373,7 @@ fun <T> SettingsChoice(
 ) {
     Column(
         Modifier
+            .highlight(title)
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .alpha(if (enabled) 1f else 0.45f),
@@ -324,36 +391,42 @@ fun <T> SettingsChoice(
             }
         }
         Spacer(Modifier.height(10.dp))
-        // Choices line up with the title, past the icon badge (40 dp + 16 dp gap).
-        val indent = if (icon != null) Modifier.padding(start = 56.dp) else Modifier
         if (options.size <= 3 && options.all { it.second.length <= 12 }) {
-            SingleChoiceSegmentedButtonRow(indent.fillMaxWidth()) {
-                options.forEachIndexed { i, (value, label) ->
-                    SegmentedButton(
-                        selected = value == selected,
-                        onClick = { onSelect(value) },
-                        shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                        enabled = enabled,
-                    ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEach { (value, label) ->
+                    ChoiceButton(label, value == selected, enabled, Modifier.weight(1f)) { onSelect(value) }
                 }
             }
         } else {
-            FlowRow(indent, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                options.forEach { (value, label) ->
-                    val on = value == selected
-                    FilterChip(
-                        selected = on,
-                        onClick = { onSelect(value) },
-                        enabled = enabled,
-                        label = { Text(label) },
-                        leadingIcon = if (on) {
-                            { MsIcon(UiR.drawable.ms_check, null, Modifier.size(18.dp)) }
-                        } else {
-                            null
-                        },
-                    )
-                }
+            FlowRow(
+                Modifier.fillMaxWidth().selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                options.forEach { (value, label) -> ChoiceButton(label, value == selected, enabled) { onSelect(value) } }
             }
+        }
+    }
+}
+
+/** One of a [SettingsChoice]'s options: outlined, and filled when it is the one in use. */
+@Composable
+private fun ChoiceButton(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val container by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainer, label = "choice")
+    val line by animateColorAsState(if (selected) scheme.primary else scheme.outline.copy(alpha = 0.6f), label = "choiceLine")
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        color = container,
+        contentColor = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+        border = BorderStroke(1.dp, line),
+        modifier = modifier.semantics { role = Role.RadioButton },
+    ) {
+        Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
     }
 }

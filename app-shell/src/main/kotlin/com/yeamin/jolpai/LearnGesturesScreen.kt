@@ -157,7 +157,11 @@ private fun lessonGroups(): List<LessonGroup> = listOf(
             ),
             Lesson(
                 tr("Close a panel", "প্যানেল বন্ধ করুন"),
-                tr("Swipe down on the emoji, clipboard, translate or check panel.", "ইমোজি, ক্লিপবোর্ড, অনুবাদ বা চেক প্যানেলে নিচে সোয়াইপ করুন।"),
+                if (com.yeamin.jolpai.ui.OfflineTranslator.AVAILABLE) {
+                    tr("Swipe down on the emoji, clipboard, translate or check panel.", "ইমোজি, ক্লিপবোর্ড, অনুবাদ বা চেক প্যানেলে নিচে সোয়াইপ করুন।")
+                } else {
+                    tr("Swipe down on the emoji, clipboard or check panel.", "ইমোজি, ক্লিপবোর্ড বা চেক প্যানেলে নিচে সোয়াইপ করুন।")
+                },
                 tr("The panel closes and the keys come back.", "প্যানেল বন্ধ হয়ে কী-গুলো ফিরে আসে।"),
                 Motion.SWIPE_DOWN, Target.PANEL,
             ),

@@ -57,4 +57,19 @@ class SettingsIndexTest {
             assertTrue(e.bn, SettingsIndex.search(e.bn).any { it.screen == e.screen })
         }
     }
+
+    @Test fun `updates and what's new are on the home page`() {
+        assertEquals(Destination.HOME, first("what's new"))
+        assertEquals(Destination.HOME, first("changelog"))
+        // The F-Droid build has no updater, so nothing there may point at one.
+        assertEquals(IN_APP_UPDATES, SettingsIndex.entries.any { it.en == "Check for updates" })
+        if (IN_APP_UPDATES) {
+            assertEquals(Destination.HOME, first("update"))
+            assertEquals(Destination.HOME, first("আপডেট"))
+        }
+    }
+
+    @Test fun `the search page has its common settings`() {
+        assertEquals(7, SettingsIndex.popular.size)
+    }
 }

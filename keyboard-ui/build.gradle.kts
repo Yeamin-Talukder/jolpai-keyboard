@@ -28,6 +28,20 @@ android {
         minSdk = 26
         buildConfigField("String", "KLIPY_API_KEY", "\"${klipyApiKey.trim()}\"")
     }
+    // "full" (GitHub) has everything. "fdroid" leaves out what F-Droid doesn't allow: Google's ML
+    // Kit (offline translation, Gemini Nano proofreading) and the in-app updater. See docs/F-DROID.md.
+    flavorDimensions += "store"
+    productFlavors {
+        create("full") {
+            dimension = "store"
+            isDefault = true
+        }
+        create("fdroid") {
+            dimension = "store"
+            // Never a built-in GIF key, even if this computer has one: GIFs need the user's own.
+            buildConfigField("String", "KLIPY_API_KEY", "\"\"")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -57,9 +71,9 @@ dependencies {
     // The look of a password manager's suggestions in the bar above the keys.
     implementation(libs.androidx.autofill)
     // Offline English/Bangla translation (on-device; the Bangla pack is downloaded on request).
-    implementation(libs.mlkit.translate)
+    "fullImplementation"(libs.mlkit.translate)
     // Deeper English proofreading with Gemini Nano on phones that have it (AICore); beta.
-    implementation(libs.mlkit.genai.proofreading)
+    "fullImplementation"(libs.mlkit.genai.proofreading)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

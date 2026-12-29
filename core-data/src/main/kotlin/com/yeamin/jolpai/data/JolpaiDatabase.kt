@@ -71,6 +71,12 @@ interface HistoryDao {
     @Upsert suspend fun upsertSelection(e: AvroSelectionEntity)
     @Upsert suspend fun upsertPersonal(e: PersonalWordEntity)
 
+    // Whole lists in one go, for putting back what "Clear learned data" removed.
+    @Upsert suspend fun upsertWords(e: List<LearnedWordEntity>)
+    @Upsert suspend fun upsertBigrams(e: List<LearnedBigramEntity>)
+    @Upsert suspend fun upsertTrigrams(e: List<LearnedTrigramEntity>)
+    @Upsert suspend fun upsertSelections(e: List<AvroSelectionEntity>)
+
     @Query("DELETE FROM avro_selection WHERE roman = :roman")
     suspend fun deleteSelection(roman: String)
 

@@ -91,17 +91,22 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.launch
 import com.yeamin.jolpai.ui.R as UiR
 
 /**
  * The real keyboard view, drawn with [theme] and [settings]: what you see here is exactly what
- * the keyboard looks like. Keys respond (shift, layouts) but type nowhere.
+ * the keyboard looks like. Keys respond (shift, layouts) but type nowhere. [compact] draws lower
+ * rows, for keeping it in view above a page's settings; a change of height still shows.
  */
 @Composable
-fun KeyboardPreview(theme: KeyboardTheme, settings: KeyboardSettings) {
-    key(theme, settings.heightPortrait, settings.numberRow, settings.oneHanded, settings.enabledLayouts, settings.toolbar, settings.panelPlacement, settings.keyLook, settings.keyFont, settings.banglaKeyFont, settings.customKeyFontVersion) {
+fun KeyboardPreview(theme: KeyboardTheme, settings: KeyboardSettings, compact: Boolean = false) {
+    // Lower rows need smaller letters, or they would touch the corner symbols.
+    val drawn = if (compact) theme.copy(labelScale = theme.labelScale * COMPACT_LABELS) else theme
+    key(compact, theme, settings.heightPortrait, settings.numberRow, settings.oneHanded, settings.enabledLayouts, settings.toolbar, settings.panelPlacement, settings.keyLook, settings.keyFont, settings.banglaKeyFont, settings.customKeyFontVersion) {
         AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,9 +124,9 @@ fun KeyboardPreview(theme: KeyboardTheme, settings: KeyboardSettings) {
                         view.render(controller.state.value)
                     },
                     servicePanel = { _, _, _ -> },
-                    palette = KeyboardPalette.from(context, theme),
+                    palette = KeyboardPalette.from(context, drawn),
                     options = KeyboardContainer.LayoutOptions(
-                        heightScale = settings.heightPortrait / 100f,
+                        heightScale = settings.heightPortrait / 100f * if (compact) COMPACT_ROWS else 1f,
                         oneHanded = settings.oneHanded,
                         keyFont = settings.keyFont,
                         banglaKeyFont = settings.banglaKeyFont,
@@ -135,11 +140,16 @@ fun KeyboardPreview(theme: KeyboardTheme, settings: KeyboardSettings) {
     }
 }
 
+/** How much lower and smaller the compact preview's rows and letters are than the real keyboard's. */
+private const val COMPACT_ROWS = 0.66f
+private const val COMPACT_LABELS = 0.8f
+
 /**
  * Theme gallery: the keyboard as it looks now, then every built-in theme as a card in a grid,
- * grouped by kind. The kind filters stay pinned under the title while the grid scrolls. Tap a
- * card to use the theme; its pencil makes your own copy to customise. Your themes are rows with
- * edit, copy, share and delete. The grid is lazy: only the cards on screen are drawn.
+ * grouped by kind. The preview and the kind filters stay in view while the grid scrolls, so a
+ * theme tapped far down still shows at once. Tap a card to use the theme (with Undo); Customise
+ * makes your own copy of the one in use. Your themes are rows with edit, copy, share and delete.
+ * The grid is lazy: only the cards on screen are drawn.
  */
 @Composable
 fun ThemesScreen(
@@ -173,8 +183,47 @@ fun ThemesScreen(
     val grid = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val full: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+    val messages = LocalMessages.current
+    fun use(id: String, name: String) {
+        if (id != inUseId) vm.selectTheme(id) { undo -> messages.say(tr("$name is on", "$name চালু হয়েছে"), undo) }
+    }
+    // Pinned while there is room for it; not while the keyboard is up for the import box.
+    val roomy = canPinPreview()
+    var importing by remember { mutableStateOf(false) }
+    val preview: @Composable () -> Unit = {
+        Column {
+            KeyboardPreview(shown(active), settings, compact = roomy)
+            Row(Modifier.padding(start = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(tr("In use: ${active.name}", "এখন চালু: ${active.name}"), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        festival?.let {
+                            tr("Today's festival theme. Tap any theme to use yours instead.", "আজকের উৎসবের থিম। নিজের পছন্দেরটি চালু করতে যেকোনো থিমে চাপুন।")
+                        } ?: listOfNotNull(themeTypeLabel(active.id), if (active.dynamic) wallpaperSummary() else liveSummary(active)).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (festival != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                // Your own theme is edited as it is; a built-in one is copied first. The copy keeps
+                // everything, including how the theme changes by itself (app colour, time of day,
+                // drifting glows, wallpaper colours).
+                FilledTonalButton(
+                    onClick = { if (active.id.startsWith(KeyboardTheme.CUSTOM_PREFIX)) onEdit(active) else vm.duplicateTheme(active, onEdit) },
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                ) {
+                    MsIcon(UiR.drawable.ms_edit, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Customise", "নিজের মতো করুন"))
+                }
+            }
+        }
+    }
 
     SettingsScaffold(tr("Themes", "থিম"), onBack, scrollable = false) {
+        if (roomy && !importing) preview()
         // Pinned: outside the grid, so it stays put while the themes scroll under it.
         ThemeFilters(filter, customThemes.size) { picked ->
             filter = picked
@@ -188,33 +237,7 @@ fun ThemesScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item(key = "preview", span = full) {
-                Column {
-                    KeyboardPreview(shown(active), settings)
-                    Text(
-                        tr("In use: ${active.name}", "এখন চালু: ${active.name}"),
-                        Modifier.padding(horizontal = 4.dp),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        listOfNotNull(themeTypeLabel(active.id), if (active.dynamic) wallpaperSummary() else liveSummary(active)).joinToString(" · "),
-                        Modifier.padding(horizontal = 4.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    festival?.let {
-                        Text(
-                            tr(
-                                "Today's festival theme (${it.name}). Tap any theme to use yours instead.",
-                                "আজকের উৎসবের থিম (${it.name})। নিজের পছন্দেরটি চালু করতে যেকোনো থিমে চাপুন।",
-                            ),
-                            Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
+            if (!roomy) item(key = "preview", span = full) { preview() }
 
             ThemeFamily.entries.filter { shows(it.name) }.forEach { family ->
                 if (family == ThemeFamily.CHAMELEON) {
@@ -256,17 +279,11 @@ fun ThemesScreen(
                                 tr("System", "সিস্টেম"),
                                 BuiltInThemes.forSystem(systemDark),
                                 inUseId == KeyboardTheme.SYSTEM_ID,
-                                onCustomise = null,
-                            ) { vm.selectTheme(KeyboardTheme.SYSTEM_ID) }
+                            ) { use(KeyboardTheme.SYSTEM_ID, tr("System", "সিস্টেম")) }
                         }
                     }
                     items(type.themes, key = { "${type.name}/${it.id}" }) { t ->
-                        // The copy keeps everything, including how the theme changes by itself
-                        // (app colour, time of day, drifting glows, wallpaper colours); a
-                        // Chameleon is copied in the colour it is shown in.
-                        ThemeCard(t.name, shown(t), inUseId == t.id, onCustomise = { vm.duplicateTheme(t, onEdit) }) {
-                            vm.selectTheme(t.id)
-                        }
+                        ThemeCard(t.name, shown(t), inUseId == t.id) { use(t.id, t.name) }
                     }
                 }
             }
@@ -298,7 +315,7 @@ fun ThemesScreen(
                     }
                 }
                 items(BuiltInThemes.festivals, key = { "festival/${it.id}" }) { t ->
-                    ThemeCard(t.name, t, inUseId == t.id, onCustomise = { vm.duplicateTheme(t, onEdit) }) { vm.selectTheme(t.id) }
+                    ThemeCard(t.name, t, inUseId == t.id) { use(t.id, t.name) }
                 }
             }
 
@@ -309,7 +326,7 @@ fun ThemesScreen(
                         SettingsGroup {
                             if (customThemes.isEmpty()) {
                                 SettingsNote(
-                                    tr("Tap the pencil on any theme to make your own copy.", "নিজের কপি বানাতে যেকোনো থিমের পেনসিলে চাপুন।"),
+                                    tr("Pick a theme, then Customise, to make your own.", "নিজের থিম বানাতে একটি থিম বেছে “নিজের মতো করুন” চাপুন।"),
                                     Modifier.padding(vertical = 8.dp),
                                 )
                             }
@@ -330,7 +347,7 @@ fun ThemesScreen(
                                             MsIcon(UiR.drawable.ms_delete, tr("Delete ${t.name}", "${t.name} মুছুন"))
                                         }
                                     },
-                                ) { vm.selectTheme(t.id) }
+                                ) { use(t.id, t.name) }
                             }
                         }
                         exported?.let {
@@ -348,7 +365,7 @@ fun ThemesScreen(
                                     onValueChange = { importText = it },
                                     placeholder = { Text(tr("Paste theme text", "থিমের লেখা পেস্ট করুন")) },
                                     shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().onFocusChanged { importing = it.isFocused },
                                     maxLines = 4,
                                 )
                                 FilledTonalButton(onClick = {
@@ -437,14 +454,13 @@ private fun SectionHeader(title: String, count: Int, note: String?) {
 
 /**
  * One theme in the gallery grid: a keyboard sketch in its colours with its name under it. The
- * theme in use gets an outline and a check. [onCustomise] adds a pencil that makes your own copy.
+ * theme in use gets an outline and a check.
  */
 @Composable
 private fun ThemeCard(
     name: String,
     theme: KeyboardTheme,
     selected: Boolean,
-    onCustomise: (() -> Unit)?,
     onSelect: () -> Unit,
 ) {
     val outline by animateColorAsState(
@@ -478,25 +494,16 @@ private fun ThemeCard(
                     }
                 }
             }
-            Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 36.dp), contentAlignment = Alignment.Center) {
                 Text(
                     name,
-                    Modifier.weight(1f).padding(start = 2.dp, top = 4.dp, bottom = 4.dp),
+                    Modifier.padding(horizontal = 2.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (onCustomise != null) {
-                    IconButton(onClick = onCustomise, modifier = Modifier.size(36.dp)) {
-                        MsIcon(
-                            UiR.drawable.ms_edit,
-                            tr("Customise $name", "$name নিজের মতো সাজান"),
-                            Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
             }
         }
     }
@@ -791,7 +798,7 @@ internal fun ThemeSketch(theme: KeyboardTheme, selected: Boolean) {
 }
 
 @Composable
-private fun SketchBody(sketched: KeyboardTheme) {
+internal fun SketchBody(sketched: KeyboardTheme) {
     val context = LocalContext.current
     val theme = remember(sketched, context) { KeyboardPalette.resolveDynamic(context, sketched) }
     val bg = theme.backgroundEnd?.let { Brush.verticalGradient(listOf(Color(theme.background), Color(it))) }
@@ -902,9 +909,9 @@ fun ThemeEditorScreen(vm: MainViewModel, settings: KeyboardSettings, initial: Ke
             Column(Modifier.padding(GroupContentPadding)) {
                 LabeledSlider(tr("Key corners", "কী-এর কোণ"), t.keyRadiusDp, 0f..24f, "${num(t.keyRadiusDp.toInt())} dp") { t = t.copy(keyRadiusDp = it) }
                 LabeledSlider(tr("Space between keys", "কী-গুলোর মাঝে ফাঁক"), t.keyGapDp, 0f..16f, "${num(t.keyGapDp.toInt())} dp") { t = t.copy(keyGapDp = it) }
-                LabeledSlider(tr("Key opacity", "কী-এর ঘনত্ব"), t.keyOpacity, 0.2f..1f, "${num((t.keyOpacity * 100).toInt())} %") { t = t.copy(keyOpacity = it) }
+                LabeledSlider(tr("Key opacity", "কী-এর ঘনত্ব"), t.keyOpacity, 0.2f..1f, "${num((t.keyOpacity * 100).toInt())}%") { t = t.copy(keyOpacity = it) }
                 LabeledSlider(tr("Frosted blur", "ঝাপসা কাচ"), t.blurDp.toFloat(), 0f..50f, "${num(t.blurDp)} dp") { t = t.copy(blurDp = it.toInt()) }
-                LabeledSlider(tr("Label size", "লেখার আকার"), t.labelScale, 0.7f..1.4f, "${num((t.labelScale * 100).toInt())} %") { t = t.copy(labelScale = it) }
+                LabeledSlider(tr("Label size", "লেখার আকার"), t.labelScale, 0.7f..1.4f, "${num((t.labelScale * 100).toInt())}%") { t = t.copy(labelScale = it) }
             }
             SettingsSwitch(
                 tr("Glass keys", "কাচের কী"),
@@ -943,7 +950,7 @@ fun ThemeEditorScreen(vm: MainViewModel, settings: KeyboardSettings, initial: Ke
                     if (t.backgroundImage != null) OutlinedButton(onClick = { t = t.copy(backgroundImage = null) }) { Text(tr("Remove", "সরান")) }
                 }
                 if (t.backgroundImage != null) {
-                    LabeledSlider(tr("Darken picture", "ছবি গাঢ় করা"), t.imageDim, 0f..0.9f, "${num((t.imageDim * 100).toInt())} %") { t = t.copy(imageDim = it) }
+                    LabeledSlider(tr("Darken picture", "ছবি গাঢ় করা"), t.imageDim, 0f..0.9f, "${num((t.imageDim * 100).toInt())}%") { t = t.copy(imageDim = it) }
                 }
                 Text(
                     tr(
@@ -1109,11 +1116,23 @@ private fun OptionalColorRow(label: String, color: Int?, onPick: (Int?) -> Unit)
     if (color != null) ColorRow(tr("$label colour", "রং বাছুন"), color) { onPick(it) }
 }
 
+/** A slider with its value in a pill. Moved off [usual], it also gets a Reset button. */
 @Composable
-private fun LabeledSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, valueText: String, onChange: (Float) -> Unit) {
-    Column(Modifier.padding(vertical = 2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+private fun LabeledSlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    valueText: String,
+    usual: Float? = null,
+    onChange: (Float) -> Unit,
+) {
+    Column(Modifier.highlight(label).padding(vertical = 2.dp)) {
+        Row(Modifier.heightIn(min = if (usual != null) 48.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            if (usual != null && value != usual) {
+                TextButton(onClick = { onChange(usual) }) { Text(tr("Reset", "রিসেট")) }
+                Spacer(Modifier.width(4.dp))
+            }
             Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                 Text(valueText, Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
             }
@@ -1125,14 +1144,19 @@ private fun LabeledSlider(label: String, value: Float, range: ClosedFloatingPoin
 /** Keyboard height, number row, one-handed and floating modes. */
 @Composable
 fun SizeScreen(vm: MainViewModel, settings: KeyboardSettings, theme: KeyboardTheme, onBack: () -> Unit) {
-    SettingsScaffold(tr("Size & layout", "আকার ও লেআউট"), onBack) {
-        KeyboardPreview(theme, settings)
+    val roomy = canPinPreview()
+    SettingsScaffold(
+        tr("Size & layout", "আকার ও লেআউট"),
+        onBack,
+        pinned = if (roomy) ({ KeyboardPreview(theme, settings, compact = true) }) else null,
+    ) {
+        if (!roomy) KeyboardPreview(theme, settings)
         SettingsGroup(tr("Height", "উচ্চতা")) {
             Column(Modifier.padding(GroupContentPadding)) {
-                LabeledSlider(tr("Portrait", "খাড়া অবস্থায়"), settings.heightPortrait.toFloat(), 70f..140f, "${num(settings.heightPortrait)} %") {
+                LabeledSlider(tr("Phone upright", "ফোন খাড়া থাকলে"), settings.heightPortrait.toFloat(), 70f..140f, "${num(settings.heightPortrait)}%", usual = 100f) {
                     vm.setHeight(portrait = true, percent = it.toInt())
                 }
-                LabeledSlider(tr("Landscape", "আড়াআড়ি অবস্থায়"), settings.heightLandscape.toFloat(), 70f..140f, "${num(settings.heightLandscape)} %") {
+                LabeledSlider(tr("Phone sideways", "ফোন আড়াআড়ি থাকলে"), settings.heightLandscape.toFloat(), 70f..140f, "${num(settings.heightLandscape)}%", usual = 100f) {
                     vm.setHeight(portrait = false, percent = it.toInt())
                 }
             }
@@ -1147,7 +1171,7 @@ fun SizeScreen(vm: MainViewModel, settings: KeyboardSettings, theme: KeyboardThe
             )
             SettingsSwitch(
                 tr("Floating keyboard", "ভাসমান কীবোর্ড"),
-                tr("A small keyboard you can move; the app stays full size", "ছোট কীবোর্ড, যেখানে খুশি সরান; পেছনের অ্যাপ পুরো দেখা যায়"),
+                tr("A small keyboard you can move", "ছোট কীবোর্ড, যেখানে খুশি সরান"),
                 settings.floating,
                 vm::setFloating,
                 UiR.drawable.ms_picture_in_picture,
@@ -1159,7 +1183,7 @@ fun SizeScreen(vm: MainViewModel, settings: KeyboardSettings, theme: KeyboardThe
         SettingsGroup(tr("Hands", "হাত")) {
             SettingsChoice(
                 tr("One-handed", "এক হাতে"),
-                tr("Keys move to one side; the arrows beside them switch sides", "কী-গুলো এক পাশে সরে; পাশের তীর চেপে দিক বদলান"),
+                tr("Keys move to one side", "কী-গুলো এক পাশে সরে"),
                 listOf(
                     OneHanded.OFF to tr("Off", "বন্ধ"),
                     OneHanded.LEFT to tr("Left hand", "বাঁ হাত"),
@@ -1171,10 +1195,7 @@ fun SizeScreen(vm: MainViewModel, settings: KeyboardSettings, theme: KeyboardThe
             )
             SettingsChoice(
                 tr("Split keyboard", "ভাগ করা কীবোর্ড"),
-                tr(
-                    "Keys in two halves for both thumbs on wide screens. Not with one-handed or floating.",
-                    "চওড়া স্ক্রিনে দুই বুড়ো আঙুলের জন্য কী দুই ভাগে। এক হাতে বা ভাসমান মোডে নয়।",
-                ),
+                tr("Two halves, for wide screens", "চওড়া স্ক্রিনে দুই ভাগে"),
                 com.yeamin.jolpai.core.settings.SplitKeys.entries.map { it to it.uiLabel },
                 settings.splitKeys,
                 vm::setSplitKeys,
@@ -1230,7 +1251,7 @@ fun SoundScreen(vm: MainViewModel, settings: KeyboardSettings, onBack: () -> Uni
             )
             if (settings.keySound) {
                 Column(Modifier.padding(GroupContentPadding)) {
-                    LabeledSlider(tr("Volume", "ভলিউম"), settings.soundVolume, 0f..1f, "${num((settings.soundVolume * 100).toInt())} %") { vm.setSoundVolume(it) }
+                    LabeledSlider(tr("Volume", "ভলিউম"), settings.soundVolume, 0f..1f, "${num((settings.soundVolume * 100).toInt())}%") { vm.setSoundVolume(it) }
                 }
                 SettingsChoice(
                     tr("Sound style", "শব্দের ধরন"),

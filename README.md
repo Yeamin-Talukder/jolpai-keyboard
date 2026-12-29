@@ -572,14 +572,14 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 ```
 
 ```bash
-./gradlew :app-shell:assembleDebug
+./gradlew :app-shell:assembleFullDebug
 ```
 
 The build makes one APK per processor type (the offline translator's native library is large).
 Most phones need `arm64-v8a`; older ones `armeabi-v7a`:
 
 ```bash
-adb install -r app-shell/build/outputs/apk/debug/app-shell-arm64-v8a-debug.apk
+adb install -r app-shell/build/outputs/apk/full/debug/app-shell-full-arm64-v8a-debug.apk
 ```
 
 ### Testing
@@ -603,14 +603,14 @@ The release build is shrunk with R8 and not debuggable. By default it is signed 
 debug key, so it can update a test install in place and keep its data:
 
 ```bash
-./gradlew :app-shell:assembleRelease
+./gradlew :app-shell:assembleFullRelease
 ```
 
 To sign with your own store key (for publishing), create `keystore.properties` in the project root
 (git-ignored) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, and pass `-PstoreKey`:
 
 ```bash
-./gradlew :app-shell:assembleRelease -PstoreKey
+./gradlew :app-shell:assembleFullRelease -PstoreKey
 ```
 
 Android only installs an update signed with the same key as the installed app. Moving a phone from

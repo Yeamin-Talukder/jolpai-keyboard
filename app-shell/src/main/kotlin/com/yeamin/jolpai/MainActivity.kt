@@ -23,7 +23,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.background
@@ -37,7 +36,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -46,7 +52,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yeamin.jolpai.ui.JolpaiImeService
@@ -66,6 +71,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -89,6 +95,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         AppLanguage.load(this)
+        HomeMemory.load(this)
         if (savedInstanceState == null) playLaunchAnimation()
         if (savedInstanceState == null) handleScreenExtra(intent)
         setContent {
@@ -172,6 +179,18 @@ class MainActivity : ComponentActivity() {
 
                 // The floating keyboard button and its "try the keyboard" panel sit over every page.
                 var trying by rememberSaveable { mutableStateOf(false) }
+                val snackbars = remember { SnackbarHostState() }
+                val scope = rememberCoroutineScope()
+                val messages = remember(scope) { Messages(snackbars, scope) }
+                // The row search just opened stays tinted for a moment.
+                val highlight = remember { Highlight() }
+                LaunchedEffect(highlight.title) {
+                    if (highlight.title != null) {
+                        delay(HIGHLIGHT_MS)
+                        highlight.title = null
+                    }
+                }
+                CompositionLocalProvider(LocalMessages provides messages, LocalHighlight provides highlight) {
                 Box(Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = screen,
@@ -214,16 +233,25 @@ class MainActivity : ComponentActivity() {
                         Destination.HOME -> HomeScreen(
                             setup = setup,
                             settings = settings,
-                            themeName = inUse.name,
+                            activeTheme = inUse,
                             learnedWordCount = learnedCount,
                             onOpenKeyboardSettings = { startFirst(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS), Intent(Settings.ACTION_SETTINGS)) },
                             onPickKeyboard = ::pickKeyboard,
                             onOpen = open,
                             themes = listOf(BuiltInThemes.forSystem(systemDark)) + BuiltInThemes.all.filter { it.id != BuiltInThemes.MATERIAL_YOU_LIGHT.id && it.id != BuiltInThemes.MATERIAL_YOU_DARK.id } + customThemes,
-                            activeThemeId = inUse.id,
-                            onSelectTheme = viewModel::selectTheme,
+                            onSelectTheme = { t ->
+                                if (t.id != inUse.id) {
+                                    viewModel.selectTheme(t.id) { undo -> messages.say(tr("${t.name} is on", "${t.name} চালু হয়েছে"), undo) }
+                                }
+                            },
                         )
-                        Destination.SEARCH -> SettingsSearchScreen(onOpen = open, onBack = back)
+                        Destination.SEARCH -> SettingsSearchScreen(
+                            onOpen = { entry ->
+                                highlight.title = if (entry.isScreen) null else entry.row
+                                if (entry.screen == Destination.HOME) back() else open(entry.screen)
+                            },
+                            onBack = back,
+                        )
                         Destination.LANGUAGES -> LanguagesScreen(viewModel, settings, back)
                         Destination.TYPING -> TypingScreen(viewModel, settings, back)
                         Destination.GESTURES -> GestureScreen(viewModel, settings, back)
@@ -297,6 +325,14 @@ class MainActivity : ComponentActivity() {
                     onMoreFields = { open(Destination.TEST_FIELDS) },
                     onClose = { trying = false },
                 )
+                SnackbarHost(
+                    snackbars,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 76.dp), // clear of the floating button
+                ) { Snackbar(it, shape = RoundedCornerShape(16.dp)) }
+                }
                 }
                 }
                 }

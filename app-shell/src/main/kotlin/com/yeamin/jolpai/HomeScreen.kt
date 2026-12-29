@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,7 +34,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,70 +45,110 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.yeamin.jolpai.core.gesture.BuiltIns
 import com.yeamin.jolpai.core.model.LayoutId
 import com.yeamin.jolpai.core.settings.HapticLevel
 import com.yeamin.jolpai.core.settings.KeyboardSettings
-import com.yeamin.jolpai.core.settings.KeyboardStyle
 import com.yeamin.jolpai.theme.KeyboardTheme
 import com.yeamin.jolpai.ui.R as UiR
 
 /**
- * The settings home, kept simple: the app language at the top, setup status, four big tiles
- * for what people change most, then three short groups. Trying the keyboard is the floating
- * button (MainActivity), so there's no text field here.
+ * The settings home, kept simple: the app language at the top, setup status, What's new and
+ * updates, four big tiles for what people change most, then three short groups. Trying the
+ * keyboard is the floating button (MainActivity), so there's no text field here.
  */
 @Composable
 fun HomeScreen(
     setup: SetupStatus,
     settings: KeyboardSettings,
-    themeName: String,
     learnedWordCount: Int,
     onOpenKeyboardSettings: () -> Unit,
     onPickKeyboard: () -> Unit,
     onOpen: (Destination) -> Unit,
+    activeTheme: KeyboardTheme,
     themes: List<KeyboardTheme> = emptyList(),
-    activeThemeId: String = "",
-    onSelectTheme: (String) -> Unit = {},
+    onSelectTheme: (KeyboardTheme) -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val messages = LocalMessages.current
+    val version = remember { deviceInfo(context).appVersion }
+    var showNews by rememberSaveable { mutableStateOf(false) }
+    // The update on offer whose changes "What's new" starts with; null when opened from its tile.
+    var newsFor by remember { mutableStateOf<LatestRelease?>(null) }
     SettingsScaffold(
         tr("Jolpai Keyboard", "জলপাই কীবোর্ড"),
         onBack = null,
         actions = { LanguageSwitch(Modifier.padding(end = 12.dp)) },
     ) {
-        // Once Jolpai is the keyboard, the gesture lesson leads the page; before that the setup
-        // steps come first, so nobody has to scroll past a banner to finish them.
+        // Until Jolpai is the keyboard, only the setup steps lead the page: updates and the
+        // gesture lesson come after, so nobody has to look past them to finish.
         val setupDone = setup.enabled && setup.selected
         DevTools.openPerformance?.let { open -> // Jolpai Dev only
-            val context = LocalContext.current
             SettingsGroup(tone = GroupTone.TERTIARY) {
                 SettingsItem("Performance", "Speed, memory and crashes on this phone", UiR.drawable.ms_auto_awesome) { open(context) }
             }
         }
         SearchPill { onOpen(Destination.SEARCH) }
-        if (setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
         SetupCard(setup, settings.enabledLayouts, onOpenKeyboardSettings, onPickKeyboard)
-        if (!setupDone) LearnGesturesBanner { onOpen(Destination.LEARN_GESTURES) }
+        if (setupDone) {
+            val newsTile: @Composable (Modifier) -> Unit = { modifier ->
+                WhatsNewTile(version, modifier) {
+                    newsFor = null
+                    showNews = true
+                    HomeMemory.sawNews(context, version)
+                }
+            }
+            if (DevTools.openPerformance == null) {
+                UpdateSection(
+                    version,
+                    onNews = { release ->
+                        // Without GitHub's API there are no notes to show here: open the release page.
+                        if (release.notes.isEmpty()) {
+                            openLink(context, release.pageUrl)
+                        } else {
+                            newsFor = release
+                            showNews = true
+                        }
+                    },
+                    newsTile = newsTile,
+                )
+            } else {
+                // Jolpai Dev is built by hand; the release it would download is a different app.
+                newsTile(Modifier.fillMaxWidth())
+            }
+            if (!HomeMemory.lessonHidden) {
+                LearnGesturesBanner(
+                    onClick = { onOpen(Destination.LEARN_GESTURES) },
+                    onHide = {
+                        HomeMemory.hideLesson(context, true)
+                        messages.say(tr("Moved to Typing, below", "নিচে “টাইপিং” অংশে রাখা হলো")) { HomeMemory.hideLesson(context, false) }
+                    },
+                )
+            }
+        }
 
         // The four things people change most, as big tiles.
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         TileRow {
             HomeTile(
                 tr("Languages", "ভাষা"),
                 settings.enabledLayouts.joinToString(" · ") { shortName(it) },
                 UiR.drawable.ms_language, GroupTone.PRIMARY,
             ) { onOpen(Destination.LANGUAGES) }
-            HomeTile(tr("Themes", "থিম"), themeName, UiR.drawable.ms_palette, GroupTone.TERTIARY) { onOpen(Destination.THEMES) }
+            HomeTile(tr("Themes", "থিম"), activeTheme.name, UiR.drawable.ms_palette, GroupTone.TERTIARY, theme = activeTheme) { onOpen(Destination.THEMES) }
         }
         TileRow {
             HomeTile(
                 tr("Sound & vibration", "শব্দ ও ভাইব্রেশন"),
                 listOf(
                     if (settings.keySound) tr("Sound on", "শব্দ চালু") else tr("Sound off", "শব্দ বন্ধ"),
-                    if (settings.haptics == HapticLevel.OFF) tr("no vibration", "ভাইব্রেশন বন্ধ") else tr("vibration on", "ভাইব্রেশন চালু"),
+                    if (settings.haptics == HapticLevel.OFF) tr("vibration off", "ভাইব্রেশন বন্ধ") else tr("vibration on", "ভাইব্রেশন চালু"),
                 ).joinToString(" · "),
                 UiR.drawable.ms_vibration, GroupTone.SECONDARY,
             ) { onOpen(Destination.SOUND) }
@@ -117,21 +162,20 @@ fun HomeScreen(
             ) { onOpen(Destination.SIZE) }
         }
 
-        if (themes.isNotEmpty()) QuickThemes(themes, activeThemeId, onSelectTheme)
+        if (themes.isNotEmpty()) QuickThemes(themes, activeTheme.id, { onOpen(Destination.THEMES) }, onSelectTheme)
 
         SettingsGroup(tr("Typing", "টাইপিং"), tone = GroupTone.PRIMARY) {
-            SettingsItem(
+            HomeItem(
                 tr("Easy setup", "সহজ সেটআপ"),
-                KeyboardStyle.of(settings)?.let { tr("${it.uiLabel} style · like Ridmik or Gboard in one tap", "${it.uiLabel} স্টাইল · এক ট্যাপে রিদমিক বা জিবোর্ডের মতো") }
-                    ?: tr("Set it up like Ridmik or Gboard in one tap", "এক ট্যাপে রিদমিক বা জিবোর্ডের মতো সাজান"),
+                tr("Like Ridmik or Gboard in one tap", "এক ট্যাপে রিদমিক বা জিবোর্ডের মতো"),
                 UiR.drawable.ms_tune,
             ) { onOpen(Destination.QUICK_SETUP) }
-            SettingsItem(
+            HomeItem(
                 tr("Typing & gestures", "টাইপিং ও জেসচার"),
-                tr("Capitals, full stop, swipe and hold", "বড় হাতের অক্ষর, দাঁড়ি, সোয়াইপ ও চেপে ধরা"),
+                tr("Capitals, full stop, swipe and hold", "বড় হাতের অক্ষর, দাঁড়ি, সোয়াইপ"),
                 UiR.drawable.ms_keyboard,
             ) { onOpen(Destination.TYPING) }
-            SettingsItem(
+            HomeItem(
                 tr("Suggestions & spelling", "সাজেশন ও বানান"),
                 when {
                     !settings.showSuggestions -> tr("Off", "বন্ধ")
@@ -140,32 +184,40 @@ fun HomeScreen(
                 },
                 UiR.drawable.ms_spellcheck,
             ) { onOpen(Destination.SUGGESTIONS) }
+            // The lesson's banner is above until it is closed; from then on it is here.
+            if (HomeMemory.lessonHidden || !setupDone) {
+                HomeItem(
+                    tr("Learn gestures", "জেসচার শিখুন"),
+                    tr("Swipe, hold and double-tap", "সোয়াইপ, হোল্ড ও ডাবল-ট্যাপ"),
+                    UiR.drawable.ms_gesture,
+                ) { onOpen(Destination.LEARN_GESTURES) }
+            }
         }
 
         SettingsGroup(tr("More features", "আরও সুবিধা"), tone = GroupTone.TERTIARY) {
-            SettingsItem(
+            HomeItem(
                 tr("Clipboard & snippets", "ক্লিপবোর্ড ও স্নিপেট"),
                 if (settings.clipboardHistory) tr("Copy history on · ${settings.clipboardRetention.uiLabel}", "কপির ইতিহাস চালু · ${settings.clipboardRetention.uiLabel}")
                 else tr("Copy history off", "কপির ইতিহাস বন্ধ"),
                 UiR.drawable.ms_content_paste,
             ) { onOpen(Destination.CLIPBOARD_SETTINGS) }
-            SettingsItem(tr("Voice typing", "ভয়েস টাইপিং"), settings.voiceLanguage.uiLabel, UiR.drawable.ms_mic) { onOpen(Destination.VOICE) }
-            SettingsItem(
+            HomeItem(tr("Voice typing", "ভয়েস টাইপিং"), settings.voiceLanguage.uiLabel, UiR.drawable.ms_mic) { onOpen(Destination.VOICE) }
+            HomeItem(
                 tr("Emoji, GIFs & stickers", "ইমোজি, GIF ও স্টিকার"),
                 if (com.yeamin.jolpai.ui.GifSources.name(settings) == null) tr("GIF search off", "GIF খোঁজা বন্ধ") else tr("GIF search on", "GIF খোঁজা চালু"),
                 UiR.drawable.ms_add_reaction,
             ) { onOpen(Destination.MEDIA) }
-            SettingsItem(
+            HomeItem(
                 tr("Top bar & panels", "ওপরের বার ও প্যানেল"),
                 settings.toolbar.joinToString(" · ") { toolbarName(it) }.ifEmpty { tr("None", "কিছু নেই") },
                 UiR.drawable.ms_toolbar,
             ) { onOpen(Destination.TOOLBAR) }
-            SettingsItem(
+            HomeItem(
                 tr("Key font", "কী-এর ফন্ট"),
                 settings.banglaKeyFont?.let { bn -> "${settings.keyFont.uiLabel} · ${bn.uiLabel}" } ?: settings.keyFont.uiLabel,
                 UiR.drawable.ms_text_fields,
             ) { onOpen(Destination.KEY_FONT) }
-            SettingsItem(
+            HomeItem(
                 tr("Custom gestures", "নিজের মতো জেসচার"),
                 if (!settings.gestures.enabled) {
                     tr("Off", "বন্ধ")
@@ -175,15 +227,15 @@ fun HomeScreen(
                 },
                 UiR.drawable.ms_gesture,
             ) { onOpen(Destination.GESTURES) }
-            SettingsItem(
+            HomeItem(
                 tr("Typing stats", "টাইপিংয়ের হিসাব"),
-                tr("How much you type, by day and language", "দিন ও ভাষা অনুযায়ী কত লিখেছেন"),
+                tr("How much you type each day", "প্রতিদিন কত লেখেন"),
                 UiR.drawable.ms_history,
             ) { onOpen(Destination.STATS) }
         }
 
         SettingsGroup(tr("Privacy & help", "গোপনীয়তা ও সাহায্য"), tone = GroupTone.PRIMARY) {
-            SettingsItem(
+            HomeItem(
                 tr("Privacy", "গোপনীয়তা"),
                 if (settings.personalizedLearning) {
                     tr(
@@ -195,24 +247,31 @@ fun HomeScreen(
                 },
                 UiR.drawable.ms_shield,
             ) { onOpen(Destination.PRIVACY) }
-            SettingsItem(
+            HomeItem(
                 tr("Backup & restore", "ব্যাকআপ ও রিস্টোর"),
-                tr("Save settings and your words to a file", "সেটিংস ও আপনার শব্দ ফাইলে রাখুন"),
+                tr("Save settings and words to a file", "সেটিংস ও শব্দ ফাইলে রাখুন"),
                 UiR.drawable.ms_backup,
             ) { onOpen(Destination.BACKUP) }
-            SettingsItem(
+            HomeItem(
                 tr("Report a problem", "সমস্যা জানান"),
-                tr("Tell us what went wrong", "কী সমস্যা হলো আমাদের জানান"),
+                tr("Tell us what went wrong", "কী সমস্যা হলো জানান"),
                 UiR.drawable.ms_bug_report,
             ) { onOpen(Destination.REPORT_BUG) }
-            SettingsItem(
-                tr("About & updates", "অ্যাপ সম্পর্কে ও আপডেট"),
-                tr("Version, updates, open-source credits", "ভার্সন, আপডেট, ওপেন-সোর্স কৃতজ্ঞতা"),
+            HomeItem(
+                tr("About Jolpai", "জলপাই সম্পর্কে"),
+                tr("Developer, permissions, credits", "ডেভেলপার, অনুমতি, কৃতজ্ঞতা"),
                 UiR.drawable.ms_info,
             ) { onOpen(Destination.ABOUT) }
         }
     }
+
+    if (showNews) WhatsNewSheet(version, newsFor) { showNews = false }
 }
+
+/** A row on the home page: its summary keeps to one line, so the list is quick to scan. */
+@Composable
+private fun HomeItem(title: String, summary: String, @DrawableRes icon: Int, onClick: () -> Unit) =
+    SettingsItem(title, summary, icon, summaryLines = 1, onClick = onClick)
 
 /** Two tiles side by side, both as tall as the taller one. */
 @Composable
@@ -224,13 +283,14 @@ private fun TileRow(content: @Composable androidx.compose.foundation.layout.RowS
     )
 }
 
-/** A big square-ish button: icon badge on top, then a name and what it's set to now. */
+/** A big button: icon badge on top (beside a sketch of [theme], if given), then a name and what it's set to now. */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.HomeTile(
     title: String,
     summary: String,
     @DrawableRes icon: Int,
     tone: GroupTone,
+    theme: KeyboardTheme? = null,
     onClick: () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -250,8 +310,12 @@ private fun androidx.compose.foundation.layout.RowScope.HomeTile(
             .fillMaxHeight()
             .graphicsLayer { scaleX = scale; scaleY = scale },
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CompositionLocalProvider(LocalGroupTone provides tone) { IconBadge(icon, size = 44) }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // As tall as the sketch, so all four tiles' names line up.
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                CompositionLocalProvider(LocalGroupTone provides tone) { IconBadge(icon, size = 44) }
+                if (theme != null) SketchBody(theme)
+            }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -269,54 +333,50 @@ private fun androidx.compose.foundation.layout.RowScope.HomeTile(
 /** "English" / "ইংরেজি" and the Bangla layouts' short names (অভ্র, জাতীয়, প্রভাত). */
 private fun shortName(id: LayoutId): String = if (id == LayoutId.ENGLISH) tr("English", "ইংরেজি") else id.shortLabel
 
-/** A bold card that opens the gesture lessons: in the app's strongest colour so it stands out from the soft cards. */
+/**
+ * A bold card that opens the gesture lessons: in the app's strongest colour so it stands out from
+ * the soft cards. Its ✕ closes it for good; the lessons are then a row under Typing.
+ */
 @Composable
-private fun LearnGesturesBanner(onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "learnPress")
+private fun LearnGesturesBanner(onClick: () -> Unit, onHide: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clickable(interactionSource = source, indication = null, onClick = onClick),
+        onClick = onClick,
+        shape = RoundedCornerShape(26.dp),
+        color = scheme.primary,
+        contentColor = scheme.onPrimary,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(
-                UiR.drawable.ms_gesture,
-                container = MaterialTheme.colorScheme.onPrimary,
-                tint = MaterialTheme.colorScheme.primary,
-                size = 48,
-            )
-            Spacer(Modifier.width(16.dp))
+        Row(Modifier.padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(UiR.drawable.ms_gesture, container = scheme.onPrimary, tint = scheme.primary, size = 44)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         tr("Learn gestures", "জেসচার শিখুন"),
-                        style = MaterialTheme.typography.titleLarge,
+                        Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.width(8.dp))
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.onPrimary) {
+                    Surface(shape = RoundedCornerShape(50), color = scheme.onPrimary) {
                         Text(
                             tr("NEW", "নতুন"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = scheme.primary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }
                 }
                 Text(
-                    tr("Swipe, hold and double-tap to type faster. Try them on a practice pad.", "সোয়াইপ, হোল্ড ও ডাবল-ট্যাপে দ্রুত লিখুন। প্র্যাকটিস প্যাডে চেষ্টা করুন।"),
+                    tr("Swipe, hold and double-tap", "সোয়াইপ, হোল্ড ও ডাবল-ট্যাপ"),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                 )
             }
-            MsIcon(UiR.drawable.ms_chevron_right, null, tint = MaterialTheme.colorScheme.onPrimary)
+            IconButton(onClick = onHide) {
+                MsIcon(UiR.drawable.ms_close, tr("Hide this", "লুকিয়ে রাখুন"), Modifier.size(22.dp), tint = scheme.onPrimary)
+            }
         }
     }
 }
@@ -330,39 +390,45 @@ private fun SetupCard(setup: SetupStatus, layouts: List<LayoutId>, onOpenKeyboar
         listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer),
     )
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(26.dp),
         color = Color.Transparent,
         // A transparent surface would otherwise keep the page's text colour (white in dark mode),
         // which vanished on the light card.
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.background(gradient).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.background(gradient).padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(
                     if (ready) UiR.drawable.ms_check_circle_fill else UiR.drawable.ms_keyboard,
                     container = MaterialTheme.colorScheme.primary,
                     tint = MaterialTheme.colorScheme.onPrimary,
-                    size = 48,
+                    size = 44,
                 )
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        if (ready) tr("Jolpai is your keyboard", "জলপাই এখন আপনার কীবোর্ড") else tr("Finish setting up", "সেটআপ শেষ করুন"),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Medium,
+                        if (ready) tr("Jolpai is ready", "জলপাই তৈরি") else tr("Finish setting up", "সেটআপ শেষ করুন"),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                     )
                     Text(
-                        if (ready) tr("${layoutList(layouts)} · private, on your phone", "${layoutList(layouts)} · সব কিছু আপনার ফোনেই")
+                        if (ready) layoutList(layouts)
                         else tr("Two quick steps and you can type", "দুটি সহজ ধাপ, তারপরই টাইপ করুন"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                     )
                 }
+                if (ready) {
+                    val label = tr("Switch keyboard", "কীবোর্ড বদলান")
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalButton(
+                        onClick = onPickKeyboard,
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        modifier = Modifier.semantics { contentDescription = label },
+                    ) { Text(tr("Switch", "বদলান")) }
+                }
             }
-            if (ready) {
-                FilledTonalButton(onClick = onPickKeyboard) { Text(tr("Switch keyboard", "কীবোর্ড বদলান")) }
-            } else {
+            if (!ready) {
                 SetupStep(
                     1,
                     tr("Turn on Jolpai Keyboard", "জলপাই কীবোর্ড চালু করুন"),
@@ -421,23 +487,26 @@ internal fun SetupStep(
     }
 }
 
-/** A row of theme sketches: tap to use one straight away. */
+/** A row of theme sketches: tap to use one straight away, or see them all. */
 @Composable
-private fun QuickThemes(themes: List<KeyboardTheme>, activeId: String, onSelect: (String) -> Unit) {
+private fun QuickThemes(themes: List<KeyboardTheme>, activeId: String, onSeeAll: () -> Unit, onSelect: (KeyboardTheme) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Text(
-            tr("Quick themes", "এক ট্যাপে থিম"),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tr("Quick themes", "এক ট্যাপে থিম"),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f).padding(start = 16.dp),
+            )
+            TextButton(onClick = onSeeAll) { Text(tr("See all", "সব দেখুন")) }
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(horizontal = 4.dp)) {
             items(themes, key = { it.id }) { t ->
                 val selected = t.id == activeId
                 Column(
                     Modifier
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable { onSelect(t.id) }
+                        .clickable { onSelect(t) }
                         .padding(6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),

@@ -251,8 +251,14 @@ class MainViewModel @Inject constructor(
     val customThemes: StateFlow<List<KeyboardTheme>> =
         themes.customThemes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun selectTheme(id: String) {
-        viewModelScope.launch { useTheme(id) }
+    /** Uses a theme; [onChanged] gets a function that goes back to the one before. */
+    fun selectTheme(id: String, onChanged: (undo: () -> Unit) -> Unit = {}) {
+        viewModelScope.launch { onChanged(undoable { useTheme(id) }) }
+    }
+
+    private suspend fun undoable(change: suspend () -> Unit): () -> Unit {
+        val putBack = repository.undoable(change)
+        return { viewModelScope.launch { putBack() } }
     }
 
     /** The user's own pick: it replaces a festival theme that is showing today. */
@@ -478,8 +484,8 @@ class MainViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Saves the welcome answers; the keyboard picks them up straight away. */
-    fun applyWelcome(choices: WelcomeChoices) {
-        viewModelScope.launch { repository.applyWelcome(choices) }
+    fun applyWelcome(choices: WelcomeChoices, onChanged: (undo: () -> Unit) -> Unit = {}) {
+        viewModelScope.launch { onChanged(undoable { repository.applyWelcome(choices) }) }
     }
 
     /** Switches between the Classic (Ridmik-like) and Modern toolbar and panels. */
@@ -568,5 +574,11 @@ class MainViewModel @Inject constructor(
     }
 
     /** Deletes learned words, word pairs and Avro picks. The personal dictionary is kept. */
-    fun clearLearnedData() = suggestionResources.history.clearLearned()
+    /** Forgets the learned words; [onCleared] gets a function that puts them back. */
+    fun clearLearnedData(onCleared: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val putBack = backup.clearLearned()
+            onCleared { viewModelScope.launch { putBack() } }
+        }
+    }
 }

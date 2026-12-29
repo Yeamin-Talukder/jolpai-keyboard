@@ -1153,7 +1153,7 @@ class KeyboardContainer(
         }
         // Password fields hide the clipboard, voice and emoji shortcuts.
         // (The number pad stays: PIN fields are often plain password fields.)
-        val items = if (state.field.isPassword) state.toolbar.filter { it == ToolbarItem.EDIT || it == ToolbarItem.NUMBER_PAD } else state.toolbar
+        val items = if (state.field.isPassword) state.toolbar.filter { it == ToolbarItem.EDIT || it == ToolbarItem.NUMBER_PAD } else state.toolbar.inThisBuild()
         val translating = state.translate != null
         val checking = state.check != null
         val finding = state.find != null

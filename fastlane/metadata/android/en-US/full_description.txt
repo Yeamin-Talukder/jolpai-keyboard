@@ -1,0 +1,23 @@
+Jolpai (জলপাই) is a free Bangla and English keyboard that keeps your typing on your phone. No account, no ads, no analytics.
+
+<b>Typing</b>
+* Avro phonetic: type "ami" and get আমি
+* National (জাতীয়) and Probhat (প্রভাত) layouts, and English
+* Suggestions, next-word predictions and autocorrect in Bangla and English, all offline
+* Swipe typing, gestures and an offline spelling and grammar check
+
+<b>Tools</b>
+* Clipboard history, snippets and text editing tools
+* Emoji, kaomoji and your own stickers
+* 64 themes, or make your own
+* One-handed, floating and split modes
+
+<b>Private by design</b>
+* Nothing is learned in password or private (incognito) fields
+* Learned words and clipboard history are encrypted on your phone
+* The internet is used only for GIF search, which needs your own GIPHY key
+
+Voice typing uses your phone's speech service, if it has one. That service may go online.
+
+<b>Different from the GitHub version</b>
+This version has no offline translation and no Gemini Nano proofreading, because both need Google's ML Kit, which is not open source. It is updated by F-Droid instead of from inside the app.

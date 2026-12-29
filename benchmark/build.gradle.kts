@@ -17,6 +17,7 @@ android {
     defaultConfig {
         minSdk = 29 // Baseline Profile capture needs 28+, async trace sections 29+
         targetSdk = 37
+        missingDimensionStrategy("store", "full")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The phone isn't rooted and stays on (clocks unlocked), so say so instead of failing.
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR,LOW-BATTERY,UNLOCKED"

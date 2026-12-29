@@ -1,6 +1,6 @@
 package com.yeamin.jolpai
 
-import androidx.compose.foundation.clickable
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,11 +54,12 @@ fun SearchPill(onClick: () -> Unit) {
 }
 
 /**
- * Type a word (or a similar one, a typo, Bangla or Banglish) and open the screen that has the
- * setting: "vibrate" → Sound & vibration.
+ * Type a word (or a similar one, a typo, Bangla or Banglish) and open the page that has the
+ * setting, scrolled to it: "vibrate" → Sound & vibration. Before typing, the settings people look
+ * for most are one tap away.
  */
 @Composable
-fun SettingsSearchScreen(onOpen: (Destination) -> Unit, onBack: () -> Unit) {
+fun SettingsSearchScreen(onOpen: (SettingEntry) -> Unit, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -81,29 +83,68 @@ fun SettingsSearchScreen(onOpen: (Destination) -> Unit, onBack: () -> Unit) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
         )
+        val open: (SettingEntry) -> Unit = {
+            keyboard?.hide()
+            onOpen(it)
+        }
         when {
-            query.isBlank() -> SettingsNote(
-                tr(
-                    "Type what you are looking for. A similar word, a typo or Bangla in English letters works too.",
-                    "যা খুঁজছেন তা লিখুন। কাছাকাছি শব্দ, বানান ভুল বা ইংরেজি হরফে বাংলাও চলবে।",
-                ),
-            )
+            query.isBlank() -> {
+                Results(tr("People often look for", "অনেকে যা খোঁজেন"), SettingsIndex.popular, open)
+                SettingsNote(
+                    tr(
+                        "A similar word, a typo or Bangla in English letters works too.",
+                        "কাছাকাছি শব্দ, বানান ভুল বা ইংরেজি হরফে বাংলাও চলবে।",
+                    ),
+                )
+            }
             results.isEmpty() -> SettingsNote(
                 tr("Nothing found for “${query.trim()}”. Try another word.", "“${query.trim()}” পাওয়া যায়নি। অন্য শব্দ লিখে দেখুন।"),
             )
-            else -> SettingsGroup {
-                results.forEach { e ->
-                    SettingsItem(
-                        title = if (AppLanguage.bangla) e.bn else e.en,
-                        summary = if (e.isScreen) tr("Settings page", "সেটিংসের পাতা")
-                        else (if (AppLanguage.bangla) e.sectionBn else e.sectionEn),
-                        icon = UiR.drawable.ms_search,
-                    ) {
-                        keyboard?.hide()
-                        onOpen(e.screen)
-                    }
-                }
+            else -> Results(null, results, open)
+        }
+    }
+}
+
+/** Found settings, each with its page's icon and name. */
+@Composable
+private fun Results(title: String?, entries: List<SettingEntry>, onOpen: (SettingEntry) -> Unit) {
+    // Its own highlight: the row being opened is pointed out on its page, not here.
+    CompositionLocalProvider(LocalHighlight provides remember { Highlight() }) {
+        SettingsGroup(title) {
+            entries.forEach { e ->
+                SettingsItem(
+                    title = tr(e.en, e.bn),
+                    summary = if (e.isScreen) tr("Settings page", "সেটিংসের পাতা") else tr(e.sectionEn, e.sectionBn),
+                    icon = pageIcon(e.screen),
+                ) { onOpen(e) }
             }
         }
     }
+}
+
+/** A page's icon, as on the home page. */
+@DrawableRes
+private fun pageIcon(page: Destination): Int = when (page) {
+    Destination.LANGUAGES -> UiR.drawable.ms_language
+    Destination.TYPING -> UiR.drawable.ms_keyboard
+    Destination.GESTURES, Destination.LEARN_GESTURES -> UiR.drawable.ms_gesture
+    Destination.SUGGESTIONS -> UiR.drawable.ms_spellcheck
+    Destination.DICTIONARY -> UiR.drawable.ms_menu_book
+    Destination.THEMES, Destination.THEME_EDITOR -> UiR.drawable.ms_palette
+    Destination.SIZE -> UiR.drawable.ms_height
+    Destination.KEY_FONT -> UiR.drawable.ms_text_fields
+    Destination.SOUND -> UiR.drawable.ms_vibration
+    Destination.CLIPBOARD_SETTINGS, Destination.CLIPBOARD -> UiR.drawable.ms_content_paste
+    Destination.SNIPPETS -> UiR.drawable.ms_short_text
+    Destination.TOOLBAR -> UiR.drawable.ms_toolbar
+    Destination.VOICE -> UiR.drawable.ms_mic
+    Destination.MEDIA -> UiR.drawable.ms_add_reaction
+    Destination.PRIVACY -> UiR.drawable.ms_shield
+    Destination.BACKUP -> UiR.drawable.ms_backup
+    Destination.ABOUT -> UiR.drawable.ms_info
+    Destination.STATS -> UiR.drawable.ms_history
+    Destination.QUICK_SETUP -> UiR.drawable.ms_tune
+    Destination.REPORT_BUG -> UiR.drawable.ms_bug_report
+    Destination.HOME -> UiR.drawable.ms_new_releases
+    Destination.SEARCH, Destination.TEST_FIELDS -> UiR.drawable.ms_search
 }

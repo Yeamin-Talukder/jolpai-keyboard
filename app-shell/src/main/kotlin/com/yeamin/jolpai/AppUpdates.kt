@@ -8,6 +8,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -26,6 +27,7 @@ object JolpaiLinks {
     const val REPO = "https://github.com/Yeamin-Talukder/jolpai-keyboard"
     const val RELEASES = "$REPO/releases"
     const val LATEST_RELEASE = "$REPO/releases/latest"
+    const val F_DROID = "https://f-droid.org/packages/com.yeamin.jolpai/"
     const val NEW_ISSUE = "$REPO/issues/new"
     const val LATEST_RELEASE_API = "https://api.github.com/repos/Yeamin-Talukder/jolpai-keyboard/releases/latest"
 }
@@ -42,6 +44,18 @@ data class ChangelogRelease(val version: String, val date: String?, val changes:
 object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
+        ChangelogRelease(
+            "0.18.0", "29 Dec 2026",
+            listOf(
+                "An easier home page: What's new and Check for updates are on the first screen, with your current theme and short descriptions",
+                "Undo after you pick a theme, use an Easy setup preset or clear learned words",
+                "The keyboard preview stays in view on Themes, Size & layout and Easy setup",
+                "Themes: one Customise button makes your own version of the theme in use",
+                "Search opens the page and points out the setting, and lists common settings before you type",
+                "Keyboard height has a Reset button",
+                "Smaller titles, bigger choice buttons and shorter descriptions on every page",
+            ),
+        ),
         ChangelogRelease(
             "0.17.2", "26 Dec 2026",
             listOf(
@@ -322,6 +336,8 @@ data class LatestRelease(
     val apkName: String? = null,
     val apkSize: Long = 0,
     val sumsUrl: String? = null,
+    /** What the release changes, one line each; empty when GitHub's API couldn't be used. */
+    val notes: List<String> = emptyList(),
 )
 
 /** Facts about this install, for bug reports. Never anything the user typed. */
@@ -379,8 +395,20 @@ object AppUpdates {
         val apks = assets.filter { it.name.endsWith(".apk", ignoreCase = true) }
         val apk = abis.firstNotNullOfOrNull { abi -> apks.firstOrNull { it.name.contains("-$abi.") || it.name.contains("-$abi-") } }
         val sums = assets.firstOrNull { it.name.equals("SHA256SUMS.txt", ignoreCase = true) }
-        LatestRelease(tag.removePrefix("v"), page, apk?.url, apk?.name, apk?.size ?: 0L, sums?.url)
+        val notes = o["body"]?.jsonPrimitive?.contentOrNull?.let(::notesFrom).orEmpty()
+        LatestRelease(tag.removePrefix("v"), page, apk?.url, apk?.name, apk?.size ?: 0L, sums?.url, notes)
     }.getOrNull()
+
+    /**
+     * The changes listed in a release's notes (docs/release-notes, written in Markdown): its bullet
+     * points as plain text. Headings, tables and the download instructions are left out.
+     */
+    fun notesFrom(markdown: String): List<String> = markdown.lineSequence()
+        .takeWhile { !Regex("^#+\\s*(download|install|which file).*", RegexOption.IGNORE_CASE).matches(it.trim()) }
+        .mapNotNull { Regex("^[-*•]\\s+(.+)$").find(it.trim())?.groupValues?.get(1) }
+        .map { it.replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1").replace("**", "").replace("`", "").trim() }
+        .filter { it.isNotEmpty() }
+        .toList()
 
     /** The SHA-256 (lower-case hex) listed for [fileName] in a SHA256SUMS.txt body, or null. */
     fun checksumFor(sums: String, fileName: String): String? = sums.lineSequence()
@@ -547,13 +575,16 @@ fun Context.startFirst(vararg intents: Intent): Boolean = intents.any { intent -
 
 /** Android's share sheet with a short pitch and the download link, in the app's language. */
 fun shareJolpai(context: Context) {
+    // The F-Droid build shares its F-Droid page, and doesn't promise the translation it leaves out.
+    val link = if (IN_APP_UPDATES) JolpaiLinks.LATEST_RELEASE else JolpaiLinks.F_DROID
+    val translation = com.yeamin.jolpai.ui.OfflineTranslator.AVAILABLE
     val text = tr(
         "Jolpai Keyboard (জলপাই) — a free, private Bangla & English keyboard for Android: " +
-            "Avro phonetic, the National (জাতীয়) layout, offline translation and 64 themes. No ads.\n" +
-            "Download: ${JolpaiLinks.LATEST_RELEASE}",
+            "Avro phonetic, the National (জাতীয়) layout${if (translation) ", offline translation" else ""} and 64 themes. No ads.\n" +
+            "Download: $link",
         "জলপাই কীবোর্ড — Android-এর জন্য ফ্রি ও প্রাইভেট বাংলা-ইংরেজি কীবোর্ড: " +
-            "অভ্র ফোনেটিক, জাতীয় লেআউট, অফলাইন অনুবাদ আর ৬৪টি থিম। কোনো বিজ্ঞাপন নেই।\n" +
-            "ডাউনলোড: ${JolpaiLinks.LATEST_RELEASE}",
+            "অভ্র ফোনেটিক, জাতীয় লেআউট${if (translation) ", অফলাইন অনুবাদ" else ""} আর ৬৪টি থিম। কোনো বিজ্ঞাপন নেই।\n" +
+            "ডাউনলোড: $link",
     )
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"

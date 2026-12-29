@@ -1,15 +1,6 @@
 package com.yeamin.jolpai
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import com.yeamin.jolpai.core.model.LayoutId
 import com.yeamin.jolpai.core.settings.HapticLevel
 import com.yeamin.jolpai.core.settings.KeyboardSettings
@@ -31,27 +22,32 @@ fun QuickSetupScreen(
     theme: KeyboardTheme,
     onBack: () -> Unit,
 ) {
-    var applied by rememberSaveable { mutableStateOf<String?>(null) }
-    SettingsScaffold(tr("Easy setup", "সহজ সেটআপ"), onBack) {
-        KeyboardPreview(theme, settings)
+    val messages = LocalMessages.current
+    val roomy = canPinPreview()
+    SettingsScaffold(
+        tr("Easy setup", "সহজ সেটআপ"),
+        onBack,
+        pinned = if (roomy) ({ KeyboardPreview(theme, settings, compact = true) }) else null,
+    ) {
+        if (!roomy) KeyboardPreview(theme, settings)
 
         SettingsGroup(tr("Set up like my old keyboard", "আগের কীবোর্ডের মতো সাজান"), tone = GroupTone.PRIMARY) {
-            // [applied] keeps the English name as a key; it is put into words where it is shown.
-            fun preset(previous: PreviousKeyboard, name: String) {
-                vm.applyWelcome(WelcomeChoices.suggestedFor(previous, settings))
-                applied = name
-            }
-            SettingsItem(tr("Ridmik Keyboard", "রিদমিক কীবোর্ড"), tr("Classic style, English ⇄ অভ্র on the space bar, no autocorrect", "ক্লাসিক স্টাইল, স্পেস বারে ইংরেজি ⇄ অভ্র, অটোকারেক্ট বন্ধ"), UiR.drawable.ms_keyboard_keys, showChevron = false) { preset(PreviousKeyboard.RIDMIK, "Ridmik") }
-            SettingsItem(tr("Gboard", "জিবোর্ড"), tr("Simple style like Gboard, autocorrect on", "জিবোর্ডের মতো সহজ স্টাইল, অটোকারেক্ট চালু"), UiR.drawable.ms_keyboard, showChevron = false) { preset(PreviousKeyboard.GBOARD, "Gboard") }
-        }
-        applied?.let {
-            val banglaName = if (it == "Ridmik") "রিদমিক" else "জিবোর্ড"
-            Text(
-                tr("Set up like $it. Fine-tune it below.", "$banglaName-এর মতো সাজানো হলো। নিচে আরও বদলাতে পারেন।"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            fun preset(previous: PreviousKeyboard, en: String, bn: String) =
+                vm.applyWelcome(WelcomeChoices.suggestedFor(previous, settings)) { undo ->
+                    messages.say(tr("Set up like $en", "$bn-এর মতো সাজানো হলো"), undo)
+                }
+            SettingsItem(
+                tr("Ridmik Keyboard", "রিদমিক কীবোর্ড"),
+                tr("Classic style, autocorrect off", "ক্লাসিক স্টাইল, অটোকারেক্ট বন্ধ"),
+                UiR.drawable.ms_keyboard_keys,
+                showChevron = false,
+            ) { preset(PreviousKeyboard.RIDMIK, "Ridmik", "রিদমিক") }
+            SettingsItem(
+                tr("Gboard", "জিবোর্ড"),
+                tr("Simple style, autocorrect on", "সহজ স্টাইল, অটোকারেক্ট চালু"),
+                UiR.drawable.ms_keyboard,
+                showChevron = false,
+            ) { preset(PreviousKeyboard.GBOARD, "Gboard", "জিবোর্ড") }
         }
 
         val style = KeyboardStyle.of(settings)

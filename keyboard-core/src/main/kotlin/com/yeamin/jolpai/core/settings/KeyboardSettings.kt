@@ -569,6 +569,27 @@ class KeyboardSettingsRepository @Inject constructor(
     }
 
     /**
+     * Runs [change] and returns a function that puts back every setting it changed. Settings
+     * changed later by something else are left alone, so Undo never takes back more than it should.
+     */
+    suspend fun undoable(change: suspend () -> Unit): suspend () -> Unit {
+        val before = dataStore.data.first().asMap()
+        change()
+        val after = dataStore.data.first().asMap()
+        val changed = (before.keys + after.keys).filter { before[it] != after[it] }
+        return {
+            dataStore.edit { p ->
+                changed.forEach { key ->
+                    @Suppress("UNCHECKED_CAST")
+                    key as Preferences.Key<Any>
+                    val old = before[key]
+                    if (old == null) p.remove(key) else p[key] = old
+                }
+            }
+        }
+    }
+
+    /**
      * Every setting as a plain value, for a backup file. The GIPHY API key is a secret and
      * is left out.
      */

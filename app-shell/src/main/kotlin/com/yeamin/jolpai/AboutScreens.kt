@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,16 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +35,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -147,33 +140,18 @@ private val NOTICES = listOf(
 private fun resourceText(path: String): String =
     Notice::class.java.getResourceAsStream(path)?.use { it.readBytes().decodeToString() } ?: "(not found: $path)"
 
-/** Where an update check stands. */
-/** Version, updates, developer, privacy summary, permissions, and the licences of everything Jolpai includes. */
+/** Version, feedback, developer, privacy summary, permissions, and the licences of everything Jolpai includes. */
 @Composable
 fun AboutScreen(onBack: () -> Unit, onReport: (() -> Unit)? = null) {
     val context = LocalContext.current
     val info = remember { deviceInfo(context) }
     val version = info.appVersion
-    val update by AppUpdater.state.collectAsState()
-    var showChanges by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }
-    // Back from Android's "Install unknown apps" page: carry on with the update if allowed.
-    LifecycleResumeEffect(Unit) {
-        AppUpdater.onResume(context)
-        onPauseOrDispose { }
-    }
 
     SettingsScaffold(tr("About Jolpai", "জলপাই সম্পর্কে"), onBack) {
         AboutHeader(version)
 
-        SettingsGroup(tr("Updates & feedback", "আপডেট ও মতামত"), tone = GroupTone.PRIMARY) {
-            // Jolpai Dev is built by hand; the release it would download is a different app.
-            if (DevTools.openPerformance == null) UpdateSection(update, version)
-            SettingsItem(
-                tr("What's new", "নতুন কী আছে"),
-                tr("Changes in each version", "প্রতিটি ভার্সনে কী বদলেছে"),
-                UiR.drawable.ms_new_releases,
-            ) { showChanges = true }
+        SettingsGroup(tr("Feedback", "মতামত"), tone = GroupTone.PRIMARY) {
             SettingsItem(
                 tr("Report a problem", "সমস্যা জানান"),
                 tr("By email, GitHub, Facebook and more", "ইমেইল, GitHub, Facebook ও আরও উপায়ে"),
@@ -238,12 +216,21 @@ fun AboutScreen(onBack: () -> Unit, onReport: (() -> Unit)? = null) {
             )
             Bullet(
                 UiR.drawable.ms_gif_box,
-                tr(
-                    "The internet is used only when you ask: GIF search, the translation pack and updates. Nothing about " +
-                        "you or your typing is sent. Voice typing uses your phone's speech service, which may go online.",
-                    "ইন্টারনেট লাগে শুধু আপনি চাইলে: GIF খোঁজা, অনুবাদের প্যাক আর আপডেটের জন্য। আপনার বা আপনার লেখার কোনো " +
-                        "তথ্য পাঠানো হয় না। ভয়েস টাইপিং ফোনের নিজস্ব স্পিচ সার্ভিস দিয়ে হয়, যা অনলাইনে যেতে পারে।",
-                ),
+                if (IN_APP_UPDATES) {
+                    tr(
+                        "The internet is used only when you ask: GIF search, the translation pack and updates. Nothing about " +
+                            "you or your typing is sent. Voice typing uses your phone's speech service, which may go online.",
+                        "ইন্টারনেট লাগে শুধু আপনি চাইলে: GIF খোঁজা, অনুবাদের প্যাক আর আপডেটের জন্য। আপনার বা আপনার লেখার কোনো " +
+                            "তথ্য পাঠানো হয় না। ভয়েস টাইপিং ফোনের নিজস্ব স্পিচ সার্ভিস দিয়ে হয়, যা অনলাইনে যেতে পারে।",
+                    )
+                } else {
+                    tr(
+                        "The internet is used only when you ask, for GIF search. Nothing about you or your typing is " +
+                            "sent. Voice typing uses your phone's speech service, which may go online.",
+                        "ইন্টারনেট লাগে শুধু আপনি GIF খুঁজলে। আপনার বা আপনার লেখার কোনো তথ্য পাঠানো হয় না। " +
+                            "ভয়েস টাইপিং ফোনের নিজস্ব স্পিচ সার্ভিস দিয়ে হয়, যা অনলাইনে যেতে পারে।",
+                    )
+                },
             )
         }
 
@@ -251,16 +238,22 @@ fun AboutScreen(onBack: () -> Unit, onReport: (() -> Unit)? = null) {
             Bullet(UiR.drawable.ms_mic, tr("Microphone — only for voice typing.", "মাইক্রোফোন — শুধু ভয়েস টাইপিংয়ের জন্য।"))
             Bullet(
                 UiR.drawable.ms_language,
-                tr("Internet — only for GIFs, the translation pack and updates.", "ইন্টারনেট — শুধু GIF, অনুবাদের প্যাক আর আপডেটের জন্য।"),
+                if (IN_APP_UPDATES) {
+                    tr("Internet — only for GIFs, the translation pack and updates.", "ইন্টারনেট — শুধু GIF, অনুবাদের প্যাক আর আপডেটের জন্য।")
+                } else {
+                    tr("Internet — only for GIFs.", "ইন্টারনেট — শুধু GIF-এর জন্য।")
+                },
             )
             Bullet(UiR.drawable.ms_vibration, tr("Vibration — for key-press feedback.", "ভাইব্রেশন — কী চাপলে হালকা কাঁপার জন্য।"))
-            Bullet(
-                UiR.drawable.ms_system_update,
-                tr(
-                    "Install apps — only for Jolpai's own updates; Android asks you every time.",
-                    "অ্যাপ ইনস্টল — শুধু জলপাইয়ের নিজের আপডেটের জন্য; প্রতিবার Android আপনার অনুমতি চায়।",
-                ),
-            )
+            if (IN_APP_UPDATES) {
+                Bullet(
+                    UiR.drawable.ms_system_update,
+                    tr(
+                        "Install apps — only for Jolpai's own updates; Android asks you every time.",
+                        "অ্যাপ ইনস্টল — শুধু জলপাইয়ের নিজের আপডেটের জন্য; প্রতিবার Android আপনার অনুমতি চায়।",
+                    ),
+                )
+            }
         }
 
         SettingsGroup(tr("Open-source credits", "ওপেন-সোর্স কৃতজ্ঞতা")) {
@@ -296,10 +289,6 @@ fun AboutScreen(onBack: () -> Unit, onReport: (() -> Unit)? = null) {
                 "Kotlin ও Jetpack (Compose, Room, DataStore, Hilt) দিয়ে তৈরি — Apache-2.0।",
             ),
         )
-    }
-
-    if (showChanges) WhatsNewDialog(installed = version, onClose = { showChanges = false }) {
-        openLink(context, JolpaiLinks.RELEASES)
     }
 }
 
@@ -340,44 +329,6 @@ private fun AboutHeader(version: String) {
             }
         }
     }
-}
-
-/** Every version's changes, newest first; the installed version is marked. */
-@Composable
-private fun WhatsNewDialog(installed: String, onClose: () -> Unit, onAllReleases: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        icon = { MsIcon(UiR.drawable.ms_new_releases, null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text(tr("What's new", "নতুন কী আছে")) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Changelog.RELEASES.forEach { r ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        // The changes themselves stay English, so the version and date keep Latin digits.
-                        val heading = if (r.released) {
-                            tr("Version ${r.version} · ${r.date}", "ভার্সন ${r.version} · ${r.date}")
-                        } else {
-                            tr("${r.version} · in development", "${r.version} · তৈরি হচ্ছে")
-                        }
-                        val mark = if (r.released && AppUpdates.compareVersions(r.version, installed) == 0) {
-                            tr("  (installed)", "  (ইনস্টল করা আছে)")
-                        } else {
-                            ""
-                        }
-                        Text(heading + mark, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                        r.changes.forEach { c ->
-                            Row {
-                                Text("•  ", style = MaterialTheme.typography.bodyMedium)
-                                Text(c, style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(tr("Close", "বন্ধ করুন")) } },
-        dismissButton = { TextButton(onClick = onAllReleases) { Text(tr("All releases", "সব রিলিজ")) } },
-    )
 }
 
 @Composable

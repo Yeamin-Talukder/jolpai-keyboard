@@ -36,13 +36,23 @@ jobs:
         run: ./gradlew test --stacktrace
 
       - name: Release build
-        run: ./gradlew :app-shell:assembleRelease --stacktrace
+        run: ./gradlew :app-shell:assembleFullRelease --stacktrace
+
+      - name: F-Droid build
+        run: ./gradlew :app-shell:assembleFdroidRelease --stacktrace
+
+      - name: F-Droid build has no Google libraries
+        run: |
+          deps=$(./gradlew -q :app-shell:dependencies --configuration fdroidReleaseRuntimeClasspath)
+          if echo "$deps" | grep -E 'com\.google\.(mlkit|android\.gms|firebase|android\.datatransport)'; then
+            echo "::error::The F-Droid build must not include ML Kit, Play Services or Firebase"; exit 1
+          fi
 
       - name: Tester build still compiles
-        run: ./gradlew :app-shell:compileDevKotlin --stacktrace
+        run: ./gradlew :app-shell:compileFullDevKotlin --stacktrace
 
       - name: Lint
-        run: ./gradlew :keyboard-ui:lintDebug :app-shell:lintRelease --stacktrace
+        run: ./gradlew :keyboard-ui:lintFullDebug :app-shell:lintFullRelease :app-shell:lintFdroidRelease --stacktrace
 
       - name: Upload test and lint reports
         if: always()
@@ -59,5 +69,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: jolpai-apks-${{ github.sha }}
-          path: app-shell/build/outputs/apk/release/*.apk
+          path: app-shell/build/outputs/apk/full/release/*.apk
           if-no-files-found: error

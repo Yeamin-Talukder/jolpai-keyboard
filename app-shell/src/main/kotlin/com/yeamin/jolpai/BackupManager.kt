@@ -198,6 +198,26 @@ class BackupManager @Inject constructor(
         return RestoreSummary(restoredSettings.size, personal, snippets, themeCount, learned)
     }
 
+    /**
+     * Forgets everything learned from typing. The returned function puts it back; the copy is only
+     * in memory, and is gone once the Undo message is.
+     */
+    suspend fun clearLearned(): suspend () -> Unit {
+        val words = historyDao.allWords()
+        val bigrams = historyDao.allBigrams()
+        val trigrams = historyDao.allTrigrams()
+        val selections = historyDao.allSelections()
+        resources.history.clearLearned()
+        return {
+            historyDao.upsertWords(words)
+            historyDao.upsertBigrams(bigrams)
+            historyDao.upsertTrigrams(trigrams)
+            historyDao.upsertSelections(selections)
+            // The keyboard keeps learning in memory: reload it from the database.
+            resources.history.load(store.loadSnapshot())
+        }
+    }
+
     private fun typed(type: String, value: JsonElement) = buildJsonObject {
         put("t", type)
         put("v", value)

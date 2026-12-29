@@ -11,9 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Whether offline Bangla translation can run yet. */
-enum class TranslateStatus { CHECKING, NOT_DOWNLOADED, DOWNLOADING, READY, FAILED }
-
 /**
  * English ⇄ Bangla translation on the phone, with Google's ML Kit on-device translator.
  *
@@ -86,6 +83,9 @@ class OfflineTranslator {
         TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build()
 
     companion object {
+        /** False in the F-Droid build, which leaves translation out. */
+        const val AVAILABLE = true
+
         /** Rough size of the Bangla pack, shown before downloading. */
         const val PACK_SIZE_MB = 30
     }
